@@ -35,12 +35,12 @@ Built together with the user via the `wayfinder` skill. The map is the Jira epic
 7. The user walks through it and moves the card to *Done*.
 
 ### Ending an epic
-Ask the user before opening the PR `region/<name>` → `main`. **Only the user merges into `main`.**
+Open the PR `region/<name>` → `main` and merge it once the epic's stories are Done. The master may merge into `main` (user decision, 2026-12-01). World Codex and setup changes go to `main` through a PR too.
 
 ## Rules
 - Work step by step: after each step, show the result and wait for the user.
 - The user is the play-tester and the author of the world. Never invent lore silently; mark proposals.
-- Nobody pushes to `main` or force-pushes.
+- Changes reach `main` only through a merged PR, never a direct push. Nobody force-pushes.
 
 ## Agent skills
 
