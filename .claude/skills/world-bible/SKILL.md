@@ -7,6 +7,7 @@ description: Structure and rules of the world/ folder (map, overview, regions, r
 
 | File | Contents |
 |---|---|
+| `codex/` | **World Codex**: continent-wide binding rules (pillars, design language, palette, climate, architecture, cultures, flora/fauna, history, magic, sound, glossary). Owned by `loremaster`. Overrides everything below. |
 | `map.webp` | The user's continent map. Source of truth for positions. North is up. |
 | `overview.md` | Continent name, history, tone, how regions relate, glossary of names. |
 | `regions/<region>.md` | One per region (kebab-case filename). See template below. |
@@ -15,6 +16,7 @@ description: Structure and rules of the world/ folder (map, overview, regions, r
 | `requirements/<epic>.md` | Interview log, decision tree, numbered requirements (R-1, R-2 …). Owned by `requirements-analyst`. |
 
 ## Rules
+- Read the relevant `codex/` chapters first. Region files may add detail but never contradict the Codex; a needed change is a new World Codex ticket.
 - The user's words are canon. Anything else is marked **proposal** until the user accepts it.
 - Use names exactly as on the map ("Flauma", "The Silent Lake", "Shores of Dundurin", "Dragon mountains").
 - Sizes in metres, colours in hex, positions relative to map features ("western edge of Flauma, 2 km north of the southern cape").
