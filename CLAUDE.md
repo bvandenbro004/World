@@ -17,12 +17,12 @@ The master plans, talks with the user, updates Jira and `world/`, and delegates 
 2. If `region/<name>` doesn't exist, create it from `main` and push it.
 
 ### Requirements first (every new epic, and any big new idea)
-1. `requirements-analyst` runs the `grill-me` interview: it returns a few questions at a time, the master asks the user, and feeds the answers back. The log lives in `world/requirements/<epic>.md`, so the interview can span many chats.
+1. `requirements-analyst` runs the `grill-with-docs` interview: it returns a few questions at a time, the master asks the user, and feeds the answers back. The log lives in `world/requirements/<epic>.md`, so the interview can span many chats.
 2. When every branch is decided or parked, it writes the requirements and drafts the epic and stories. **The user approves the draft**, then it creates them in Jira.
 3. `architect`: feasibility check of the requirements, engine tasks needed, and proposed ADRs for big decisions. **The user accepts the ADRs.**
 
 ### For each story
-1. `world-designer`: region spec section and build spec with 6 fixed viewpoints, from the requirements. `architect` adds the implementation outline and budget. **The user approves it.**
+1. `world-designer`: region spec section and build spec with 6 fixed viewpoints, from the requirements, with a throwaway `prototype` greybox when scale or mood is uncertain. `architect` adds the implementation outline and budget. **The user approves it.**
 2. Branch `feature/<JIRA-KEY>-<short-name>` from `region/<name>`. Move the card to *In Progress*.
 3. `world-dev`: builds, screenshots, benchmarks.
 4. `visual-critic`: judges screenshots only. Send blockers/majors back to `world-dev`; loop until PASS.
