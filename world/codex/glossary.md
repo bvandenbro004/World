@@ -2,12 +2,46 @@
 
 > every name and term, spelled once, with a one-line meaning
 
-Status: **not started** — filled through the World Codex wayfinder map (Jira).
+Status: **in progress** — filled through the World Codex wayfinder map (Jira); every resolved ticket adds its terms here.
 
 ## Rules
 <!-- binding for every region; short, testable statements -->
+- Use every term exactly as spelled here. Terms list alternatives to avoid under _Avoid_.
+
+### Pillars (WORLD-2, [00-pillars.md](00-pillars.md))
+
+**Vastness**:
+The primary pillar: the land dwarfs the player, with long sightlines, distant peaks and a sky that dominates the frame.
+_Avoid_: scale, epicness
+
+**Deep age**:
+The pillar that everything is old, nature included: worn, patched structures built on **Ruins**, primeval forests and land scarred by ancient events.
+_Avoid_: antiquity, ancientness
+
+**Wonder**:
+(1) The pillar that every region holds at least one sight only possible in a fantasy world, mostly in nature, rendered earthy and believable. (2) One such sight, e.g. a colossal tree, floating rocks, a glowing lake or giant bones.
+_Avoid_: set piece, spectacle, landmark (a landmark need not be a **Wonder**)
+
+**Unease at the edges**:
+The pillar that the world is mostly calm, but some places feel old, wrong or watched, with danger felt more than seen; not grimdark.
+_Avoid_: horror, darkness
+
+**Havens**:
+The pillar that settlements may be few and far between, but each one reached is a **Haven**, and people are present everywhere, if only at a distance.
+
+**Haven**:
+A settlement as the player meets it: busy, warm, important, a relief after the wild.
+_Avoid_: town, hub (when the pillar meaning is meant)
+
+**Old Peoples**:
+The older, half-forgotten peoples whose **Ruins** today's settlements are built on; not the ancestors of today's cultures. Who they were is still open.
+_Avoid_: ancients, precursors, forerunners
+
+**Ruins**:
+The remains of the **Old Peoples**, on and among which inhabited structures stand.
 
 ## Background
 <!-- the why behind the rules -->
 
 ## Open questions
+- **proposal**: "Wonder" names both the pillar and a single sight. Keep both senses, or rename the single sight (e.g. "a marvel")?
