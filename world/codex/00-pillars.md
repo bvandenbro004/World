@@ -20,7 +20,7 @@ Five pillars, in order of weight. **Vastness** is the primary feeling; when pill
 - P2.5 The land carries scars of ancient events.
 
 ### P3 Wonder
-- P3.1 Every region has at least one **Wonder**: a sight only possible in a fantasy world (for example colossal trees, floating rocks, glowing lakes, giant bones).
+- P3.1 Every region has at least one **Wonder**: a sight only possible in a fantasy world (for example colossal trees, giant bones, a waterfall a kilometre high, a stone arch spanning a valley; ~~floating rocks, glowing lakes~~ struck 2026-12-02, WORLD-4: magic is not visible and forms follow real-world geology, see [Design language](design-language.md)).
 - P3.2 Wonders are mostly found in nature.
 - P3.3 Wonders are rendered earthy and believable, never cartoonish or glossy.
 

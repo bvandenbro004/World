@@ -19,7 +19,7 @@ The pillar that everything is old, nature included: worn, patched structures bui
 _Avoid_: antiquity, ancientness
 
 **Wonder**:
-(1) The pillar that every region holds at least one sight only possible in a fantasy world, mostly in nature, rendered earthy and believable. (2) One such sight, e.g. a colossal tree, floating rocks, a glowing lake or giant bones.
+(1) The pillar that every region holds at least one sight only possible in a fantasy world, mostly in nature, rendered earthy and believable. (2) One such sight, e.g. a colossal tree, giant bones or a kilometre-high waterfall: real-world forms at fantasy scale, never visible magic.
 _Avoid_: set piece, spectacle, landmark (a landmark need not be a **Wonder**)
 
 **Unease at the edges**:
@@ -39,6 +39,12 @@ _Avoid_: ancients, precursors, forerunners
 
 **Ruins**:
 The remains of the **Old Peoples**, on and among which inhabited structures stand.
+
+### Design language (WORLD-4, [design-language.md](design-language.md))
+
+**Push-photoreal**:
+The continent's realism level: as real as procedural rendering can get, with maximum surface detail and a natural colour grade; never reads as a drawing or painting. Named after level r2 of the WORLD-4 prototype.
+_Avoid_: photoreal (unqualified), realistic-stylised, painterly
 
 ## Background
 <!-- the why behind the rules -->
