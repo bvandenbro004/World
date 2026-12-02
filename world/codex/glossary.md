@@ -53,10 +53,17 @@ A people of the continent (user, 2026-12-02) who build graceful wood-and-stone b
 A people of the continent (user, 2026-12-02); their Havens vary per region and climate (WORLD-7).
 
 **Gnomes**:
-A people of the continent (user, 2026-12-02). Everything else about them is open.
+A people of the continent (user, 2026-12-02) who live inside old trees, only in the forest by **The Silent Lake** (WORLD-11).
 
 **Goblins**:
-A people of the continent (user, 2026-12-02). Everything else about them is open.
+A people of the continent (user, 2026-12-02); once tunnel-diggers near mines, now living mainly in Flauma's trade cities and towns, often wealthy (WORLD-11).
+
+**Goblin tunnels**:
+The old ore tunnels Goblins dug near mines, notably inside the mountains of Flauma; still there, abandoned (WORLD-11).
+
+**Merchant-prince mansion**:
+A lavish house of a wealthy Goblin in a rich city: tall ornate front, showy gold and colour, warehouses below, after Venice and Amsterdam canal houses (WORLD-11).
+_Avoid_: canal house, palazzo
 
 **Sea creatures**:
 A people of the continent (user, 2026-12-02), not wild sea animals. Everything else about them is open.
@@ -83,6 +90,9 @@ The swampy, misty region on the west coast, east of the sea and west of the west
 
 **Shores of Dundurin**:
 The wet, misty north-western coast; name as on the map.
+
+**The Silent Lake**:
+The lake on the island north of Flauma, beside the forest where the Gnomes live; name as on the map (WORLD-11).
 
 **Dragon mountains**:
 The mountain range in the north-east, above the eastern great inland lake and the oval ring lake; name as on the map.
