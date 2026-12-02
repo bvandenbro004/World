@@ -14,7 +14,7 @@ Status: **done** (decided 2026-12-02, WORLD-4).
 
 ### DL2 Forms: real-world, fantasy only in scale
 - DL2.1 Landforms and rock follow real-world geology; plants follow real-world botany.
-- DL2.2 A **Wonder** may break real-world scale (for example the colossal tree, about 190 m tall). It does not break real-world form: a giant tree is still built like a tree.
+- DL2.2 A **Wonder** (now mostly a built work, see P3.2) may break real-world scale, for example a dwarven tunnel 50 m high or a wall of five huge elven statues. It does not break real-world form: stone is still cut, carved and stacked as real stone can be, and a natural Wonder still follows real geology and botany. (~~for example the colossal tree, about 190 m tall; a giant tree is still built like a tree~~ struck 2026-12-02 by the user: these examples were the loremaster's, not the user's.)
 - DL2.3 Wonder comes from scale, rarity and placement, not from impossible shapes or effects.
 
 ### DL3 Magic is not visible
@@ -38,7 +38,7 @@ Status: **done** (decided 2026-12-02, WORLD-4).
 
 **Known risk: close-up noise.** The research warned, and the r2 prototype showed, that procedural close-up detail can turn into noise instead of material; for example the road pebbles rendered as flat blotches. This is a risk to watch, not a change to DL1: builds must check close-up surfaces (the ground at the player's feet, walls within arm's reach), and the visual critic should flag surfaces that read as noise rather than as stone, gravel, bark or grass.
 
-**Why fantasy only in scale.** Real geology and botany keep the world in the grounded, Lord-of-the-Rings register of the pillars (T.1, P3.3) and are what push-photoreal can make believable. Wonder (P3) then comes from what real forms cannot do at real sizes: a tree taller than any on Earth, standing alone where the eye falls on it. This rules out floating rocks and similar impossible forms; the examples in P3.1 were updated on 2026-12-02 to match.
+**Why fantasy only in scale.** Real geology and botany keep the world in the grounded, Lord-of-the-Rings register of the pillars (T.1, P3.3) and are what push-photoreal can make believable. Wonder (P3) then comes from what real forms cannot do at real sizes: carved stone at a scale no real people built, placed where the eye falls on it. This rules out floating rocks and similar impossible forms; the examples in P3.1 were updated on 2026-12-02 to match, and later that day replaced with the user's own (a dwarven tunnel, an elven statue wall).
 
 **Why magic stays off screen.** Glowing water, runes and motes would break the photoreal read and pull the world toward the glossy, theme-park look the pillars avoid (A.1, A.3). Magic can still shape the world's story and history; it just never appears as an effect. The [Magic](magic.md) chapter will cover what magic is in story.
 

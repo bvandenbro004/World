@@ -20,8 +20,8 @@ Five pillars, in order of weight. **Vastness** is the primary feeling; when pill
 - P2.5 The land carries scars of ancient events.
 
 ### P3 Wonder
-- P3.1 Every region has at least one **Wonder**: a sight only possible in a fantasy world (for example colossal trees, giant bones, a waterfall a kilometre high, a stone arch spanning a valley; ~~floating rocks, glowing lakes~~ struck 2026-12-02, WORLD-4: magic is not visible and forms follow real-world geology, see [Design language](design-language.md)).
-- P3.2 Wonders are mostly found in nature.
+- P3.1 Every region has at least one **Wonder**: a sight only possible in a fantasy world. Examples (user, 2026-12-02): a tunnel dug into a mountain by **Dwarves**, 50 m high, with statues of dwarves in the middle splitting the road; an enormous wall made of five huge statues of **Elves**. (~~for example colossal trees, giant bones, a waterfall a kilometre high, a stone arch spanning a valley~~ struck 2026-12-02 by the user: these examples were the loremaster's, not the user's; ~~floating rocks, glowing lakes~~ struck 2026-12-02, WORLD-4: magic is not visible and forms follow real-world geology, see [Design language](design-language.md).)
+- P3.2 Wonders are mostly built: monumental works of peoples. Natural marvels are still allowed, but rarer. (~~Wonders are mostly found in nature.~~ superseded 2026-12-02 by the user.)
 - P3.3 Wonders are rendered earthy and believable, never cartoonish or glossy.
 
 ### P4 Unease at the edges
@@ -48,7 +48,7 @@ Five pillars, in order of weight. **Vastness** is the primary feeling; when pill
 
 **Deep age** gives the land a past without telling it. Wear, patching and ruins of peoples who are not today's cultures' ancestors make the world feel layered and half-forgotten rather than freshly made.
 
-**Wonder** is what makes this a fantasy world and not just a landscape. Keeping it earthy and believable is what keeps it in the Lord of the Rings register instead of a cartoon one.
+**Wonder** is what makes this a fantasy world and not just a landscape. The user made it mostly built (2026-12-02): the marvels are the monumental works of the continent's peoples, such as a dwarven tunnel or an elven statue wall, more than freaks of nature. Keeping it earthy and believable is what keeps it in the Lord of the Rings register instead of a cartoon one.
 
 **Unease at the edges** adds tension without turning the world dark: the player should sometimes feel watched or out of place, but come away with hope and beauty, not dread.
 

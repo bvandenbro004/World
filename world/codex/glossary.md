@@ -19,7 +19,7 @@ The pillar that everything is old, nature included: worn, patched structures bui
 _Avoid_: antiquity, ancientness
 
 **Wonder**:
-(1) The pillar that every region holds at least one sight only possible in a fantasy world, mostly in nature, rendered earthy and believable. (2) One such sight, e.g. a colossal tree, giant bones or a kilometre-high waterfall: real-world forms at fantasy scale, never visible magic.
+(1) The pillar that every region holds at least one sight only possible in a fantasy world, mostly built (monumental works of peoples; natural marvels rarer), rendered earthy and believable. (2) One such sight, e.g. a 50 m high tunnel dug into a mountain by **Dwarves**, or a wall of five huge statues of **Elves**: real-world forms at fantasy scale, never visible magic.
 _Avoid_: set piece, spectacle, landmark (a landmark need not be a **Wonder**)
 
 **Unease at the edges**:
@@ -39,6 +39,15 @@ _Avoid_: ancients, precursors, forerunners
 
 **Ruins**:
 The remains of the **Old Peoples**, on and among which inhabited structures stand.
+
+### Races and cultures ([races-and-cultures.md](races-and-cultures.md))
+
+**Dwarves**:
+A people of the continent (user, 2026-12-02). Everything else about them is open until the races ticket.
+_Avoid_: dwarfs (for the people)
+
+**Elves**:
+A people of the continent (user, 2026-12-02). Everything else about them is open until the races ticket.
 
 ### Design language (WORLD-4, [design-language.md](design-language.md))
 
