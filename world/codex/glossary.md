@@ -43,11 +43,26 @@ The remains of the **Old Peoples**, on and among which inhabited structures stan
 ### Races and cultures ([races-and-cultures.md](races-and-cultures.md))
 
 **Dwarves**:
-A people of the continent (user, 2026-12-02). Everything else about them is open until the races ticket.
+A people of the continent (user, 2026-12-02) who live inside mountains, mostly in large carved halls (WORLD-7).
 _Avoid_: dwarfs (for the people)
 
 **Elves**:
-A people of the continent (user, 2026-12-02). Everything else about them is open until the races ticket.
+A people of the continent (user, 2026-12-02) who build graceful wood-and-stone buildings in beautiful nature areas (WORLD-7).
+
+**Humans**:
+A people of the continent (user, 2026-12-02); their Havens vary per region and climate (WORLD-7).
+
+**Gnomes**:
+A people of the continent (user, 2026-12-02). Everything else about them is open.
+
+**Goblins**:
+A people of the continent (user, 2026-12-02). Everything else about them is open.
+
+**Sea creatures**:
+A people of the continent (user, 2026-12-02), not wild sea animals. Everything else about them is open.
+
+**Gods**:
+A people of the continent (user, 2026-12-02). Everything else about them is open.
 
 ### Design language (WORLD-4, [design-language.md](design-language.md))
 
