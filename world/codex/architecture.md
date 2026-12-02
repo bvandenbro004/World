@@ -2,7 +2,7 @@
 
 > building language per culture: materials, roofs, proportions, ruins vs. living towns
 
-Status: **done** for the families decided so far (decided 2026-12-02, WORLD-7). Old Peoples' Ruins: WORLD-8 and WORLD-10. Gnomes, goblins, sea creatures and gods: their own tickets.
+Status: **done** for the families decided so far (decided 2026-12-02, WORLD-7). Old Peoples' Ruins: WORLD-8 and WORLD-10. Gnomes and Goblins: WORLD-11 (2026-12-02). Sea creatures and gods: their own tickets.
 
 ## Rules
 
@@ -27,7 +27,14 @@ Status: **done** for the families decided so far (decided 2026-12-02, WORLD-7). 
 - AR5.1 **Ruins** of the **Old Peoples** are decided in WORLD-8 and WORLD-10. Until then only [DL4](design-language.md) binds: Ruins differ from Havens in scale, stone and shapes.
 
 ### AR6 Other peoples
-- AR6.1 The architecture of **Gnomes**, **Goblins**, **Sea creatures** and **Gods** is not decided; each gets its own World Codex ticket.
+- AR6.1 The architecture of **Sea creatures** and **Gods** is not decided; each gets its own World Codex ticket. ~~Gnomes and Goblins also undecided~~ (superseded 2026-12-02 by AR7 and AR8, WORLD-11).
+
+### AR7 Gnomes (WORLD-11)
+- AR7.1 Gnomes live inside old trees, in the forest by **The Silent Lake** on the island north of **Flauma** ([RC3](races-and-cultures.md)).
+
+### AR8 Goblins (WORLD-11)
+- AR8.1 **Goblin tunnels**: old ore tunnels dug by Goblins near mines, notably inside the mountains of Flauma. They still exist, abandoned.
+- AR8.2 In rich cities, mainly Flauma's trade cities and towns, wealthy Goblins live in **Merchant-prince mansions**: lavish houses in the spirit of Venice and Amsterdam canal-house wealth, with tall ornate fronts, showy gold and colour, and warehouses below.
 
 ## Background
 
@@ -36,6 +43,7 @@ The user wants each people's building language to be recognisable, yet shaped by
 Elven architecture is where the world comes closest to showing magic. The user's line is that it may look as if it needs magic but must still just be able to stand; this keeps DL3 (magic is never shown) intact while giving the Elves their sense of wonder.
 
 ## Open questions
+- **proposal**: Gnome tree-homes show from outside only as small doors, windows and stairs in the trunk and roots, so the old trees stay the dominant form. Accept?
 - **proposal**: Elven borderline-real check: every span, overhang or cantilever shows a plausible load path in wood or stone (no part floats or hangs on nothing), so the visual critic can test AR3.4. Accept?
 - **proposal**: Dwarven outside cities are built of the same stone as the mountain they stand in front of, so city and mountain read as one. Accept?
 - **proposal**: Dwarven halls show only an entrance from outside; the halls themselves are interiors. Do builds need walkable interiors, or are halls seen only through their entrances for now?
