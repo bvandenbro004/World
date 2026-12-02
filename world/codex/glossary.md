@@ -55,6 +55,12 @@ A people of the continent (user, 2026-12-02). Everything else about them is open
 The continent's realism level: as real as procedural rendering can get, with maximum surface detail and a natural colour grade; never reads as a drawing or painting. Named after level r2 of the WORLD-4 prototype.
 _Avoid_: photoreal (unqualified), realistic-stylised, painterly
 
+### Palette and light (WORLD-5, [palette-and-light.md](palette-and-light.md))
+
+**Golden afternoon**:
+The continent's signature light and the user's favourite: warm, low late-afternoon sun, preferred for key viewpoints and screenshots; a moment in the day-night cycle, not a fixed state.
+_Avoid_: golden hour (when the signature mood is meant)
+
 ## Background
 <!-- the why behind the rules -->
 
