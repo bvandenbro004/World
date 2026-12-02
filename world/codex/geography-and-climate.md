@@ -2,12 +2,44 @@
 
 > why the climate is what it is (ranges, sea, winds); climate/biome zones over the map
 
-Status: **not started** — filled through the World Codex wayfinder map (Jira).
+Status: **done** (decided 2026-12-02, WORLD-6).
+
+Biome overlay (rough, positions follow [`world/map.webp`](../map.webp)): [biome-map.png](biome-map.png)
+
+![Biome zones over the continent map](biome-map.png)
 
 ## Rules
-<!-- binding for every region; short, testable statements -->
+
+### GC1 North cold, south warm
+- GC1.1 The continent lies like the northern hemisphere: temperature falls from south to north.
+- GC1.2 The far north (the big forest and the mountains along the top of the map) is boreal taiga: snowy conifers and long winters.
+
+### GC2 Wind and rain come from the west
+- GC2.1 Prevailing winds and rain come from the west, off the sea.
+- GC2.2 The west coast is wet and misty: **Flauma** has swamps with misty mornings; the **Shores of Dundurin** are wet and misty too.
+- GC2.3 The land gets drier the further east it lies.
+
+### GC3 Four seasons
+- GC3.1 The continent has four seasons.
+- GC3.2 Snow falls in the north and in the mountains.
+
+### GC4 Great inland lakes
+- GC4.1 The big outlined shape in the middle-west, east of **Flauma**, is a great inland lake (an inland sea).
+- GC4.2 The big outlined shape east of the central river, below the **Dragon mountains**, is also a great inland lake.
+- GC4.3 The river and delta between the two great lakes connect them.
+- GC4.4 The closed oval ring in the east, near the **Dragon mountains**, is a lake. Its history is decided later (WORLD-9, "What ancient events scarred the land?").
+
+### GC5 Desert in the south-east
+- GC5.1 The south-east of the map, where no rivers run, is desert: very dry and sunny.
+- GC5.2 A mountain range in the south, as large as the Himalayas, blocks rain from the south.
 
 ## Background
-<!-- the why behind the rules -->
+- The desert is dry for two reasons together: the great southern range casts a rain shadow from the south, and it lies furthest from the western winds that bring the rain (GC2, GC5).
+- The wet, misty west and dry east follow from the westerly winds: the sea air drops its rain on the coast first (GC2). This matches the misty mornings of Flauma and the sunny desert already set in [Palette and light](palette-and-light.md) (PL4.1).
+- Snow and long winters in the north and in the mountains give regions there a winter look the south lacks (GC1, GC3).
 
 ## Open questions
+- WORLD-9: what made the oval ring lake in the east (its history; GC4.4).
+- **proposal**: are the two great inland lakes fresh water or salt? This decides shorelines (reeds and beaches vs salt flats) and what lives in them.
+- **proposal**: do the two great lakes, the oval ring lake and the great southern range get names? Today they have none on the map.
+- **proposal**: where does the great southern range stand on the map: the mountain marks along the bottom edge, or mostly off the map's southern edge? Builders need this for skylines seen from the south.

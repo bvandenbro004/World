@@ -61,6 +61,17 @@ _Avoid_: photoreal (unqualified), realistic-stylised, painterly
 The continent's signature light and the user's favourite: warm, low late-afternoon sun, preferred for key viewpoints and screenshots; a moment in the day-night cycle, not a fixed state.
 _Avoid_: golden hour (when the signature mood is meant)
 
+### Geography and climate (WORLD-6, [geography-and-climate.md](geography-and-climate.md))
+
+**Flauma**:
+The swampy, misty region on the west coast, east of the sea and west of the western great inland lake; name as on the map.
+
+**Shores of Dundurin**:
+The wet, misty north-western coast; name as on the map.
+
+**Dragon mountains**:
+The mountain range in the north-east, above the eastern great inland lake and the oval ring lake; name as on the map.
+
 ## Background
 <!-- the why behind the rules -->
 
