@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<title>M1 performance test (WORLD-26)</title>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<style>
+/* body class = state: l loading, l e failed, menu, g walking, g b benchmark running, result */
+html { background: #1b1d1f; }
+body {
+  position: fixed; inset: 0; margin: 0; overflow: hidden; background: #1b1d1f;
+  font: 600 clamp(13px, .6vw + .8vh, 22px)/1.45 system-ui, sans-serif; color: #eceae6;
+}
+canvas { position: absolute; width: 100%; height: 100%; }
+body:not(.g) canvas { filter: blur(6px) brightness(.45); }
+.l canvas { opacity: 0; }
+.panel {
+  position: absolute; inset: 0; display: none; place-content: center; justify-items: center; gap: 1.1em;
+  padding: 2em; text-align: center;
+}
+.l #load, .menu #menu, .result #res { display: grid; }
+h1 { margin: 0; font-size: 2.4em; font-weight: 800; letter-spacing: .02em; }
+p { margin: 0; max-width: 40em; }
+.sub { color: #b9b5ad; }
+button {
+  padding: .75em 1.4em; border: 0; border-radius: .45em; background: #eceae6; color: #1b1d1f; cursor: pointer;
+  font: 800 1em/1.2 system-ui, sans-serif; letter-spacing: .04em;
+}
+button:hover { filter: brightness(1.12); }
+#go, #copy { background: #f2c14e; font-size: 1.2em; }
+.row { display: flex; gap: .8em; flex-wrap: wrap; justify-content: center; }
+.note { max-width: 36em; padding: .9em 1.2em; border-radius: .5em; background: #0007; text-align: left; font-weight: 500; }
+.note b { color: #f2c14e; }
+#rv { font-size: 2em; font-weight: 800; }
+#rv.ok { color: #8fd18f; } #rv.meh { color: #f2c14e; } #rv.bad { color: #f08080; }
+#rt { width: min(56em, 90vw); height: 7.5em; padding: .7em; border: 0; border-radius: .4em; background: #0009; color: #eceae6; font: 500 .8em/1.4 ui-monospace, Menlo, monospace; resize: none; }
+#bp { position: absolute; left: 1em; bottom: 1em; display: none; padding: .4em .8em; border-radius: .4em; background: #000a; font-size: .9em; }
+.b #bp { display: block; }
+#i { position: absolute; top: .8em; left: 1em; margin: 0; font: 500 .8em/1.5 ui-monospace, Menlo, monospace; white-space: pre; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.e #s { color: #f08080; }
+</style>
+</head>
+<body class=l>
+<canvas id=c></canvas>
+<div class=panel id=load><h1>M1 performance test</h1><p id=s>Starting…</p></div>
+<div class=panel id=menu>
+  <h1>M1 performance test</h1>
+  <p class=sub>WORLD-26 · greybox polders with ditches, morning mist, 2,000 walkers, one city block</p>
+  <p class=sub id=st></p>
+  <div class=note>
+    <b>Before you start:</b> use Google Chrome, plug in the charger, close other tabs and apps.<br>
+    The test goes full screen and flies a fixed route twice (about 1½ minutes). Don't touch the mouse or keyboard until the result appears.
+  </div>
+  <div class=row><button id=go>Run the test</button><button id=walk>Walk around</button></div>
+  <p class=sub>Walking: click to look around · WASD move · Shift faster · Q/E down/up · 1–6 viewpoints · H stats · B run the test · Esc menu</p>
+</div>
+<div class=panel id=res>
+  <div id=rv></div>
+  <p>Copy this line and paste it back into the chat:</p>
+  <textarea id=rt readonly></textarea>
+  <div class=row><button id=copy>Copy result</button><button id=again>Run again</button><button id=walk2>Walk around</button></div>
+</div>
+<div id=bp></div>
+<pre id=i></pre>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
