@@ -86,7 +86,7 @@ _Avoid_: golden hour (when the signature mood is meant)
 ### Geography and climate (WORLD-6, [geography-and-climate.md](geography-and-climate.md))
 
 **Flauma**:
-The swampy, misty region on the west coast, east of the sea and west of the western great inland lake; name as on the map.
+The swampy, misty region on the west coast, east of the sea and west of the western inland sea; name as on the map.
 
 **Shores of Dundurin**:
 The wet, misty north-western coast; name as on the map.

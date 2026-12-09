@@ -17,7 +17,7 @@ Biome overlay (rough, positions follow [`world/map.webp`](../map.webp)): [biome-
 ### GC2 Wind and rain come from the west
 - GC2.1 Prevailing winds and rain come from the west, off the sea.
 - GC2.2 The west coast is wet and misty: **Flauma** has swamps with misty mornings; the **Shores of Dundurin** are wet and misty too.
-- GC2.2a **Flauma** is a low, flat basin between its coastal range and the western great inland lake. The range blocks the westerlies, so cold, damp air pools in the basin under a temperature inversion, fed by the lake and the rivers: misty mornings, long grey days with drizzle, hard winters. It is swampy because it lies low (poor drainage, high water table), not because of heavy rain. Sea storms break mostly on the seaward side of the range (user, 2026-12-09).
+- GC2.2a **Flauma** is a low, flat basin between its coastal range and the western **inland sea**. The range blocks the westerlies, so cold, damp air pools in the basin under a temperature inversion, fed by the inland sea and the rivers: misty mornings, long grey days with drizzle, hard winters. It is swampy because it lies low (poor drainage, high water table), not because of heavy rain. Sea storms break mostly on the seaward side of the range (user, 2026-12-09).
 - GC2.3 The land gets drier the further east it lies.
 
 ### GC3 Four seasons
@@ -25,7 +25,7 @@ Biome overlay (rough, positions follow [`world/map.webp`](../map.webp)): [biome-
 - GC3.2 Snow falls in the north and in the mountains.
 
 ### GC4 Great inland lakes
-- GC4.1 The big outlined shape in the middle-west, east of **Flauma**, is a great inland lake (an inland sea).
+- GC4.1 The big outlined shape in the middle-west, east of **Flauma**, is an **inland sea**, salt water, like the Mediterranean: a sea, not a lake (user, 2026-12-09).
 - GC4.2 The big outlined shape east of the central river, below the **Dragon mountains**, is also a great inland lake.
 - GC4.3 The river and delta between the two great lakes connect them.
 - GC4.4 The closed oval ring in the east, near the **Dragon mountains**, is a lake. Its history is decided later (WORLD-9, "What ancient events scarred the land?").

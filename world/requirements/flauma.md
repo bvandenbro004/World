@@ -316,3 +316,16 @@ See A1–A14: large-world terrain and streaming; water and canals; day-night, we
 - **Walk-up NPCs talk about**: daily life and trade; rumours and lore; and they **trade** (buy/sell simple goods).
 - **Fauna besides sheep**: water birds (herons, storks, geese, gulls); farm and draft animals (barge and cart horses, cows, dogs, pigs); wild marsh life (frogs, otters, deer).
 - **City names and capital**: requirements-analyst proposes Flemish-sounding names and a capital, marked **proposal**.
+
+## Round 5 answers (user, 2026-12-09), binding
+- **The "great lake" east of Flauma is an inland sea**, like the Mediterranean (salt water, sea-going ships). Read every "lake" in this file about it as "inland sea". Codex GC4.1 updated.
+- **No capital.** Flauma's cities are **free cities** that often fight each other over riches. There is one leader, the **Key Holder**, a Goblin; his power rests on his wealth and private army, while the cities keep much independent power.
+- **Cities**, each the counterpart of a real medieval Flemish city. Names must also work in English, derived from the real ones (like "Ganda" from Gent, "Portus"):
+  - Brugge counterpart: the biggest and richest city, the most trade.
+  - Gent counterpart: the wool-manufacturing city.
+  - Mechelen counterpart: seat of the Key Holder.
+  - Antwerp counterpart: the largest port city.
+  - Sluis counterpart: a port city.
+  - Lille counterpart: the linen city.
+  - A city at the dwarven gates (the great tunnel), with no real-world counterpart.
+- The earlier proposed names (Lakenburg etc.) are withdrawn.
