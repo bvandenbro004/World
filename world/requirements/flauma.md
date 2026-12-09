@@ -84,3 +84,7 @@ Not written yet: written once every branch in scope is decided or parked.
 - **Flora and fauna**: decided per region, in the region spec. The Codex keeps at most a short overview. (Codex follow-up: the Flora and fauna chapter's scope changes.)
 - **Ruins**: Flauma's cities are **not** built on Ruins. Ruins of the Old Peoples exist across the world, but only in some regions; the user says per region where they are. The Old Peoples get defined in the Codex later, as backstory. (Codex follow-up: Pillar P2.3 says settlements stand on or among Ruins, which contradicts this.)
 - **Talking NPCs**: user asked how it would work and what it costs in performance. Answered in chat; decision pending.
+
+## Round 1b answers (user, 2026-12-09)
+- **Hardware floor**: must run smoothly on a 2020 MacBook M1 and newer; "smooth, no waiting" (no long loads, no stutter). Architect to retune the frame budget to M1.
+- **NPCs**: crowds + a few talkers. Hundreds of people with daily routines, credible from ~20 m; a few people the player can walk up to and get dialogue in a text box. No face close-ups. Free AI-written conversation is not part of this.
