@@ -23,6 +23,7 @@ Status: **in progress**: seven peoples confirmed; where Gnomes and Goblins live 
 ### RC5 Dwarves of Flauma (user, 2026-12-09)
 - RC5.1 Flauma's Dwarves once lived in great halls in the coastal range. When the ancient metal and the dragons' fire ran out, most left for other parts of the world ([H1.4–H1.5](history.md)).
 - RC5.2 Today Dwarves are a minority in Flauma: a few remain in the largely abandoned halls; many work as **smiths** in Flauma's free cities.
+- RC5.3 **Duergate**, at the dwarven halls in the western range, is the last dwarven town of Flauma: mostly the remaining Dwarves live there (user, 2026-12-09; [AR2.3a](architecture.md)).
 
 ## Background
 <!-- the why behind the rules -->

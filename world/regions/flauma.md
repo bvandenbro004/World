@@ -78,6 +78,7 @@ What is canon (user): reclaimed swamp, polders behind dikes, many waterways, win
 - Flora is decided per region (Codex FF1.1). **Proposal:** pollard willows along ditches; alders and poplars along canals and dikes; wet meadow grass on the polders; heather and scrub on the lower slopes of the range. *Decide later* with the user.
 
 ### Polder ground cover (WORLD-14)
+Canon (user): grain, flax, reed beds, salt marsh grazed by sheep. Every other plant named below (wild flowers, sedges, rushes, duckweed, water-lilies, salt-marsh plants, thistles, nettles) is **proposal** (R-23): real lowland botany as a default; the user parked plants beyond crops and reeds (B10).
 - **PROPOSAL P14-8 Field mix** per polder unit: grain 40 %, flax 15 %, meadow and pasture 35 % (where the sheep of WORLD-21 will graze), hay and fallow 10 %. Neighbouring strips differ, so the land reads as a fine striped weave, not as big blocks of one colour. Grains: wheat, rye, barley and oats (real-world crops).
 - **PROPOSAL P14-9 Season shown in this build: high summer** (early July). Barley and rye are gold, wheat and oats green-gold, flax in bloom in later-sown strips and green or in seed in earlier ones, hay meadows mown in some strips and standing in others. Seasons change later (WORLD-16, WORLD-24).
 - **Grain**: 0.9–1.2 m tall (rye up to 1.6 m), dense, moving in waves under wind; flattened (lodged) patches after rain. **Flax**: 0.6–1.0 m, thin stems, sky-blue flowers that open in the morning and drop by mid-afternoon (so blue is strongest in morning views). A flax field in bloom must keep its green stems showing through the blue: in the greybox a flat blue strip read as a lake.
@@ -118,8 +119,8 @@ Reference albedo values under neutral daylight for the build; natural colour, no
 **Light and sky over the polders** (reference for the three moods this build shows; the moods themselves are canon, the numbers are design):
 - **Grey day** (the usual Flauma day): unbroken low cloud, base 300–600 m, underside #8E9497, sky near the horizon #A9AEB0; soft, shadowless light; water reads as pale grey sheets; visibility 6–12 km, the far polders dissolve into grey, no hard horizon line.
 - **Misty morning**: radiation mist 2–10 m deep lying in the fields and over ditches and canals, #C8CCCB; dike crowns, mill bodies and tree tops rise out of it; above it a pale clear or hazy sky; sun low in the east-north-east, warm #F2D7B0 where it lights the mist top; below the mist top, visibility 50–200 m.
-- **Golden afternoon** (PL5, a clear spell): sun low in the west-south-west, warm #FFD9A0; clear sky deepening from #C9CFD0 at the horizon to #6F93BE overhead, with a few high, thin clouds; long shadows of dikes and mills across the fields; haze still softens everything beyond 6–8 km (the basin's damp air never gives crisp distance).
-- The **sky fills most of the frame** in polder views: nothing in the basin rises above the horizon except dikes, mills, trees and, far off, the range and city towers.
+- **Golden afternoon** (PL5, a clear spell): sun low in the west; in high summer (this build) a low afternoon sun stands in the **west-north-west**, in spring and autumn in the west-south-west (real sun path, PL2.1); warm #FFD9A0; clear sky deepening from #C9CFD0 at the horizon to #6F93BE overhead, with a few high, thin clouds; long shadows of dikes and mills across the fields; haze still softens everything beyond 6–8 km (the basin's damp air never gives crisp distance).
+- The **sky fills most of the frame** in polder views: nothing in the basin rises above the horizon except dikes, mills, trees and, far off, the range and the cities with their great cloth halls (the user chose no belfry; any other city towers are not canon).
 
 ## Landmarks
 All positions on the map are *decide later* unless stated.
@@ -132,21 +133,22 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
 | **Ruggia** | Brugge | The biggest and richest free city, with the most trade |
 | **Gwandul** | Gent | Wool manufacturing |
 | **Macalin** | Mechelen | Seat of the **Key Holder** |
-| **Danverp** | Antwerp | The largest port (on the inland sea: **proposal**, not stated by the user) |
+| **Danverp** | Antwerp | The largest port, at a river mouth on the inland sea, like Antwerp on the Scheldt (user, 2026-12-09) (~~on the inland sea: **proposal**~~ answered by the user 2026-12-09) |
 | **Scluiys** | Sluis | A port city |
 | **Riychsel** | Lille | The linen city |
-| **Duergate** | none | The city at the dwarven gates, the lowland end of the great tunnel |
+| **Duergate** | none | The city at the dwarven gates: it stands at the **abandoned dwarven halls** in the western range (map v5, user, 2026-12-09); mostly the remaining Dwarves live there, the last dwarven town of Flauma (user, 2026-12-09). (~~the lowland end of the great tunnel~~ superseded 2026-12-09 by the user, map v5: the tunnel's lowland mouth has no city for now.) |
 
 **Proposal** (for `world-designer`): Ruggia's harbour reaches the inland sea by a canal; Gwandul shows dye works and fulling mills along its rivers; Riychsel lies among the flax fields with bleaching greens; Macalin shows the Key Holder's soldiers and his great house; Duergate is built against the foot of the range, with smoke from dwarven forges.
 
 ### The great dwarven tunnel (Wonder)
-- A dwarven road tunnel through the coastal range, about **50 m high**, with statues of **Dwarves** standing in the middle of the road and splitting it (user; Codex P3.1). The great route out of the lowland. **Duergate** stands at its lowland end.
+- A dwarven road tunnel through the coastal range, about **50 m high**, with statues of **Dwarves** standing in the middle of the road and splitting it (user; Codex P3.1). The great route out of the lowland. It runs through the **southern** range (map v4, user). (~~**Duergate** stands at its lowland end.~~ superseded 2026-12-09 by the user, map v5: Duergate stands at the dwarven halls; the tunnel's lowland mouth has no city for now.)
 - Carved, worn stone, real-world form at fantasy scale (DL2); no visible magic.
 - Where it leads on the far side: *decide later*.
 
 ### Abandoned dwarven halls
 - Great dwarven halls in the coastal range, once magnificent, where an **ancient strong metal** was mined and forged with the fire of **dragons** who lived there (user). When the supply dried up, most Dwarves left for other parts of the world; the halls are for a large part abandoned, and a few Dwarves remain (user).
 - They are Flauma's "ruins" (user). There are **no Ruins of the Old Peoples** in Flauma (user; Codex P2.3).
+- They lie in the **western** range, and **Duergate**, the last dwarven town of Flauma, stands at them (map v5, user, 2026-12-09; Codex AR2.3).
 - **Proposal:** they share the unease of the Goblin tunnels: empty, echoing, too big for the few who remain.
 
 ### Goblin tunnels
@@ -161,7 +163,7 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
   - **Drainage mill** (lifts water out of a polder into the canal): smaller, a thatched or boarded pyramid base 5–6 m wide and high with a small turning body on top; sails 16–18 m; a scoop wheel in a timber race on the polder side of the dike, beside the outlet sluice. One at the outlet of most polder units.
   - Reject P14-3 and all mills are post mills.
 - **Spacing**: a mill every 1–3 km along the main dikes; in an open view from a dike, 10–40 mills are in sight out to the haze, most of them tiny. Never two mills closer than 300 m (no theme-park clustering, A.2).
-- **Sails turn** when there is wind (above about 3 m/s): 8–14 turns a minute, faster in stronger wind, always facing the wind (west in most weather). About one in four mills stands still with bare sails crossed (the miller is not working); in a calm mist all stand still.
+- **Sails turn** when there is wind (above about 3 m/s): 8–14 turns a minute, faster in stronger wind, always facing the wind. (~~west in most weather~~ **proposal**, not canon: the trapped basin (GC2.2a) keeps surface winds light under the inversion; the wind's usual strength and direction in the basin belong to the climate table, ADR 0006.) About one in four mills stands still with bare sails crossed (the miller is not working); in a calm mist all stand still.
 - Every mill is old: grey weathered boards (#5E5248), patched planks of a fresher brown, sagging sail cloth (#C9BEA4) with darker patches, moss on the north side of the roof, the mound worn bare around the steps.
 
 ## Inhabitants and architecture

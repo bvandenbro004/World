@@ -121,7 +121,7 @@ The wool-manufacturing free city of Flauma (counterpart of Gent).
 The free city that is the seat of the **Key Holder** (counterpart of Mechelen).
 
 **Danverp**:
-The largest port city of Flauma (counterpart of Antwerp).
+The largest port city of Flauma, at a river mouth on the **Inland sea** (counterpart of Antwerp, on the Scheldt).
 
 **Scluiys**:
 A port city of Flauma (counterpart of Sluis).
@@ -130,7 +130,7 @@ A port city of Flauma (counterpart of Sluis).
 The linen city of Flauma (counterpart of Lille).
 
 **Duergate**:
-The free city at the dwarven gates, the lowland end of the **Great dwarven tunnel**; no real-world counterpart.
+The city at the dwarven gates: it stands at the **Dwarven halls (Flauma)** in the western range and is the last dwarven town of Flauma, home mostly to the remaining **Dwarves**; no real-world counterpart (user, 2026-12-09, map v5). (~~the lowland end of the **Great dwarven tunnel**~~ superseded 2026-12-09 by the user: the tunnel's lowland mouth has no city for now.)
 
 **Great dwarven tunnel**:
 Flauma's **Wonder**: a dwarven road tunnel through the coastal range, about 50 m high, with statues of **Dwarves** splitting the road (user, 2026-12-09; P3.1). Descriptive term, not a proper name.
@@ -146,7 +146,11 @@ Creatures that once lived in Flauma's mountains and provided the fire to forge t
 The huge hall for the wool and cloth trade that stands in a Flaumish free city (user's choice, 2026-12-09).
 
 **Polder**:
-Reclaimed (drained) land held behind dikes and cut by ditches and canals; most of Flauma's basin. Working term for the user's "reclaimed land" (2026-12-09).
+Reclaimed (drained) land held behind **dikes** and cut by ditches and canals; most of Flauma's basin. Working term for the user's "reclaimed land" (2026-12-09).
+
+**Dike**:
+An earth bank holding water off the land; in Flauma the polder, canal, river and sea dikes, the user's "dikes" (2026-12-09).
+_Avoid_: dyke, levee
 
 ## Background
 <!-- the why behind the rules -->

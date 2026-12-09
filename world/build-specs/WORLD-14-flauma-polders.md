@@ -108,7 +108,7 @@ Benchmark route (ADR 0004 `B`): add a leg flying from VP1 east along D1 at 60 m/
 | Smooth on a 2020 MacBook M1 | benchmark | the user runs `B` on the M1 |
 
 ### J. Notes for the visual critic
-- Judge the polders by Vastness first (P1): flatness, sky, straight lines to the horizon, haze. A frame that looks "empty" of buildings, people and animals is correct for this story.
+- Judge the polders by Vastness first (P1): flatness, sky, straight lines to the horizon, haze. A frame that looks "empty" of buildings, people and animals is correct for this story slice only: Codex P5.2 (people present everywhere, if only at a distance) is met across the polders by WORLD-20 (shepherds, field workers, barges) and WORLD-18 (villages).
 - The range is a greybox backdrop until WORLD-15; judge only that it closes the western horizon in VP6.
 - Flags that matter: flax reading as water; ditches shimmering or swimming at distance; mills with sails seen edge-on in the named viewpoints (they must face the stated wind); mist covering the dike crowns in VP3; any shiny, new or uniform surface (P2.1); close-up noise in VP4.
 
