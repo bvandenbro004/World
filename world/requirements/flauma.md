@@ -132,3 +132,9 @@ Not written yet: written once every branch in scope is decided or parked.
 - **Wonder**: the great dwarven road tunnel (50 m high, dwarf statues splitting the road) through the coastal range, the great route out of the lowland. The Goblin ore tunnels are smaller and abandoned.
 - **Peoples**: Humans and Goblins run the trade towns; **Dwarves live as a minority in the cities** (no mountain halls).
 - **Cities**, in the user's words: "there are many harbours and canals. the cities are cobblestone cities with beautiful goblin mansions, however many other parts of their cities are still predominantly wooden structures. the cities are often not walled." Plus a **huge cloth hall** and **canals lined with Goblin mansions**. No belfry chosen.
+
+## Round 3 answers (user, 2026-12-09)
+- **Swamp**: mostly reclaimed polders; wild marsh and reed beds remain in patches and along the great lake, still grazed by sheep (salt marsh).
+- **Weather must make meteorological sense** (user, important). Chosen model: **trapped basin** (like the Po Valley). Flauma is a low, flat basin at or near sea level between the coastal range (west) and the great inland lake (east). Swampy because it lies low: poor drainage, slow rivers from the mountains spreading and silting, high water table, little evaporation. The range blocks the westerlies, so cold damp air pools in the basin under a temperature inversion, fed by moisture from the lake and rivers. Result: **misty mornings, long low grey skies with drizzle, hard winters with frozen canals**. Sea storms mostly break on the seaward side of the range and only push through passes.
+- **Countryside**: sheep flocks and shepherds; fields of grain and flax; windmills on the dikes; wooden villages along canals with barge traffic.
+- **Unease**: the abandoned Goblin tunnels in the coastal mountains.
