@@ -126,3 +126,9 @@ Answer: _pending_
 ## Requirements
 
 Not written yet: written once every branch in scope is decided or parked.
+
+## Round 2 answers (user, 2026-12-09)
+- **Mountains**: a rugged coastal range along the sea, as on the map; the flat reclaimed lowland lies behind it and slopes east to the great lake.
+- **Wonder**: the great dwarven road tunnel (50 m high, dwarf statues splitting the road) through the coastal range, the great route out of the lowland. The Goblin ore tunnels are smaller and abandoned.
+- **Peoples**: Humans and Goblins run the trade towns; **Dwarves live as a minority in the cities** (no mountain halls).
+- **Cities**, in the user's words: "there are many harbours and canals. the cities are cobblestone cities with beautiful goblin mansions, however many other parts of their cities are still predominantly wooden structures. the cities are often not walled." Plus a **huge cloth hall** and **canals lined with Goblin mansions**. No belfry chosen.
