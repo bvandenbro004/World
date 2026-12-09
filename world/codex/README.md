@@ -12,7 +12,7 @@ Each chapter starts with **Rules** (binding, short, checkable) and then **Backgr
 | [Geography and climate](geography-and-climate.md) | yes |
 | [Architecture](architecture.md) | yes |
 | [Races and cultures](races-and-cultures.md) | per region |
-| [Flora and fauna](flora-and-fauna.md) | per region |
+| [Flora and fauna](flora-and-fauna.md) | no: decided per region |
 | [History](history.md) | later |
 | [Magic](magic.md) | later |
 | [Sound](sound.md) | later |

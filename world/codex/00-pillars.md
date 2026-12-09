@@ -15,7 +15,7 @@ Five pillars, in order of weight. **Vastness** is the primary feeling; when pill
 ### P2 Deep age
 - P2.1 Everything is old, nature included. Nothing looks new or shiny; every built surface shows wear.
 - P2.2 Inhabited structures are centuries old: worn, patched and very lived-in.
-- P2.3 Settlements stand on or among **Ruins** of the **Old Peoples**, older, half-forgotten peoples who are not the ancestors of today's cultures.
+- P2.3 **Ruins** of the **Old Peoples**, older, half-forgotten peoples who are not the ancestors of today's cultures, lie scattered through the world, but not in every region; each region epic says whether and where it has them (user, 2026-12-09). Settlements are **not** built on top of Ruins. (~~Settlements stand on or among Ruins of the Old Peoples.~~ superseded 2026-12-09 by the user.)
 - P2.4 Forests read as primeval; trees can be older than kingdoms.
 - P2.5 The land carries scars of ancient events.
 

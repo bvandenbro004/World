@@ -22,7 +22,7 @@ Status: **done** (decided 2026-12-02, WORLD-4).
 - DL3.2 No glowing lakes or stones, no runes, no light motes or floating particles, no auras, no spell effects.
 
 ### DL4 Ruins against Havens
-- DL4.1 **Ruins** of the **Old Peoples** differ from the living **Haven** built on them in all three of: scale (larger), stone (a different stone) and shapes.
+- DL4.1 **Ruins** of the **Old Peoples** differ from living **Havens** in all three of: scale (larger), stone (a different stone) and shapes.
 - DL4.2 The layers of age read at a glance: in a single screenshot, a viewer can point out what is Ruin and what is living Haven.
 
 ### DL5 Building silhouettes
@@ -42,7 +42,7 @@ Status: **done** (decided 2026-12-02, WORLD-4).
 
 **Why magic stays off screen.** Glowing water, runes and motes would break the photoreal read and pull the world toward the glossy, theme-park look the pillars avoid (A.1, A.3). Magic can still shape the world's story and history; it just never appears as an effect. The [Magic](magic.md) chapter will cover what magic is in story.
 
-**Why Ruins must differ.** Deep age (P2.3) says Havens stand on Ruins of the Old Peoples, who are not today's cultures' ancestors. If the two look alike, the player reads one old town, not two eras. Larger scale, other stone and other shapes make the break visible from a distance, which suits an engine that shows settlements mostly from afar.
+**Why Ruins must differ.** Deep age (P2.3) puts Ruins of the Old Peoples, who are not today's cultures' ancestors, in the same world as living Havens. If the two look alike, the player reads one continuous culture, not two eras. Larger scale, other stone and other shapes make the break visible from a distance, which suits an engine that shows settlements mostly from afar.
 
 **Why no silhouette rule here.** The user wants each culture to have its own building silhouette, so a continent-wide rule would only get in the way. Architecture (WORLD-7) decides them per culture.
 
