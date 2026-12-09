@@ -1,6 +1,6 @@
 # 0005 Settlements: one building kit, cities from recipes, four distance tiers
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A11, part of A1.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A11, part of A1.
 
 **In plain words:** houses are not modelled one by one. There is one "house machine" that can make any Flaumish building from a few numbers (width, floors, gable type, wood or brick, how worn), and a "town planner" that lays out each city from a short recipe. Up close you see every window and beam; from far away a city becomes a simpler shape and at the horizon a single silhouette, so seven cities of 30,000 people fit on an M1.
 

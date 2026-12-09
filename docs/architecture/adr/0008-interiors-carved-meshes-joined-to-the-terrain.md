@@ -1,6 +1,6 @@
 # 0008 Interiors: the great tunnel, the dwarven halls and the Goblin tunnels as carved spaces joined to the terrain
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A6, A10.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A6, A10.
 
 **In plain words:** you can walk into the great dwarven tunnel, the abandoned halls and the Goblin tunnels. They are carved out of rock the way Abyssal Garden carved its caves and arches, and fitted into the mountainside so you walk in without a loading screen. The giant dwarf statues are sculpted the same way, worn by age, which suits both the look and what code can sculpt well.
 

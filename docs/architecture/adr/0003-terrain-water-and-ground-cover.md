@@ -1,6 +1,6 @@
 # 0003 Terrain, water and ground cover: a heightfield clipmap with water levels, streamed on the GPU
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A7, part of A1, A9, A12.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A7, part of A1, A9, A12.
 
 **In plain words:** the ground is a single stretchy sheet that is very fine at your feet and coarse at the horizon, and it follows you as you walk. Fields, ditches, dikes and canals are cut into it by rules (like a surveyor laying out polders), and every ditch knows its own water level, so water sits exactly where the land says.
 

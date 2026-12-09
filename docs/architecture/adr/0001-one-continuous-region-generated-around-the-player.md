@@ -1,6 +1,6 @@
 # 0001 Flauma is one continuous world in one file, generated around the player
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A1, A14.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A1, A14.
 
 **In plain words:** the whole of Flauma is one world you can walk across without loading screens. Nothing is downloaded while you travel; the land is *built* by the graphics card a little at a time around you, and the far distance is always there in coarse form.
 

@@ -1,6 +1,6 @@
 # 0009 Walk-up NPCs: written dialogue and simple trade as data, shown in a page overlay
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A4, A8.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A4, A8.
 
 **In plain words:** some townsfolk can be talked to: walk up, press a key, and a text box shows what they say, with a few answers to pick. Some sell and buy simple goods for coins; what you carry is remembered on your computer. All lines are written by people (the user approves the lore), not made up by an AI.
 

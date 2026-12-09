@@ -1,6 +1,6 @@
 # 0006 Sky, time, weather and seasons: one climate system driven by the region's climate table
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A5, A9, R-18–R-20, Codex PL2–PL4, GC2.2a, GC3.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A5, A9, R-18–R-20, Codex PL2–PL4, GC2.2a, GC3.
 
 **In plain words:** the weather is not a list of random "scenes". The engine tracks a few real quantities (moisture, cloud, wind, temperature, how strongly cold air is trapped in the basin) and lets them change over the day and the seasons, so mist forms on calm clear nights and lifts by late morning, grey drizzle settles in for days in winter, and storms hit the sea side of the mountains while the basin stays calm.
 

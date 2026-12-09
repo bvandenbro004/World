@@ -1,6 +1,6 @@
 # 0002 World frame: from the map to metres, floating origin, a curved earth
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A1, part of A7, A11.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A1, part of A7, A11.
 
 **In plain words:** one game unit is one metre. The user's map is traced into a small set of lines and points (coast, mountains, rivers, cities), and the land is grown from those, so Flauma always matches the map. The ground curves away like a real planet, which makes the horizon over the inland sea look right and saves drawing work.
 

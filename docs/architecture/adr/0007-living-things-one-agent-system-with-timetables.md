@@ -1,6 +1,6 @@
 # 0007 Living things: one agent system for people, vehicles and animals, driven by timetables
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A3, A11 (crowd counts), A12.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A3, A11 (crowd counts), A12.
 
 **In plain words:** every person in Flauma has a timetable (home, work, market, home) and walks the streets, dikes and quays to follow it. Because the timetable alone says where someone is at any hour, people far away need no computing at all; only those near you actually walk around each other and step aside. Carts, barges, sheep flocks and birds use the same machinery with their own habits.
 

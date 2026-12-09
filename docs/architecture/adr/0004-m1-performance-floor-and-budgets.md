@@ -1,6 +1,6 @@
 # 0004 The M1 floor: budgets, detail levels, temporal upscaling, no-stutter rules
 
-Status: **proposed** (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A2, R-26.
+Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A2, R-26.
 
 **In plain words:** the reference machine is the weakest 2020 MacBook Air M1. The picture is drawn at a lower resolution and sharpened up to the screen, the way modern console games do, and each part of the world gets a fixed slice of every frame. All slow preparation happens before you press Enter, and building the world while you walk is cut into small pieces so it never causes a hitch.
 
