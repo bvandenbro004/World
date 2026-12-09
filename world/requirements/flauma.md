@@ -79,3 +79,8 @@ None yet.
 ## Requirements
 
 Not written yet: written once every branch in scope is decided or parked.
+
+## User answers 2026-12-09 (on the flagged items)
+- **Flora and fauna**: decided per region, in the region spec. The Codex keeps at most a short overview. (Codex follow-up: the Flora and fauna chapter's scope changes.)
+- **Ruins**: Flauma's cities are **not** built on Ruins. Ruins of the Old Peoples exist across the world, but only in some regions; the user says per region where they are. The Old Peoples get defined in the Codex later, as backstory. (Codex follow-up: Pillar P2.3 says settlements stand on or among Ruins, which contradicts this.)
+- **Talking NPCs**: user asked how it would work and what it costs in performance. Answered in chat; decision pending.
