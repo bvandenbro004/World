@@ -31,6 +31,7 @@ Five pillars, in order of weight. **Vastness** is the primary feeling; when pill
 
 ### P5 Havens
 - P5.1 Settlements may be few and far between, but each one the player reaches is a **Haven**: busy, warm, important, a relief after the wild.
+- P5.1a Exception: **Flauma** is the continent's densely settled trade heartland, with many free cities of about 30,000 people; quiet polder stretches still lie between them (user, 2026-12-09).
 - P5.2 People are present everywhere, even if only rendered at a distance.
 
 ### Tone
