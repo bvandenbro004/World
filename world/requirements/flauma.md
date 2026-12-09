@@ -88,3 +88,11 @@ Not written yet: written once every branch in scope is decided or parked.
 ## Round 1b answers (user, 2026-12-09)
 - **Hardware floor**: must run smoothly on a 2020 MacBook M1 and newer; "smooth, no waiting" (no long loads, no stutter). Architect to retune the frame budget to M1.
 - **NPCs**: crowds + a few talkers. Hundreds of people with daily routines, credible from ~20 m; a few people the player can walk up to and get dialogue in a text box. No face close-ups. Free AI-written conversation is not part of this.
+
+## The user's picture of Flauma (user, 2026-12-09), binding
+- **Scope rule**: the user decides *what* Flauma is. How it is sliced, built and streamed is for the master and the architect; never ask the user about it.
+- Flauma is a **whole region, as large as modern Flanders** (~13,500 km²).
+- Modelled on **medieval Flanders**.
+- **Many large cities** for the time, about **30,000 inhabitants** each.
+- **Dikes and many waterways**, with reclaimed (drained) land.
+- History: the region is a big swamp, so its first living was **herding flocks of sheep**. Now its people are mainly **traders**, in **trade towns run by Humans and Goblins**.
