@@ -1,6 +1,7 @@
 # 0003 Terrain, water and ground cover: a heightfield clipmap with water levels, streamed on the GPU
 
 Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A7, part of A1, A9, A12.
+Amended 2026-12-09 (architect) after the user's map v9 and travel/time/water decisions; decisions unchanged unless marked.
 
 **In plain words:** the ground is a single stretchy sheet that is very fine at your feet and coarse at the horizon, and it follows you as you walk. Fields, ditches, dikes and canals are cut into it by rules (like a surveyor laying out polders), and every ditch knows its own water level, so water sits exactly where the land says.
 
@@ -20,10 +21,11 @@ Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (W
 - **Shading**: procedural materials in the fragment shader as in Abyssal Garden (triplanar noise, strata, wear, wetness), with analytic anti-aliasing for thin straight features so ditches do not shimmer at distance; beyond ~2 km ditches and field edges are shading only, not geometry.
 - **Water**: one water pass over tiles that contain water. Sea and inland sea: sum-of-waves surface with foam and shore break, calm or stormy from the weather. Canals, ditches, rivers: near-flat surfaces at their own level, ripples from wind and rain. Reflections: half-resolution screen-space reflections with a sky fallback. Frozen state per water body type (ditches and canals freeze, rivers partly, the seas not) drives an ice shader and makes ice walkable (ADR 0006 for the season clock).
 - **Ground cover** (grass, grain, flax, reeds, sedges, pollard willows, alders, poplars, hedges): GPU scatter per tile from the material id, as in Abyssal Garden, in fixed pools with distance LOD (full plants → simplified cards → shading only). Seasonal state (growth, ripeness, bare branches, snow load) is a shader input, not a rebuild.
+- The **canal and river network is also the barge network**: the generator emits it as a navigation graph with quays and locks (ADR 0007).
 - **Windmills, farmsteads, bridges, sluices** are placed by the same layout rules and drawn by the settlement kit (ADR 0005).
 
 ## Consequences
 - No overhangs or caves in the open terrain; the tunnel and halls are separate carved meshes joined to it (ADR 0008).
 - Player height and water depth come from a small patch read back from the GPU around the player.
-- **Water is not a wall (proposal, for the master to confirm as content):** ditches can be waded slowly, canals and rivers swum slowly, the open sea stops at the shore. Otherwise the player would be boxed into a single field by ditches.
+- **Water is not a wall** (user, 2026-12-09): ditches are waded, canals and rivers swum slowly, frozen water is walked on in winter; the open sea stops at the shore. Otherwise the player would be boxed into a single field by ditches.
 - Budget share on M1 High: terrain 1.6 ms, ground cover 2.0 ms, water 1.0 ms (ADR 0004).

@@ -1,6 +1,7 @@
 # 0004 The M1 floor: budgets, detail levels, temporal upscaling, no-stutter rules
 
 Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A2, R-26.
+Amended 2026-12-09 (architect) after the user's map v9 and travel/time/water decisions; decisions unchanged unless marked.
 
 **In plain words:** the reference machine is the weakest 2020 MacBook Air M1. The picture is drawn at a lower resolution and sharpened up to the screen, the way modern console games do, and each part of the world gets a fixed slice of every frame. All slow preparation happens before you press Enter, and building the world while you walk is cut into small pieces so it never causes a hitch.
 
@@ -46,6 +47,7 @@ Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (W
 | Reflections | screen-space, half-res | screen-space, quarter-res | sky only |
 | Shadow cascades | 3 × 2048 | 3 × 1536 | 2 × 1024 |
 | GPU memory | ≤ 1.0 GB | ≤ 700 MB | ≤ 400 MB |
+| Backdrop map (200 km region) | 4096 × 3072 | 4096 × 3072 | 2048 × 1536 |
 
 **Draw calls:** ≤ 400 per frame (GPU culling writes indirect draw arguments; one draw per archetype per LOD).
 
@@ -55,12 +57,12 @@ Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (W
 - Scene running behind the start menu ≤ 3 s after opening the file on M1 (as Abyssal Garden: the governor tunes resolution before the player enters).
 - **Every render pipeline is created at load** (asynchronously, before the menu); none is ever created during play.
 - Per frame: ≤ 0.7 ms GPU and ≤ 2 ms main-thread CPU for streaming; heavy layout in a worker; uploads chunked to ≤ 4 MB per frame.
-- Viewpoint or travel jump: full detail at the player ≤ 2 s behind a fade.
-- Movement speeds: walk 1.4 m/s, Shift run 5 m/s, flight up to 60 m/s (Shift 150 m/s, dev only above that).
+- Viewpoint or map-travel jump: full detail at the player ≤ 2 s behind a fade.
+- Movement speeds: walk 1.4 m/s, Shift run 5 m/s; horse walk 1.8, trot 4, gallop 12 m/s; canal barge 1.5–2.5 m/s; flight up to 60 m/s (Shift 150 m/s, dev only above that). Streaming keeps full detail up to gallop speed.
 
 **Bundle:** `flauma.html` ≤ 600 KB minified (estimate: engine ~350 KB, Flauma content incl. dialogue ~150 KB).
 
-**Verification:** the dev build's benchmark (`B`) flies a fixed route (polders → Ruggia market at noon → range pass in a storm → tunnel) and prints one copyable line (avg / p99 / max GPU ms, worst hitch, memory, level, resolution). The user runs it on their M1 when a story touches performance; headless numbers are only indicative.
+**Verification:** the dev build's benchmark (`B`) flies a fixed route (polders → Ruggia market at noon → western range pass in a storm → Duergate and the dwarven halls → map travel to the southern great tunnel) and prints one copyable line (avg / p99 / max GPU ms, worst hitch, memory, level, resolution). The user runs it on their M1 when a story touches performance; headless numbers are only indicative.
 
 ## Consequences
 - Fine detail must survive temporal upscaling: thin features (ditches, rigging, fences) need stable, non-flickering shading; moving crowds need motion vectors so they do not smear.

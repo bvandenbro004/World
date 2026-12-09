@@ -1,11 +1,12 @@
 # 0008 Interiors: the great tunnel, the dwarven halls and the Goblin tunnels as carved spaces joined to the terrain
 
 Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A6, A10.
+Amended 2026-12-09 (architect) after the user's map v9 and travel/time/water decisions; decisions unchanged unless marked.
 
 **In plain words:** you can walk into the great dwarven tunnel, the abandoned halls and the Goblin tunnels. They are carved out of rock the way Abyssal Garden carved its caves and arches, and fitted into the mountainside so you walk in without a loading screen. The giant dwarf statues are sculpted the same way, worn by age, which suits both the look and what code can sculpt well.
 
 ## Context
-- The Wonder (R-6) is a 50 m high road tunnel through the coastal range with dwarf statues splitting the road; Duergate stands at its lowland end. Its length depends on where it leads (content, *decide later*); the range may be 5–15 km wide.
+- The Wonder (R-6) is a 50 m high road tunnel through the **southern** part of the range with dwarf statues splitting the road; its lowland (north) mouth has no city for now (map v9). ~~Duergate stands at its lowland end.~~ Duergate, mostly Dwarves, stands at the abandoned **dwarven halls in the western range**. Its length depends on where it leads (content, *decide later*); the range may be 5–15 km wide.
 - R-7/R-8/R-9: great abandoned dwarven halls and smaller Goblin ore tunnels, the place of unease (danger felt, not seen).
 - The open terrain is a heightfield (ADR 0003) and cannot have caves.
 - Abyssal Garden already turns a 3D density field into a mesh (surface nets) with arches and carved tunnels; that code is the starting point.
@@ -23,6 +24,7 @@ Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (W
 - **Collision** with interiors uses the same density field, read back from the GPU near the player.
 
 ## Consequences
+- Duergate is a city (ADR 0005) built against the halls' entrance, so the halls' mouth geometry and Duergate's plan share one site in the control map (WORLD-22, WORLD-18).
 - The great tunnel's mouth, the statues and the first stretch inside are in WORLD-19; the full length can follow once "where it leads" is decided.
 - A statue prototype (one 50 m dwarf statue at the mouth, seen at 300 m, 50 m and 5 m) is judged before WORLD-19 is built; it is the riskiest sculpture in the epic.
 - Memory: interior pool ≤ 100 MB on High; only the interiors within ~2 km are resident.

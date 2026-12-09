@@ -1,6 +1,6 @@
 # Architecture overview
 
-Owner: `architect`. Living document: describes the engine as it is meant to be now; decisions and their reasons are in [`adr/`](adr/). Status of everything below: **proposed** until the Flauma ADRs (0001–0009) are accepted.
+Owner: `architect`. Living document: describes the engine as it is meant to be now; decisions and their reasons are in [`adr/`](adr/). ADRs 0001–0009 accepted by the user 2026-12-09; amended the same day for map v9 (~200 km N–S), horses, barges and map travel.
 
 ## Shape in one paragraph
 One self-contained HTML file per region (`flauma.html`), built from `source/`. The file holds a reusable **engine** and one **region content** module. The region is one continuous world in metres, grown on the GPU from a small hand-traced control map and seeds, around the player, under fixed per-frame budgets ([0001](adr/0001-one-continuous-region-generated-around-the-player.md), [0002](adr/0002-world-frame-map-to-metres-and-precision.md)). Nothing is downloaded or pre-baked; everything is procedural, sound included.
@@ -20,7 +20,7 @@ source/src/
     interiors/   carving shapes -> density -> surface nets, terrain cut masks, sculpting tools
     atmosphere/  sky, sun/moon/stars, clouds, mist froxels, precipitation, climate model, seasons
     render/      forward clustered shading, shadows, temporal upscaling, post
-    player/      walking, collision from GPU read-back, free flight, viewpoints, touch
+    player/      walking, riding, barge passage, collision from GPU read-back, free flight, viewpoints, map travel, touch
     ui/          menu, HUD, interaction prompt, dialogue box, trade panel
     audio/       zone beds, positional voice pool, generated reverb, synth instruments
     dev/         fly-through, benchmark route, stats (dev build only)
@@ -36,7 +36,7 @@ source/src/
 3. **Worker** (inline code, no files): city and village plans, road/canal/navigation graphs, building lists, collision boxes; results uploaded in chunks ≤ 4 MB per frame.
 
 ## From the map to the world
-`world/map.webp` → traced by hand into `regions/flauma/controlmap.js` (polylines and points in metres, ~0.45 km per map pixel, +x east, +y up, +z south) → spatial index → generators. Details and precision rules: [0002](adr/0002-world-frame-map-to-metres-and-precision.md). Terrain, water and ground cover: [0003](adr/0003-terrain-water-and-ground-cover.md).
+`world/maps/flauma-sketch.png` (v9, agreed layout; `world/map.webp` for the continent) → traced by hand into `regions/flauma/controlmap.js` (polylines and points in metres; Flauma ~200 km N–S, ~260 × 200 km with the range; ~0.24 km per sketch pixel, ~0.7 km per `map.webp` pixel; +x east, +y up, +z south) → spatial index → generators. Details and precision rules: [0002](adr/0002-world-frame-map-to-metres-and-precision.md). Terrain, water and ground cover: [0003](adr/0003-terrain-water-and-ground-cover.md).
 
 ## Distance tiers (High, M1)
 | | Near | Mid | Far | Horizon |
@@ -57,7 +57,7 @@ Per-system GPU budget, detail levels, memory, load, streaming and bundle: [0004]
 Web Audio synthesis only, as in Abyssal Garden. Three layers: **zone beds** (polder wind and reeds, city bustle, coast surf, range wind, tunnel silence) cross-faded by the player's position and the weather; **positional voices** from nearby agents and objects (sheep and bells, windmill creak, cart wheels on cobbles, smith hammers, water birds, drips) from a fixed pool of ~24 voices, nearest first; **space** via convolution reverb with impulse responses generated at load (open air, street canyon, great tunnel, hall, narrow tunnel). Market murmur is formant-shaped noise, never words. Budget: audio work off the render path; ≤ 1 ms main-thread per frame.
 
 ## Controls
-As the skill: WASD, mouse look, Shift faster, Esc menu, `1`–`6` viewpoints, `H` stats, `M` sound, `F` free flight (Q/E down/up). Added for Flauma: `E` talk to a walk-up NPC while walking ([0009](adr/0009-walk-up-npcs-dialogue-and-trade.md)); menu gains time-of-day and season choosers ([0006](adr/0006-sky-time-weather-and-seasons.md)). Walking: ditches wadeable, canals swimmable slowly, frozen water walkable (proposal, [0003](adr/0003-terrain-water-and-ground-cover.md)).
+As the skill: WASD, mouse look, Shift faster, Esc menu, `1`–`6` viewpoints, `H` stats, `M` sound, `F` free flight (Q/E down/up). Added for Flauma: `E` is the use key while walking: talk to a walk-up NPC, mount/dismount a horse, board/leave a barge ([0009](adr/0009-walk-up-npcs-dialogue-and-trade.md)); menu gains time-of-day and season choosers ([0006](adr/0006-sky-time-weather-and-seasons.md)). Travel (user, 2026-12-09): walk, ride, canal barge, and **map travel** (a menu map drawn from the control map; pick a city, fade, ≤ 2 s jump). Water (user): ditches waded, canals swum slowly, frozen water walked on ([0003](adr/0003-terrain-water-and-ground-cover.md)).
 
 ## Build outputs
 - `npm run build -- flauma` → `flauma.html` (minified, size reported). `npm run build:dev -- flauma` → `flauma-dev.html` (fly-through, benchmark `B` with a copyable result line).
@@ -68,4 +68,4 @@ As the skill: WASD, mouse look, Shift faster, Esc menu, `1`–`6` viewpoints, `H
 2. Volumetric basin mist inside the M1 budget (M1 spike, first task).
 3. Close-up realism of the building kit (prototype before WORLD-17).
 4. 50 m weathered dwarf statues (prototype before WORLD-19).
-5. Scale of travel across ~120 km: content question for the master (how the traveller crosses Flauma).
+5. ~~Scale of travel~~ resolved 2026-12-09: horse, barge and map travel ([0001](adr/0001-one-continuous-region-generated-around-the-player.md), [0007](adr/0007-living-things-one-agent-system-with-timetables.md)).
