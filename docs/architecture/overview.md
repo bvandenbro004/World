@@ -48,7 +48,7 @@ source/src/
 | Interiors | resident within ~2 km | – | – | mouths only |
 
 ## Budgets
-Per-system GPU budget, detail levels, memory, load, streaming and bundle: [0004](adr/0004-m1-performance-floor-and-budgets.md). Summary for Flauma on the M1 floor: 60 fps, GPU ≤ 13 ms avg, p99 ≤ 16.7 ms, no frame > 33 ms; ≤ 1 GB GPU memory on High; scene behind menu ≤ 3 s; jump ≤ 2 s; `flauma.html` ≤ 600 KB.
+Per-system GPU budget, detail levels, memory, load, streaming and bundle: [0004](adr/0004-m1-performance-floor-and-budgets.md). Summary for Flauma on the M1 floor: 60 fps, GPU ≤ 13 ms avg, p99 ≤ 16.7 ms, no frame > 33 ms; ≤ 1 GB GPU memory on High; scene behind menu ≤ 3 s; jump ≤ 2 s; `flauma.html` ≤ 600 KB. **Proposed amendment A** (after the WORLD-26 M1 test, awaiting the user): post 0.8 → 1.2 ms paid by settlements and agents, an output-resolution step in the governor, budgets judged on frame totals and `?skip=` differences, load ≤ 3 s on repeat opens and ≤ 5 s on the first. Per-story shares live in each build spec (WORLD-14: `world/build-specs/WORLD-14-flauma-polders.md` § K).
 
 ## Systems decided elsewhere
 - Settlements: [0005](adr/0005-settlements-building-kit-and-city-generator.md). Sky, weather, seasons: [0006](adr/0006-sky-time-weather-and-seasons.md). People, animals, vehicles: [0007](adr/0007-living-things-one-agent-system-with-timetables.md). Interiors: [0008](adr/0008-interiors-carved-meshes-joined-to-the-terrain.md). Dialogue and trade: [0009](adr/0009-walk-up-npcs-dialogue-and-trade.md).

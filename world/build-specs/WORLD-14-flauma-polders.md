@@ -95,6 +95,7 @@ Benchmark route (ADR 0004 `B`): add a leg flying from VP1 east along D1 at 60 m/
 ### H. Budget (M1 High, ADR 0004)
 41. The WORLD-26 M1 test passed: 8.1 ms average GPU with mist, 2,000 walkers and a city block, against the 9.3 ms share of the systems it covered. **Reading used here:** the lines this story adds keep their ADR 0004 budgets: **ground cover and vegetation 2.0 ms, water 1.0 ms, streaming generation 0.7 ms**; the ~1.2 ms left over from the M1 test is the frame's only headroom and WORLD-14 may not spend it. Terrain stays within its 1.6 ms although this story adds generator detail (dike profiles, ditches, rivers, marsh). Mills come out of the settlements line (2.0 ms); in polder views with no city near, they may use up to 0.3 ms of it.
 42. **If the master meant that ground cover, water and streaming must fit in 1.2 ms together**, this spec cannot be built at High as written. The fallback, in this order: full-plant radius 250 → 100 m (cards to 600 m), reflections screen-space → sky-only beyond 300 m, no wind waves in grain beyond 150 m, trees only as cards. This must be decided by the master and `architect` before `world-dev` starts; it is flagged in the hand-off.
+    **Decided (architect, 2026-12-09): the reading in item 41 is correct; the fallback in item 42 is not triggered.** Ground cover 2.0 ms, water 1.0 ms and streaming 0.7 ms keep their own lines. Budget and reasons: section K.
 43. Everything else per ADR 0004: no frame over 33 ms while walking, flying at 60 m/s along D1, or jumping between viewpoints (≤ 2 s behind a fade); no pipeline created during play.
 
 ### I. Acceptance criteria → where they are judged
@@ -111,6 +112,81 @@ Benchmark route (ADR 0004 `B`): add a leg flying from VP1 east along D1 at 60 m/
 - Judge the polders by Vastness first (P1): flatness, sky, straight lines to the horizon, haze. A frame that looks "empty" of buildings, people and animals is correct for this story slice only: Codex P5.2 (people present everywhere, if only at a distance) is met across the polders by WORLD-20 (shepherds, field workers, barges) and WORLD-18 (villages).
 - The range is a greybox backdrop until WORLD-15; judge only that it closes the western horizon in VP6.
 - Flags that matter: flax reading as water; ditches shimmering or swimming at distance; mills with sails seen edge-on in the named viewpoints (they must face the stated wind); mist covering the dike crowns in VP3; any shiny, new or uniform surface (P2.1); close-up noise in VP4.
+
+## K. Implementation outline and budget (architect, 2026-12-09)
+
+For `world-dev`: what to build where, the interfaces between the parts, and the budget. No code here. Engine conventions: `.claude/skills/webgpu-world/SKILL.md`; layout: `docs/architecture/overview.md`. WORLD-14 is the first build of the real engine (`source/src/` is still Abyssal Garden's scene), so it carries the engine tasks below; WORLD-26's `source/m1/` is the reference for the mist, the ditch anti-aliasing and the timing code, not a base to copy whole.
+
+### K1. Budget reading (decision)
+- **Item 41 is confirmed; item 42 is not triggered.** The M1 test measured the *frame total* of the systems it built at 8.1 ms; adding the three lines it did not build (ground cover 2.0, water 1.0, streaming 0.7) gives 11.8 ms, under 13.0. The 1.2 ms left is the frame's headroom and is kept for p99 (the test's p99 ran 4–7 ms above its average), so no story spends it.
+- **Condition:** that sum only works because the greybox systems came in under their lines while post ran 5.1 ms over. Post must be rebuilt inside this story (K3, step 2) to ≤ 1.2 ms on the M1 (ADR 0004, proposed amendment A). The user's M1 run at the end of WORLD-14 is judged on the frame total, with per-system checks by `?skip=` differences.
+- In polder views there is no city and there are no people in this build. Their lines are **reserved** for WORLD-17/-18/-20/-21, not free for WORLD-14 to use.
+
+**WORLD-14 frame, M1 High, polder views (ms, GPU average):**
+
+| Line | WORLD-14 share | Notes |
+|---|---|---|
+| Terrain | 1.6 | clipmap, generators' shading, far-distance rule; analytic line AA as in WORLD-26 |
+| Ground cover and vegetation | 2.0 | incl. trees; their shadow casting is charged to Shadows |
+| Water | 1.0 | incl. half-res screen-space reflections at internal resolution |
+| Settlements: mills only | 0.3 | all three mill LODs |
+| Agents | 0.0 | not in this build (line reserved, 0.7 if amendment A is accepted) |
+| Shadows | 1.4 | ground cover casts only in cascade 0, trees and mills also in cascade 1; far cascade cached |
+| Sky, clouds, mist | 1.6 | mist froxels as WORLD-26 (1.04 measured) + sky + 2.5D cloud layer |
+| Post | 1.2 | rebuilt temporal resolve (amendment A); 0.8 if the amendment is rejected and output drops to 0.75 |
+| Streaming generation | 0.7 | time-sliced compute; worker for creeks and meanders |
+| **WORLD-14 total** | **9.8** | the remaining 3.2 ms = settlements 1.5 + agents 0.7 + headroom 1.0, reserved |
+
+Frame rules for the sign-off run: GPU avg ≤ 13.0 ms (expected ≈ 10), **p99 ≤ 16.7 ms**, no frame over 33 ms walking, flying D1 at 60 m/s or jumping between viewpoints; main-thread JS ≤ 6 ms; streaming ≤ 2 ms CPU and ≤ 4 MB upload per frame; no pipeline created after the menu.
+
+**Other budgets for WORLD-14 (High):**
+
+| | Budget | Rough split |
+|---|---|---|
+| GPU memory | ≤ 500 MB (level cap 1.0 GB; the rest is for cities, people, interiors) | render targets incl. history ~110 MB; shadows 3 × 2048² ~50 MB; backdrop map ≤ 40 MB; clipmap ~20 MB; ground-cover pools ≤ 150 MB; water and reflections ~30 MB; mist froxels ~15 MB; mill meshes ≤ 10 MB; staging and read-back ≤ 40 MB |
+| Load (scene behind the menu) | ≤ 3 s repeat open, ≤ 5 s first open (amendment A; 3 s on every open if rejected) | pipelines and generation in parallel; backdrop map built on the GPU |
+| Viewpoint jump | ≤ 2 s behind a fade, full detail at the camera | snap probe + near rings first |
+| Bundle | `flauma.html` ≤ 300 KB minified after WORLD-14 (≤ 600 KB for the epic) | engine core ~230 KB, Flauma content ~40 KB |
+| Medium / Low | as the ADR 0004 table: ground cover 150 / 70 m, reflections quarter-res / sky only, mist coarse froxels / analytic height fog, mills full ≤ 180 / 100 m; Low must load on a phone | |
+
+### K2. Modules (engine vs. region)
+Engine code names no Flauma place, colour or crop; it takes parameter blocks and tables from `regions/flauma/`.
+
+| Module | Engine task | WORLD-14 work | Region data it takes |
+|---|---|---|---|
+| `engine/core/` | WORLD-27 | device, pipeline registry (every pipeline started right after the device, awaited with generation), pools, frame loop, f64 clock, render origin | – |
+| `engine/render/` | WORLD-29 | forward shading at internal resolution, cascades, **rebuilt post** (K3 step 2), motion vectors for everything that moves (sails, crops, reeds, water) | grade parameters (never a palette remap, PL1) |
+| `engine/quality/` | WORLD-29 | levels, governor ladder: internal res → output res → distances → level | – |
+| `engine/world/` | WORLD-28, -31 | control-map format, spatial index, tile scheduler, worker bridge | `regions/flauma/controlmap.js` (items 1–6) |
+| `engine/terrain/` | WORLD-30 | clipmap, backdrop map, generators: basin slope, polder units, fields, ditches, drains, dikes and tracks, canals, rivers, marsh, shore band | `regions/flauma/polders.js`: profiles, sizes, field-pattern zone, crop mix (items 7–17, 20) |
+| `engine/water/` | WORLD-33 | one pass over water tiles; still / river / sea shading by water-body type; SSR + sky fallback | water colours, duckweed and lily shares (item 18) |
+| `engine/scatter/` | WORLD-32 | ground-cover archetypes generated at load, GPU scatter per tile, LOD chain, shared wind field | plant table: heights, colours, densities, which material grows what (items 20–28) |
+| `engine/settlements/` | WORLD-38 (windmills only) | post mill and drainage mill archetypes, three LODs, wind facing, sail animation | mill parameters and colours, M1–M5 (items 29–33) |
+| `engine/atmosphere/` | WORLD-34, -35 (static states only) | sky, sun, 2.5D clouds, mist froxels with a low-ground spatial field | `regions/flauma/climate.js`: the four named states (item 34) |
+| `engine/player/` | WORLD-37 (walk, wade, swim, mud only) | ground read-back, movement states, soft sea-edge stop, viewpoint snap | thresholds (items 36–40), `regions/flauma/viewpoints.js` |
+| `engine/dev/` | WORLD-45 | benchmark leg along D1, result line with load split and `?skip=` | route points |
+
+### K3. Outline, in build order
+1. **Split and build** (WORLD-27): `source/src/engine/` + `source/src/regions/flauma/`, `npm run build -- flauma` → `flauma.html`, dev build with `B`. Reuse Abyssal Garden's noise, mesh helpers, quality ladder and benchmark by moving them, not copying.
+2. **Renderer core and post** (WORLD-29). Post as two passes: (a) compute at internal resolution, 8×8 tiles with a shared-memory border: per internal pixel the YCoCg clip box (mean ± 1.25 σ clamped to min/max) and the velocity of the closest depth in 3×3; (b) one full-output fragment pass: bilinear current + box + velocity + 5-tap Catmull-Rom history, history write `rg11b10ufloat` (request the `rg11b10ufloat-renderable` feature; fall back to `rgba16float`), tonemap, vignette, grain, display write. No depth read at output resolution. **Check on the user's M1 as soon as this runs on the WORLD-26 greybox** (the master asks the user for one `B` run): post ≤ 1.2 ms by `?skip=post` difference. If over, set M1 High's output to 0.8 and tell the master.
+3. **Control map and world frame** (WORLD-28): typed arrays of polylines and polygons in metres with attributes (kind, width ramp, set-back, ids), a 2 km cell index, uploaded once as storage buffers so WGSL generators can ask "which features are near this point". The showcase polder is ordinary features with fixed ids, so the generators place C1, C2, D1–D3, M1–M5 and RP1 exactly. Rivers R1–R4: the meander (item 13, including a cut bank against the dike every 2–3 km, oxbows, bars) is built once at load in the worker from the polylines and stored as dense polylines; it is deterministic from the seed.
+4. **Terrain generators** (WORLD-30): each clipmap texel is a pure function of position: height, water level, material id, parcel id, **field level** (used by mist and wading), water-body type. Polder units are a warped rectangular lattice (2–6 km) clipped by rivers, marsh and shore; fields are strips or blocks in the unit's local frame by the zone line; profiles (ditch, drain, dike, track ruts, canal, river, sea dike) come from distance to the nearest feature and combine by fixed min/max rules. Salt-marsh creeks (item 16) are branching polylines built in the worker per 2 km tile and cached in a fixed pool; the GPU only reads them. Far-distance rule (item 19): box-filter the ditch and margin functions by their screen footprint, as WORLD-26 already does for ditches; water lines keep a minimum brightness from the sky reflection term.
+5. **Streaming** (WORLD-31): clipmap strips, scatter tiles and creek tiles share one scheduler and the 0.7 ms / 2 ms / 4 MB limits; nearest and in the travel direction first.
+6. **Water** (WORLD-33): flat surfaces at each texel's water level; the sea is a sum of waves. Duckweed and lily pads from a per-ditch hash; ripples from the shared wind field. Reflections half-res at internal resolution, sky-only beyond the SSR's reach.
+7. **Ground cover** (WORLD-32): archetype meshes generated at load per level; GPU scatter from material id and parcel id into fixed pools with indirect draws (one per archetype per LOD). One **wind field** (a small scrolling 2D texture from the weather's wind) drives grain waves on near plants *and* a colour/normal wave in the terrain shading beyond the plant radius, so the waves read at every distance for almost no cost. Flax: near plants carry separate small flower quads on visible stems; at distance the terrain shading mixes bloom and foliage colour by the bloom fraction (never a flat blue). Reeds part around the player (player position uniform). Trees behind the P14-10 flag in the region data. When the line is tight, cut in the order of item 28.
+8. **Mills** (WORLD-38 subset): instances emitted by the dike generator per tile (shoulder positions, spacing ≥ 300 m, drainage mill at outlets) plus M1–M5 from the control map. Full mesh ≤ 300 m, simplified ≤ 3 km, beyond that a few instanced quads (body + four sails) turned in the vertex shader. Sails are widened in screen space to at least 2 px so they never flicker. Facing from the wind direction; one in four at rest by hash.
+9. **Atmosphere** (WORLD-34, -35): the four named states are static weather-state values in `climate.js`. Mist density follows height above the texel's **field level**, pooled by a low-ground mask from water proximity, and fades to zero by 0.8 × the local dike crown height, so crowns always stand clear (VP3). Integrate the density analytically within each froxel slice so a 2–4 m layer seen from 5 m does not band.
+10. **Player** (WORLD-37 subset): a 32 × 32 read-back patch (height, water level, material) around the player, double-buffered, one frame late; states walk / wade / swim / mud from water depth and material; soft push at 1 m depth on the mudflat. Splash ring and ripples are a small fixed particle pool.
+11. **Viewpoints and benchmark** (WORLD-45): viewpoint data in `regions/flauma/viewpoints.js` (position, heading, pitch, snap kind, clock or sun override, weather state, wind). Snapping runs a small compute probe over 300 m around the point and reads back the best match, inside the 2 s jump. Benchmark: the leg in section G; the result line adds the load split and the per-pass guide.
+
+### K4. Feasibility notes
+- **Cheap:** strip and block fields, ditch and dike profiles, lodged-grain patches, rest mills, wind-facing mills, duckweed, the far-distance rule (proven in WORLD-26).
+- **Moderate:** river meanders with guaranteed cut banks (worker at load), dendritic salt-marsh creeks (worker per tile), flax that reads as flowers at mid distance, wading and swimming from read-back.
+- **Expensive, watched:** the full-plant radius in grain and reeds (largest share of the 2.0 ms; item 28 order if it bites), SSR on the many ditches (half-res, sky fallback), the thin mist layer in VP3, close-up surfaces in VP4 (keep material detail low-frequency enough for the temporal upscaler at 0.45 internal resolution; fine noise turns to crawl).
+- **Not possible procedurally:** nothing in this spec.
+
+### K5. Guard rails for `world-dev`
+No external files; no per-frame allocations (bind groups, uniform and staging buffers made at load; read-backs from a ring); every pipeline created before the menu; nothing under `engine/` names Flauma; one full-output-resolution pass per frame; motion vectors for every moving surface, or the temporal upscaler smears sails and crops.
 
 ## Greybox findings (prototype, 2026-12-09)
 Question asked: do the planned sizes (55 m strips, 3.5 m dikes, a mill every 1–3 km) give "flat fields to the horizon under a sky that fills most of the view"? Answer: yes, with four changes now folded into the spec.
