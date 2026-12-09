@@ -2,7 +2,9 @@
 
 Owner: `requirements-analyst`. Author: the user. Branch: `region/flauma`. Jira epic: not created yet (created only after the user approves the draft).
 
-Status: **interviewing**: round 1 asked, waiting for answers.
+Status: **interviewing**: round 1 answered (2026-12-09), round 2 asked.
+
+**Interview rule (user, 2026-12-09):** the user is asked **only about content**: what Flauma is (places, peoples, history, economy, mood, weather, what can be seen and done). Scope, slicing, build size, files, engine and detail levels are decided by the master and the `architect`; they are never asked. Technical points that come up are listed under *For architect* below.
 
 ## Brief (user, 2026-12-04, verbatim)
 
@@ -10,75 +12,75 @@ Status: **interviewing**: round 1 asked, waiting for answers.
 
 ## Already fixed by the World Codex (not asked again)
 
-These bind the epic; questions build on them.
-
 - **Place**: Flauma is the swampy, misty region on the west coast, east of the sea and west of the western great inland lake (glossary; GC2.2, GC4.1). The island with **The Silent Lake** and the Gnome forest lies north of Flauma and is not Flauma (RC3.1).
 - **Climate**: wet and misty, rain and wind from the west; swamps with misty mornings (GC2.2, PL4.1). Four seasons; snow in the mountains (GC3).
-- **Light and weather**: real day-night cycle (PL2); dynamic weather that depends on the area (PL3); golden afternoon as signature light for key viewpoints (PL5). The brief's "dynamic weather" is therefore already canon; what is open is *which* weather Flauma has.
+- **Light and weather**: real day-night cycle (PL2); dynamic weather that depends on the area (PL3); golden afternoon as signature light (PL5). "Dynamic weather" from the brief is therefore canon; *which* weather Flauma has is open (B7).
 - **Look**: push-photoreal, natural colour, no visible magic, real-world forms, fantasy only in scale (DL1–DL3, PL1).
-- **Pillars**: Vastness wins conflicts (P1); everything old and worn (P2); at least one **Wonder**, mostly built (P3); unease at the edges (P4); every settlement reached is a **Haven**, people present everywhere, even if only at a distance (P5); no theme-park density (A.2).
-- **Peoples in Flauma**: **Goblin tunnels**, old abandoned ore tunnels inside Flauma's mountains (AR8.1, RC4.1). Goblins live mainly in Flauma's bustling trade cities and towns, the wealthy in **Merchant-prince mansions** (Venice / Amsterdam canal-house wealth, warehouses below) (AR8.2, RC4.2–3). **Humans** build Havens with a Flauma-swamp variant (AR4.1). **Dwarves** build in Flauma too, in a local variant (AR1.1).
-- **Ruins**: settlements stand on Ruins of the **Old Peoples**, which differ from Havens in scale, stone and shapes (P2.3, DL4). What the Ruins look like waits for WORLD-8 / WORLD-10.
-- **Engine** (`.claude/skills/webgpu-world/SKILL.md`, WORLD-3 research): one self-contained HTML file per region, "few km across", far ranges as a cheap backdrop; people best shown at a distance or abstract; no interiors in early epics (research recommendation, not a Codex rule).
+- **Pillars**: Vastness wins conflicts (P1); everything old and worn (P2.1–2.2); at least one **Wonder**, mostly built (P3); unease at the edges (P4); every settlement reached is a **Haven**, people everywhere (P5); no theme-park density (A.2).
+- **Peoples**: **Goblin tunnels**, old abandoned ore tunnels inside Flauma's mountains (AR8.1, RC4.1). Goblins live mainly in Flauma's trade cities and towns, the wealthy in **Merchant-prince mansions** (AR8.2, RC4.2–3). **Humans** build Havens with a Flauma variant (AR4.1). **Dwarves** build in Flauma in a local variant (AR1.1); how and where is open (B14).
+- **Ruins** (P2.3 as changed 2026-12-09): Ruins of the Old Peoples exist in some regions only; settlements are **not** built on them. Whether Flauma has any is open (B15).
+- **Flora and fauna** (FF1.1, 2026-12-09): decided per region, in `world/regions/flauma.md`.
 
 ## Map reading (proposal, to confirm with the user)
 
-From `world/map.webp` (north up): the "Flauma" label sits on the west coast, south of the Silent Lake island, west of the great inland lake. A chain of about seven mountain marks runs north-south along the coast. Two long lines run from the mountains east toward the great lake (rivers or roads: unknown). The southern edge of Flauma is not drawn clearly. All of this is **proposal** until the user confirms (branch B12).
+From `world/map.webp` (north up): the "Flauma" label sits on the west coast, south of the Silent Lake island, west of the great inland lake. A chain of about seven mountain marks runs north-south along the sea coast, in the west and south-west of Flauma. Two long lines run from the mountains east toward the great lake (rivers or roads: unknown). The southern edge is not drawn clearly. All **proposal** until confirmed (B12).
 
-## Tensions noticed in the brief
+## Tensions
 
-- **T1 NPCs vs. "people at a distance"**: the brief asks for "a lot of npc"; the Codex (P5.2) and the WORLD-3 research say people are present everywhere but credible only at a distance. Close-up or interactive NPCs would be a world-level change (and a big engine one) → asked in round 1, Q2.
-- **T2 Swamp vs. farmland**: the Codex makes Flauma swampy and misty; the brief adds "a lot of farmland". Not a contradiction yet, but how the two coexist decides the whole terrain → round 1, Q3.
-- **T3 "Many cities" vs. one HTML file a few km across vs. A.2 (no theme-park density)**: a region file can hold one or two settlements up close; "many cities" needs either distant backdrop cities or several slices → round 1, Q1.
-- **T4 "and everything"**: open-ended. Pinned down by scope (Q1) and must / should / could later.
+- **T1 NPCs vs. "people at a distance"**: **resolved 2026-12-09**: crowds credible from ~20 m plus a few people the player can walk up to for text-box dialogue; no face close-ups (round 1b). P5.2 allows this; the talkers are an engine matter (*For architect*).
+- **T2 Swamp vs. farmland**: **resolved 2026-12-09**: Flauma was a big swamp; it is now dikes, many waterways and reclaimed land (user's picture). Wild swamp left over is still open (B2).
+- **T3 "Many cities" vs. build size**: **closed for the interview**: decided by master: the whole region, Flanders scale; slicing is the architect's job.
+- **T4 "and everything"**: pinned down through the content branches below and the must / should / could list.
+- **T5 Mountains and tunnels vs. a Flanders model** (new): medieval Flanders is flat, but the brief and the map have mountains and tunnels. Where they stand and what they are → round 2, Q1–Q2.
+- **T6 Flanders scale vs. the map** (new): Flauma as large as Flanders (~13,500 km²) sets a scale for the whole continent map. World-level → flag F4.
 
 ## Decision tree
 
 | # | Branch | Status | Notes |
 |---|---|---|---|
-| B1 | Scope and scale: what the first build covers, how big, one file or several | **open** (R1-Q1) | T3, T4 |
-| B2 | Land character: swamp vs. farmland, coast, lakeshore | **open** (R1-Q3) | T2 |
-| B3 | Mountains: height, snow line, coastal cliffs, Dwarves' local variant | open (later) | AR1.1, AR2.2 |
-| B4 | Tunnels and Flauma's **Wonder** | **open** (R1-Q4) | AR8.1, P3.1 |
-| B5 | Cities and Havens: how many, sizes, which peoples, canals, mansions, Ruins underneath | open (round 2) | AR4, AR8.2, DL4; Ruins wait for WORLD-8/10 |
-| B6 | People / NPCs: how many, how close, what they do | **open** (R1-Q2) | T1; possibly world-level |
-| B7 | Weather, seasons and light for Flauma (which states, how often mist, rain, storms) | partly decided by Codex; details open (round 2–3) | PL3, PL4, GC2–3 |
-| B8 | Farmland detail: crops, livestock, farmsteads, field patterns, seasonal look | open (round 2) | |
-| B9 | Unease: abandoned Goblin tunnels as the uneasy place? | open (later) | Codex proposal in races-and-cultures.md |
-| B10 | Creatures and plants of Flauma | open; **flag**: Flora and fauna chapter not started (world-level) | |
-| B11 | Sound | open; Codex Sound chapter not started | |
-| B12 | Map fidelity, boundaries, player start and route, sightlines (Silent Lake island, great lake, sea) | open (round 2) | |
-| B13 | Engine capabilities needed (walking, day-night, weather, crowds, tunnel interiors) | parked for `architect` once B1, B4, B6 are decided | separate engine epics likely |
+| B1 | Size and extent of Flauma | **decided** 2026-12-09: whole region, as large as modern Flanders (~13,500 km²), modelled on medieval Flanders | build slicing: *For architect* |
+| B2 | Land character | **mostly decided** 2026-12-09: former big swamp, now dikes, many waterways, reclaimed land. Open: how much wild swamp is left, coast type (dunes? cliffs?), lakeshore | round 3 |
+| B3 | Mountains: where, how high, snow, what lives there | **open** (R2-Q1) | T5; map shows a coastal chain |
+| B4 | Tunnels and Flauma's **Wonder** | **open** (R2-Q2) | AR8.1, P3.1; the dwarven tunnel is the user's own Codex example, not yet placed |
+| B5 | Cities: look and signature sights of a trade city | **open** (R2-Q4) | many large cities (~30,000 each), run by Humans and Goblins; AR8.2 |
+| B5b | Cities: how many, names, which is the capital, where on the map | open (round 3) | |
+| B6 | People / NPCs | **decided** 2026-12-09: hundreds with daily routines, credible from ~20 m; a few walk-up talkers with text-box dialogue; no face close-ups; no free AI conversation | Open content: what the talkers say and who they are (round 3) |
+| B7 | Weather, seasons and light for Flauma | partly decided by Codex; Flauma's weather states open (round 3) | PL3, PL4, GC2–3 |
+| B8 | Farmland and economy | partly decided 2026-12-09: history of sheep herding; today mainly traders. Open: what is traded (wool, cloth?), crops, livestock today, farmsteads, windmills | R2-Q4 touches trade goods; rest round 3 |
+| B9 | Unease: where Flauma feels old, wrong or watched (Goblin tunnels?) | open (round 3) | Codex proposal in races-and-cultures.md |
+| B10 | Plants and creatures of Flauma | open (round 3–4); now per region (FF1.1) | |
+| B11 | Sound | open (later); Codex Sound chapter not started | |
+| B12 | Map: boundaries, rivers vs. roads, neighbours seen from Flauma (sea, Silent Lake island, great lake) | open (round 3) | |
+| B13 | What the player can do (walk, ride, boat?) and where they start | open (round 3) | content only; controls are *For architect* |
+| B14 | Peoples beyond Humans and Goblins (Dwarves; others?) | **open** (R2-Q3) | AR1.1, AR2 |
+| B15 | Ruins of the Old Peoples in Flauma: any, and where | open (round 3) | P2.3 as changed 2026-12-09 |
+| B16 | History beyond sheep → trade: why so rich, wars, rulers | open (round 3–4) | world-level parts → Codex History |
 
 ## Interview log
 
-### Round 1 (2026-12-04): asked, waiting for answers
+### Round 1 (asked 2026-12-04, answered 2026-12-09)
 
-**R1-Q1 Scope of the first build (B1).** Options given: (a, recommended) one walkable slice a few km across that samples everything: a trade city with farmland around it, the coastal mountains behind with a tunnel mouth, more cities visible far off; (b) the whole region at lower detail, cities mostly seen from afar; (c) split Flauma into several slices, each its own file and story set (e.g. coast and mountains / farmland and cities).
+**R1-Q1 Scope of the first build (B1).** Withdrawn from the user (interview rule). **Decided by master** 2026-12-09: the whole region at Flanders scale; slicing is the architect's.
+
+**R1-Q2 NPCs (B6).** Answered: crowds plus a few talkers (see *Round 1b answers*). Close to option (a) plus a few dialogue NPCs; no Codex ticket needed for close-up crowds (F1 closed).
+
+**R1-Q3 Swamp and farmland (B2).** Answered through the user's picture: dikes, many waterways, reclaimed land (option (a) in substance).
+
+**R1-Q4 Tunnels and the Wonder (B4).** Not answered; asked again as content in round 2 (Q2). The "walk inside or only see the mouth" follow-up is dropped (build question, *For architect*).
+
+### Round 2 (asked 2026-12-09): waiting for answers
+
+**R2-Q1 Mountains (B3, T5).** Options given: (a, recommended) a rugged range along the sea coast, as on the map: the flat reclaimed lowland lies behind it and slopes east to the great lake, so ships trade on the rivers and the great lake; (b) the mountains are a border range on Flauma's southern edge, and the sea coast is open, flat, with dunes and sea dikes; (c) a lone range rising out of the flat land inside Flauma.
 Answer: _pending_
 
-**R1-Q2 NPCs (B6, T1).** Options given: (a, recommended) living crowds seen at a distance: hundreds of figures, carts and boats following the day (to the fields at dawn, home at dusk, busy market at noon), credible from about 20 m, no talking; (b) people you can walk among in city streets, close up (Codex-compatible but a big engine risk with push-photoreal; needs an ADR); (c) interactive NPCs you can talk to or trade with (changes what the project is; a world-level ticket, not this epic).
+**R2-Q2 Tunnels and the Wonder (B4).** Options given: (a, recommended) the user's own example: a dwarven road tunnel 50 m high through the mountains, statues of dwarves splitting the road, the great route between the lowland and the far side; the Goblin ore tunnels are smaller and abandoned; (b) the Wonder is a colossal dwarven-built sea dike and sluice gate holding back the water; the tunnels are only the abandoned Goblin ore tunnels; (c) the user names another Wonder.
 Answer: _pending_
 
-**R1-Q3 Swamp and farmland (B2, T2).** Options given: (a, recommended) lowland won from the swamp: flat fields cut by ditches and canals, dikes, wild swamp left at the edges, mist lying over the fields in the morning; (b) two belts: wild swamp on the low coast and lakeshore, farmland on drier rolling ground inland; (c) mostly rolling farmland, swamp only in pockets (river mouths, lakeshore).
+**R2-Q3 Who else lives in Flauma (B14).** Options given: (a, recommended) Dwarves live in the mountains, in carved halls with a dwarven town in front of a mountain gate, and trade stone and ore with the lowland cities; (b) Dwarves live only as a minority in the trade cities (stonemasons, dike builders), with no mountain halls; (c) both. Follow-up: any other peoples in Flauma (Elves, Gnomes from the island, Sea creatures)?
 Answer: _pending_
 
-**R1-Q4 Tunnels and the Wonder (B4).** Options given: (a, recommended) Flauma's Wonder is the user's own example: a dwarven road tunnel 50 m high through the coastal mountains, statues of dwarves splitting the road; the abandoned Goblin tunnels are the smaller, uneasy places; (b) the tunnels are only the abandoned Goblin ore tunnels, and the Wonder is something else (user to name it); (c) the tunnels are still in use: roads or canals through the mountains that people travel today. Follow-up either way: does the player walk inside a tunnel, or only see its mouth?
+**R2-Q4 What makes a Flaumish trade city recognisable (B5, B8)** (multi-select). Options given: (recommended) a tall belfry over a big market square; a huge cloth hall (wool and cloth as the trade that grew from the sheep); canals through the centre lined with Goblin merchant-prince mansions, barges and wooden cranes on the quays; (others) a harbour with sea-going ships; thick city walls with gates and moats; windmills on the dikes around the city.
 Answer: _pending_
-
-## Contradictions with earlier answers
-
-None yet.
-
-## Flags for the World Codex (not settled here)
-
-- **F1** If the answer to R1-Q2 is (b) or (c), close-up or interactive people are a world-level decision: new World Codex ticket (Pillars P5.2 / Design language) plus an engine ADR.
-- **F2** Flora and fauna chapter is not started but is a per-region gate: Flauma's plants and creatures need a World Codex ticket before region specs are written.
-- **F3** Ruins of the Old Peoples (WORLD-8 / WORLD-10) must be decided before Flauma's cities can be specified (P2.3, DL4).
-
-## Requirements
-
-Not written yet: written once every branch in scope is decided or parked.
 
 ## User answers 2026-12-09 (on the flagged items)
 - **Flora and fauna**: decided per region, in the region spec. The Codex keeps at most a short overview. (Codex follow-up: the Flora and fauna chapter's scope changes.)
@@ -96,3 +98,31 @@ Not written yet: written once every branch in scope is decided or parked.
 - **Many large cities** for the time, about **30,000 inhabitants** each.
 - **Dikes and many waterways**, with reclaimed (drained) land.
 - History: the region is a big swamp, so its first living was **herding flocks of sheep**. Now its people are mainly **traders**, in **trade towns run by Humans and Goblins**.
+
+## Contradictions with earlier answers
+
+- The "Talking NPCs: decision pending" line above is superseded by *Round 1b answers* (crowds + a few talkers), same day.
+- Codex P2.3 vs. the Ruins answer: already fixed in the Codex (P2.3 rewritten 2026-12-09).
+- Medieval Flanders has no mountains; the brief and map do (T5): not a contradiction, Flauma is *modelled on* Flanders, not a copy. Resolved by R2-Q1.
+
+## For architect (technical, never asked to the user)
+
+- **A1** A region the size of Flanders (~13,500 km²) against "one HTML file per region, few km across": slicing, streaming, what is walkable vs. backdrop.
+- **A2** Hardware floor: 2020 MacBook M1, smooth, no long loads, no stutter; retune the frame budget.
+- **A3** Crowds: hundreds of people with daily routines, credible from ~20 m.
+- **A4** A few walk-up NPCs with text-box dialogue (no face close-ups): UI, interaction, how dialogue is stored.
+- **A5** Day-night cycle and per-area dynamic weather engine (Codex PL2–PL3); Flauma's weather states come from B7.
+- **A6** Whether tunnels are walkable inside, once B4 is decided.
+- **A7** Water everywhere: canals, rivers, dikes, a sea and a great lake in one region.
+
+## Flags for the World Codex (not settled here)
+
+- ~~**F1** close-up or interactive people need a Codex ticket~~ closed 2026-12-09: crowds at ~20 m and a few text-box talkers fit P5.2.
+- ~~**F2** Flora and fauna chapter not started~~ closed 2026-12-09: per region (FF1.1).
+- ~~**F3** Ruins must be decided before cities~~ closed 2026-12-09: cities are not built on Ruins (P2.3).
+- **F4** Flauma at Flanders scale (~13,500 km²) fixes the scale of the whole continent map (the other regions, the great lakes, the distances between them). Needs a World Codex ticket (Geography and climate).
+- **F5** Sheep herding to trade, and Human-Goblin rule of the trade towns, may belong in Codex History and Races and cultures (RC4) if they reach beyond Flauma.
+
+## Requirements
+
+Not written yet: written once every branch in scope is decided or parked.
