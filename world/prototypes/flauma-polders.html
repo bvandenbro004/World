@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE (throwaway): Flauma polders greybox, WORLD-14</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px/1.4 system-ui,sans-serif;color:#eee}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;left:10px;top:10px;background:rgba(0,0,0,.55);padding:8px 10px;border-radius:6px;max-width:440px;white-space:pre-wrap}
+  #hud b{color:#ffd9a0}
+  .shot #hud{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<script>
+// =====================================================================================
+// PROTOTYPE, THROWAWAY. Never shipped, never part of source/. WebGL2 greybox to feel the
+// scale of the WORLD-14 polders: strip width, dike height, how much of the view is sky,
+// how far apart the mills are. No plants, no shadows, no polish.
+// Viewpoints 1-3 sit in the real showcase polder (metres, region map frame). Viewpoints 4-6
+// use STAND-INS placed next to it (marsh tract, river, inland-sea shore), not their real sites.
+// Keys: 1-6 viewpoints, WASD + mouse (click to look), Shift run, F fly (Q/E down/up),
+//       T mood, G strip width, K dike height, N mill density, H hide this panel.
+// URL: ?vp=1&mood=golden&strip=55&dike=3.5&mills=1&shot=1
+// =====================================================================================
+const Q = new URLSearchParams(location.search);
+const S = {
+  vp: +(Q.get('vp') || 1), mood: Q.get('mood') || '', strip: +(Q.get('strip') || 55),
+  dike: +(Q.get('dike') || 3.5), mills: +(Q.get('mills') || 1), shot: Q.has('shot'), fly: false,
+};
+if (S.shot) document.body.classList.add('shot');
+const FIELD = 1.0, R_EARTH = 6371000;
+
+// ---------------------------------------------------------------- shared world (GLSL)
+const WORLD_GLSL = `
+uniform float uStrip, uDike;
+const float FIELD = 1.0;
+uint h2(ivec2 c){ uint x = uint(c.x + 100000) * 1664525u ^ uint(c.y + 100000) * 1013904223u;
+  x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
+float hf(ivec2 c){ return float(h2(c) & 0xffffffu) / 16777216.0; }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); ivec2 c = ivec2(i);
+  return mix(mix(hf(c), hf(c+ivec2(1,0)), f.x), mix(hf(c+ivec2(0,1)), hf(c+ivec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ return 0.5*vnoise(p) + 0.25*vnoise(p*2.03+7.1) + 0.125*vnoise(p*4.1+3.3); }
+// materials: 0 meadow 1 grain green 2 grain ripe 3 flax bloom 4 flax green 5 hay 6 dike grass 7 track
+//            8 mud 9 reed 10 salt marsh 11 rock 12 floodplain meadow
+float world(vec2 p, out float wl, out float m, out float crop, out float sid){
+  wl = -1e4; m = 0.0; crop = 0.0; sid = 0.0;
+  // range stand-in, far west (WORLD-15 builds the real one)
+  if (p.x < -36000.0) {
+    float t = clamp((-36000.0 - p.x) / 7000.0, 0.0, 1.0);
+    float r = 1.0 - abs(2.0*fbm(p/2600.0) - 1.0);
+    m = 11.0; return FIELD + 12.0*t + 1500.0*pow(t, 1.4)*(0.45 + 0.55*r);
+  }
+  // inland-sea shore stand-in, east: sea dike at x = 3000, marsh band outside it
+  if (p.x > 2960.0) {
+    float hd = FIELD + 5.5 - max(0.0, abs(p.x - 3000.0) - 2.0) / (p.x < 3000.0 ? 3.0 : 5.0);
+    float dd = p.x - 3000.0, g;
+    if (dd < 30.0) { g = FIELD; m = 0.0; }
+    else if (dd < 600.0) { g = 0.65 + 0.1*vnoise(p/30.0); m = 9.0; crop = 2.6;
+      if (vnoise(p/90.0) > 0.72) { crop = 0.0; g = 0.3; m = 8.0; wl = 0.5; } }
+    else if (dd < 2500.0) { g = 0.6 + 0.08*vnoise(p/20.0); m = 10.0; crop = 0.06;
+      float n = fbm(p/420.0 + vec2(0.0, dd/900.0)); float cw = 0.004 + 0.012*(dd/2500.0);
+      if (abs(n - 0.5) < cw) { g = -0.4; wl = 0.05; m = 8.0; crop = 0.0; } }
+    else if (dd < 2900.0) { g = 0.2 - (dd - 2500.0)/400.0*0.7; m = 8.0; wl = 0.0; }
+    else { g = -0.5 - (dd - 2900.0)*0.004; m = 8.0; wl = 0.0; }
+    if (hd > g) { m = abs(p.x - 3000.0) < 1.3 ? 7.0 : 6.0; crop = 0.0; if (hd > wl) wl = -1e4; return hd; }
+    return g;
+  }
+  // river stand-in, south of the showcase polder, between its own dikes, water above the fields
+  float zc = 23300.0 + 350.0*sin(p.x/900.0) + 150.0*sin(p.x/370.0 + 1.0);
+  float zd = 23300.0 + 120.0*sin(p.x/2500.0);
+  float dr = abs(p.y - zd);
+  float hRiv = FIELD + uDike + 2.0 - max(0.0, abs(dr - 520.0) - 2.0)/3.0;
+  if (dr < 545.0) {
+    float g = dr > 520.0 ? FIELD : FIELD + 1.4 + 0.15*vnoise(p/60.0); m = 12.0; crop = 0.2;
+    float dc = abs(p.y - zc);
+    if (dc < 45.0) { g = FIELD - 1.5 + 2.4*smoothstep(25.0, 45.0, dc); wl = FIELD + 1.0; m = 8.0; crop = 0.0; }
+    else if (dc < 60.0) { m = 9.0; crop = 2.4; }
+    if (hRiv > g) { m = abs(dr - 520.0) < 1.3 ? 7.0 : 6.0; crop = 0.0; return hRiv; }
+    return g;
+  }
+  // marsh tract stand-in
+  vec2 mc = (p - vec2(-2500.0, 14000.0)) / vec2(1.0, 0.7);
+  float q = length(mc) + 500.0*(fbm(p/700.0) - 0.5);
+  if (q < 2000.0) {
+    float g = FIELD - 0.4 + 0.4*vnoise(p/80.0); m = 9.0; crop = 2.7;
+    if (fbm(p/160.0) > 0.56) { wl = FIELD - 0.2; g = FIELD - 0.7; m = 8.0; crop = 0.0; }
+    else if (vnoise(p/35.0) < 0.22) { m = 0.0; crop = 0.3; }
+    return g;
+  }
+  // polders: east-west canal dikes every 4600 m, north-south dikes every 5000 m (offset per row)
+  float zr = (p.y - 11800.0) / 4600.0; float row = floor(zr);
+  float dz = p.y - (11800.0 + 4600.0*floor(zr + 0.5)); float d = abs(dz);
+  float off = row == 0.0 ? 0.0 : floor(hf(ivec2(int(row), 7)) * 5000.0);
+  float xr = (p.x + 15000.0 - off) / 5000.0; float col = floor(xr);
+  float dx = p.x - (-15000.0 + off + 5000.0*floor(xr + 0.5));
+  float H = uDike;
+  float hc = FIELD + H - max(0.0, abs(d - 22.0) - 2.0)/3.0;
+  float hx = FIELD + H - max(0.0, abs(dx) - 2.0)/3.0;
+  // field, ditches, main drain
+  float g = FIELD + 0.05*vnoise(p/40.0);
+  float uz = p.y - (11800.0 + 4600.0*row) - 40.0;
+  float s = mod(uz, uStrip);
+  float stripId = floor(uz / uStrip);
+  ivec2 sc = ivec2(int(stripId) + int(row)*1000, int(col) + 50);
+  sid = hf(sc);
+  float xm = -15000.0 + off + 5000.0*(col + 1.0) - 420.0;
+  bool ditch = s < 2.6 && uz > 0.0 && uz < 4520.0;
+  if (ditch) { float e = min(s, 2.6 - s); g = FIELD - 1.1 + min(1.1, e*0.9); wl = FIELD - 0.55; m = 8.0; }
+  else if (abs(p.x - xm) < 5.0) { g = FIELD - 1.6 + 0.3*smoothstep(3.0, 5.0, abs(p.x - xm)); wl = FIELD - 0.55; m = 8.0; }
+  else {
+    float t = sid;
+    bool byD2 = row == 0.0 && p.y > 12400.0 && p.y < 14000.0 && (col == 0.0 || col == 1.0);
+    if (byD2) t = col == 0.0 ? 0.05 + 0.3*t : 0.41 + 0.13*t;
+    if (t < 0.20)      { m = 2.0; crop = 1.15; }
+    else if (t < 0.40) { m = 1.0; crop = 1.0; }
+    else if (t < 0.48) { m = 3.0; crop = 0.8; }
+    else if (t < 0.55) { m = 4.0; crop = 0.75; }
+    else if (t < 0.90) { m = 0.0; crop = 0.15; }
+    else               { m = 5.0; crop = hf(sc + ivec2(3, 3)) < 0.5 ? 0.05 : 0.5; }
+    if (s < 3.6 || s > uStrip - 1.0) crop = min(crop, 0.25);
+  }
+  // reed patch RP1 plus random small reed patches beside the main drains
+  vec2 rc = (p - vec2(-12000.0, 14200.0)) / vec2(150.0, 90.0);
+  float e = length(rc) + 0.25*(vnoise(p/40.0) - 0.5);
+  float rh = hf(ivec2(int(col)*3 + 11, int(row)*5 + 3));
+  vec2 rc2 = (p - vec2(xm - 120.0, 11800.0 + 4600.0*row + 800.0 + rh*3000.0)) / vec2(110.0, 70.0);
+  float e2 = rh < 0.6 ? length(rc2) + 0.3*(vnoise(p/30.0) - 0.5) : 9.0;
+  float ee = min(e, e2);
+  if (ee < 1.0) { g = FIELD - 0.3; m = 9.0; crop = 2.6; if (ee < 0.45) { wl = FIELD - 0.1; g = FIELD - 0.6; m = 8.0; crop = 0.0; } }
+  float hd = max(hc, hx);
+  if (hd > g + 0.02) { g = hd; m = (abs(d - 22.0) < 1.3 && hc >= hx) || (abs(dx) < 1.3 && hx > hc) ? 7.0 : 6.0; crop = 0.0; wl = -1e4; }
+  if (d < 13.0) { g = FIELD - 1.5 + 0.8*smoothstep(10.0, 13.0, d); wl = FIELD + 1.2; m = 8.0; crop = 0.0; }
+  return g;
+}
+`;
+
+// ---------------------------------------------------------------- same world in JS (height + water only, for walking)
+function h2(x, y) { let h = (Math.imul((x + 100000) | 0, 1664525) ^ Math.imul((y + 100000) | 0, 1013904223)) >>> 0;
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x846ca68b) >>> 0; h ^= h >>> 16; return h >>> 0; }
+const hf = (x, y) => (h2(x, y) & 0xffffff) / 16777216;
+function vnoise(x, y) { const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy; fx = fx*fx*(3-2*fx); fy = fy*fy*(3-2*fy);
+  const a = hf(ix, iy), b = hf(ix+1, iy), c = hf(ix, iy+1), d = hf(ix+1, iy+1); return (a + (b-a)*fx) + ((c + (d-c)*fx) - (a + (b-a)*fx))*fy; }
+const fbm = (x, y) => 0.5*vnoise(x, y) + 0.25*vnoise(x*2.03+7.1, y*2.03+7.1) + 0.125*vnoise(x*4.1+3.3, y*4.1+3.3);
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
+const mod = (a, b) => a - b*Math.floor(a/b);
+function worldJS(x, z) { // returns [ground, water level]
+  if (x < -36000) { const t = Math.min(1, (-36000 - x)/7000); const r = 1 - Math.abs(2*fbm(x/2600, z/2600) - 1); return [FIELD + 12*t + 1500*Math.pow(t,1.4)*(0.45+0.55*r), -1e4]; }
+  if (x > 2960) { const hd = FIELD + 5.5 - Math.max(0, Math.abs(x-3000)-2)/(x < 3000 ? 3 : 5); const dd = x - 3000; let g, wl = -1e4;
+    if (dd < 30) g = FIELD; else if (dd < 600) { g = 0.65; } else if (dd < 2500) { g = 0.6; const n = fbm(x/420, z/420 + dd/900); if (Math.abs(n-0.5) < 0.004 + 0.012*dd/2500) { g = -0.4; wl = 0.05; } }
+    else if (dd < 2900) { g = 0.2 - (dd-2500)/400*0.7; wl = 0; } else { g = -0.5 - (dd-2900)*0.004; wl = 0; }
+    return hd > g ? [hd, -1e4] : [g, wl]; }
+  const zc = 23300 + 350*Math.sin(x/900) + 150*Math.sin(x/370+1), zd = 23300 + 120*Math.sin(x/2500), dr = Math.abs(z - zd);
+  const hRiv = FIELD + S.dike + 2 - Math.max(0, Math.abs(dr-520)-2)/3;
+  if (dr < 545) { let g = dr > 520 ? FIELD : FIELD + 1.4, wl = -1e4; const dc = Math.abs(z - zc); if (dc < 45) { g = FIELD - 1.5 + 2.4*smooth(25, 45, dc); wl = FIELD + 1; } return hRiv > g ? [hRiv, -1e4] : [g, wl]; }
+  const q = Math.hypot(x + 2500, (z - 14000)/0.7) + 500*(fbm(x/700, z/700) - 0.5);
+  if (q < 2000) { if (fbm(x/160, z/160) > 0.56) return [FIELD - 0.7, FIELD - 0.2]; return [FIELD - 0.4 + 0.4*vnoise(x/80, z/80), -1e4]; }
+  const zr = (z - 11800)/4600, row = Math.floor(zr), d = Math.abs(z - (11800 + 4600*Math.floor(zr + 0.5)));
+  const off = row === 0 ? 0 : Math.floor(hf(row, 7)*5000); const xr = (x + 15000 - off)/5000, col = Math.floor(xr);
+  const dx = x - (-15000 + off + 5000*Math.floor(xr + 0.5)); const H = S.dike;
+  const hc = FIELD + H - Math.max(0, Math.abs(d-22)-2)/3, hx = FIELD + H - Math.max(0, Math.abs(dx)-2)/3;
+  let g = FIELD, wl = -1e4; const uz = z - (11800 + 4600*row) - 40, s = mod(uz, S.strip), xm = -15000 + off + 5000*(col+1) - 420;
+  if (s < 2.6 && uz > 0 && uz < 4520) { const e = Math.min(s, 2.6 - s); g = FIELD - 1.1 + Math.min(1.1, e*0.9); wl = FIELD - 0.55; }
+  else if (Math.abs(x - xm) < 5) { g = FIELD - 1.6; wl = FIELD - 0.55; }
+  const e = Math.hypot((x+12000)/150, (z-14200)/90); if (e < 0.45) { g = FIELD - 0.6; wl = FIELD - 0.1; } else if (e < 1) g = FIELD - 0.3;
+  const hd = Math.max(hc, hx); if (hd > g + 0.02) { g = hd; wl = -1e4; }
+  if (d < 13) { g = FIELD - 1.5 + 0.8*smooth(10, 13, d); wl = FIELD + 1.2; }
+  return [g, wl];
+}
+
+// ---------------------------------------------------------------- moods (design reference values from world/regions/flauma.md)
+const hex = (h) => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i+2), 16)/255, 2.2));
+const sunDir = (az, alt) => { az *= Math.PI/180; alt *= Math.PI/180; return [Math.sin(az)*Math.cos(alt), Math.sin(alt), -Math.cos(az)*Math.cos(alt)]; };
+const MOODS = {
+  golden: { name: 'golden afternoon (clear spell)', sun: sunDir(250, 14), sunCol: hex('#FFD9A0').map(v=>v*3.2), amb: 0.55,
+            zen: hex('#6F93BE'), hor: hex('#C9CFD0'), vis: 10000, mist: 0, cloud: 0.15, exp: 1.0, wind: 270, windSpeed: 6 },
+  grey:   { name: 'grey day (low cloud, base ~450 m)', sun: sunDir(200, 35), sunCol: [0.25, 0.25, 0.25], amb: 1.25,
+            zen: hex('#9DA3A6'), hor: hex('#A9AEB0'), vis: 2500, mist: 0, cloud: 1.0, exp: 1.05, wind: 225, windSpeed: 7 },
+  mist:   { name: 'misty morning (radiation mist, sun ENE)', sun: sunDir(65, 6), sunCol: hex('#F2D7B0').map(v=>v*2.4), amb: 0.8,
+            zen: hex('#8FA9C4'), hor: hex('#D9D6CC'), vis: 8000, mist: 1, cloud: 0.05, exp: 1.0, wind: 90, windSpeed: 1 },
+  bright: { name: 'bright overcast with breaks', sun: sunDir(215, 40), sunCol: hex('#FFF1DC').map(v=>v*1.4), amb: 0.95,
+            zen: hex('#8FA4B8'), hor: hex('#B9BEBF'), vis: 5000, mist: 0, cloud: 0.6, exp: 1.0, wind: 250, windSpeed: 5 },
+};
+const MOOD_KEYS = Object.keys(MOODS);
+// ---------------------------------------------------------------- viewpoints (prototype metres; see the build spec for the real sites)
+// heading: degrees clockwise from north (-z); pitch: degrees up
+const VPS = {
+  1: { name: 'VP1 Dike to the horizon (D1, looking east)', p: [-13800, 11822], head: 90, pitch: 4, mood: 'golden' },
+  2: { name: 'VP2 Mill walk on D2 (grain left, flax right)', p: [-10001, 13200], head: 0, pitch: 3, mood: 'grey' },
+  3: { name: 'VP3 Misty morning from D3 (looking ENE)', p: [-11000, 16378], head: 65, pitch: 1, mood: 'mist' },
+  4: { name: 'VP4 Ditch into the marsh tract (STAND-IN site)', p: [-4545, 13991], head: 85, pitch: -9, mood: 'grey', eye: 1.7 },
+  5: { name: 'VP5 Sea dike over the salt marsh (STAND-IN site)', p: [3000, 13000], head: 95, pitch: 1, mood: 'golden' },
+  6: { name: 'VP6 Wading at the river edge, looking upstream to the range (STAND-IN site)', p: [-29450, 22932], head: 262, pitch: 1, mood: 'bright' },
+};
+
+// ---------------------------------------------------------------- GL setup
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true });
+if (!gl) { document.getElementById('hud').textContent = 'WebGL2 not available'; throw new Error('no webgl2'); }
+gl.getExtension('OES_element_index_uint');
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { const l = gl.getShaderInfoLog(s); document.getElementById('hud').textContent = l; throw new Error(l); } return s; }
+function prog(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+
+const ATMOS = `
+uniform vec3 uSun, uSunCol, uZen, uHor; uniform float uAmb, uVis, uMist, uCloud, uExp, uCamY;
+vec3 skyCol(vec3 d){
+  float e = max(d.y, 0.0);
+  vec3 c = mix(uHor, uZen, pow(e, 0.45));
+  float sd = max(dot(d, uSun), 0.0);
+  c += uSunCol * (0.06*pow(sd, 6.0) + 0.25*pow(sd, 64.0)) * (1.0 - 0.8*uCloud);
+  c += uSunCol * smoothstep(0.99985, 0.99992, sd) * 6.0 * (1.0 - uCloud);
+  return c;
+}
+vec3 mistOnly(vec3 col, vec3 rel, float camY){
+  float dist = length(rel); vec3 d = rel / max(dist, 1e-3);
+  if (uMist > 0.0) { // exponential height mist above FIELD level, scale height 3.5 m
+    float H = 1.6, rho = 1.0/22.0, y0 = camY - FIELD, dy = rel.y;
+    float k = abs(dy) < 1e-3 ? 1.0 : (1.0 - exp(-dy/H)) / (dy/H);
+    float tau = rho * dist * exp(-y0/H) * k;
+    float sd = max(dot(d, uSun), 0.0);
+    vec3 mc = vec3(0.60, 0.62, 0.61) * (0.9 + 0.6*pow(sd, 4.0)) + uSunCol*0.08*pow(sd, 8.0);
+    col = mix(mc, col, exp(-tau));
+  }
+  return col;
+}
+vec3 atmos(vec3 col, vec3 rel, float camY){
+  float dist = length(rel); vec3 d = rel / max(dist, 1e-3);
+  vec3 fogc = skyCol(normalize(vec3(d.x, max(d.y, 0.0), d.z)));
+  col = mix(fogc, col, exp(-dist / uVis));
+  return mistOnly(col, rel, camY);
+}
+vec3 tone(vec3 c){ c *= uExp; c = (c*(2.51*c + 0.03)) / (c*(2.43*c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0/2.2)); }
+`;
+
+// terrain: camera-centred exponential polar grid
+const TVS = `#version 300 es
+precision highp float; precision highp int;
+layout(location=0) in vec2 aPolar; // r, theta
+uniform mat4 uVP; uniform vec2 uCamXZ; uniform vec2 uGridC; uniform float uCamYv;
+${WORLD_GLSL}
+out vec3 vRel; out vec2 vP; out float vWater; out float vY;
+void main(){
+  vec2 l = aPolar.x * vec2(cos(aPolar.y), sin(aPolar.y));
+  vec2 p = uGridC + l;
+  float wl, m, crop, sid; float h = world(p, wl, m, crop, sid);
+  vec2 rel = p - uCamXZ; float dist = length(rel);
+  float y = h + crop * (1.0 - smoothstep(180.0, 320.0, dist));
+  float water = 0.0; if (wl > h + 0.01) { y = wl; water = 1.0; }
+  vY = y;
+  float drop = dot(rel, rel) / (2.0 * ${R_EARTH.toFixed(1)});
+  vec3 r3 = vec3(rel.x, y - uCamYv - drop, rel.y);
+  vRel = r3; vP = p; vWater = water;
+  gl_Position = uVP * vec4(r3, 1.0);
+}`;
+const TFS = `#version 300 es
+precision highp float; precision highp int;
+${WORLD_GLSL}
+${ATMOS}
+in vec3 vRel; in vec2 vP; in float vWater; in float vY; out vec4 o;
+vec3 C(int i){
+  // reference albedos (sRGB hex from the region spec), linearised
+  vec3 t[13] = vec3[13](vec3(0x6E,0x7B,0x45), vec3(0x8A,0x9A,0x4E), vec3(0xC9,0xA8,0x5A), vec3(0x8F,0xA3,0xC8), vec3(0x6F,0x8C,0x5A),
+    vec3(0xB9,0xA4,0x7A), vec3(0x7A,0x80,0x50), vec3(0x7A,0x6A,0x55), vec3(0x5A,0x50,0x45), vec3(0x7C,0x8A,0x4C), vec3(0x6D,0x7A,0x4F),
+    vec3(0x6C,0x6A,0x66), vec3(0x5E,0x70,0x38));
+  return pow(t[i]/255.0, vec3(2.2));
+}
+void main(){
+  float wl, m, crop, sid; float h = world(vP, wl, m, crop, sid);
+  vec3 n = normalize(cross(dFdx(vRel), dFdy(vRel))); if (n.y < 0.0) n = -n;
+  vec2 fw = fwidth(vP); float fwz = max(fw.y, 1e-3);
+  float dist = length(vRel); vec3 v = vRel / dist;
+  vec3 col;
+  bool isWater = vWater > 0.5 || (wl > h + 0.01);
+  vec3 base = C(int(m));
+  if (int(m) == 3) base = mix(base, C(4), 0.55); // flax blue is a haze over green stems
+  base *= 0.9 + 0.2*vnoise(vP/7.0);
+  // far field: strips average toward the mean field colour, ditch lines by box-filtered coverage
+  float W = uStrip; float far = smoothstep(0.25*W, 1.2*W, fwz);
+  bool fieldy = int(m) <= 5;
+  if (fieldy) base = mix(base, 0.45*C(0) + 0.15*C(1) + 0.12*C(2) + 0.08*C(3) + 0.2*C(5), far);
+  float cov = 0.0;
+  if (fieldy && !isWater) {
+    float uz = vP.y - (11800.0 + 4600.0*floor((vP.y - 11800.0)/4600.0)) - 40.0;
+    float a = uz - fwz*0.5, b = uz + fwz*0.5;
+    float Fa = floor(a/W)*2.6 + min(mod(a, W), 2.6), Fb = floor(b/W)*2.6 + min(mod(b, W), 2.6);
+    cov = clamp((Fb - Fa)/fwz, 0.0, 1.0) * smoothstep(1.5, 4.0, fwz);
+  }
+  float sunL = max(dot(n, uSun), 0.0);
+  vec3 lit = base * (uSunCol * sunL + uAmb * mix(uHor, uZen, 0.5*n.y + 0.5) * 1.3);
+  if (isWater || cov > 0.0) {
+    vec3 rd = reflect(v, vec3(0, 1, 0));
+    float fr = 0.03 + 0.97*pow(1.0 - max(-v.y, 0.0), 5.0);
+    vec3 deep = (int(m) == 8 && wl > FIELD + 0.5) ? pow(vec3(0x79,0x74,0x5F)/255.0, vec3(2.2)) : pow(vec3(0x4F,0x5A,0x58)/255.0, vec3(2.2));
+    if (wl < 0.6 && wl > -1.0 && vP.x > 2900.0) deep = pow(vec3(0x5D,0x6E,0x72)/255.0, vec3(2.2));
+    vec3 wc = mix(deep * uAmb * 0.8, skyCol(rd), fr) + uSunCol * pow(max(dot(rd, uSun), 0.0), 300.0) * 2.0;
+    lit = isWater ? wc : mix(lit, wc, cov);
+  }
+  col = atmos(lit, vRel, uCamY);
+  o = vec4(tone(col), 1.0);
+}`;
+// sky: full-screen triangle
+const SVS = `#version 300 es
+precision highp float; out vec2 vN; void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2)*2.0-1.0; vN = p; gl_Position = vec4(p, 1.0, 1.0); }`;
+const SFS = `#version 300 es
+precision highp float; precision highp int;
+const float FIELD = 1.0;
+uint h2(ivec2 c){ uint x = uint(c.x + 100000) * 1664525u ^ uint(c.y + 100000) * 1013904223u;
+  x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
+float hf(ivec2 c){ return float(h2(c) & 0xffffffu) / 16777216.0; }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); ivec2 c = ivec2(i);
+  return mix(mix(hf(c), hf(c+ivec2(1,0)), f.x), mix(hf(c+ivec2(0,1)), hf(c+ivec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ return 0.5*vnoise(p) + 0.25*vnoise(p*2.03+7.1) + 0.125*vnoise(p*4.1+3.3); }
+${ATMOS}
+uniform mat4 uInvVP; in vec2 vN; out vec4 o;
+void main(){
+  vec4 w = uInvVP * vec4(vN, 1.0, 1.0); vec3 d = normalize(w.xyz / w.w);
+  vec3 c = skyCol(d);
+  if (d.y > 0.0) { // cloud deck at 450 m (grey) or high thin cloud
+    float hgt = uCloud > 0.5 ? 450.0 : 6000.0;
+    vec2 cp = d.xz / d.y * hgt;
+    float n = fbm(cp / (uCloud > 0.5 ? 900.0 : 2500.0));
+    float cov = uCloud > 0.5 ? 0.85 + 0.15*n : smoothstep(0.55, 0.8, n) * uCloud * 2.0;
+    vec3 cc = uCloud > 0.5 ? mix(uHor*0.82, uZen*1.05, n) : mix(uHor, vec3(1.0), 0.4) * (0.8 + 0.4*max(dot(d, uSun), 0.0));
+    c = mix(c, cc, clamp(cov, 0.0, 1.0) * smoothstep(0.0, 0.08, d.y));
+  }
+  c = mistOnly(c, d * 20000.0, uCamY);
+  o = vec4(tone(c), 1.0);
+}`;
+// mills: instanced unit boxes
+const MVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
+layout(location=2) in vec4 aM0; layout(location=3) in vec4 aM1; layout(location=4) in vec4 aM2; layout(location=5) in vec3 aCol;
+uniform mat4 uVP;
+out vec3 vRel; out vec3 vN; out vec3 vCol;
+void main(){
+  mat4 M = mat4(vec4(aM0.xyz, 0.0), vec4(aM1.xyz, 0.0), vec4(aM2.xyz, 0.0), vec4(aM0.w, aM1.w, aM2.w, 1.0));
+  vec4 wp = M * vec4(aPos, 1.0);
+  float drop = dot(wp.xz, wp.xz) / (2.0 * ${R_EARTH.toFixed(1)});
+  wp.y -= drop;
+  vRel = wp.xyz; vN = normalize(mat3(M) * aNor); vCol = aCol;
+  gl_Position = uVP * wp;
+}`;
+const MFS = `#version 300 es
+precision highp float;
+const float FIELD = 1.0;
+${ATMOS}
+in vec3 vRel; in vec3 vN; in vec3 vCol; out vec4 o;
+void main(){
+  vec3 n = normalize(vN);
+  vec3 base = pow(vCol, vec3(2.2));
+  vec3 lit = base * (uSunCol * max(dot(n, uSun), 0.0) + uAmb * mix(uHor, uZen, 0.5*n.y + 0.5) * 1.2);
+  o = vec4(tone(atmos(lit, vRel, uCamY)), 1.0);
+}`;
+
+const pT = prog(TVS, TFS), pS = prog(SVS, SFS), pM = prog(MVS, MFS);
+
+// polar grid: exponential rings (constant aspect cells), 512 segments
+const SEG = 512, K = 2*Math.PI/SEG; const RINGS = Math.ceil(Math.log(48000/0.4)/K);
+const polar = new Float32Array((RINGS+1)*SEG*2);
+for (let i = 0; i <= RINGS; i++) for (let j = 0; j < SEG; j++) { const o = (i*SEG + j)*2; polar[o] = 0.4*(Math.exp(K*i) - 1); polar[o+1] = j*K; }
+const idx = new Uint32Array(RINGS*SEG*6); let q = 0;
+for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) { const a = i*SEG + j, b = i*SEG + (j+1)%SEG, c = a + SEG, d = b + SEG; idx.set([a, c, b, b, c, d], q); q += 6; }
+const vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT);
+let buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, polar, gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+buf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+const NIDX = idx.length;
+
+// unit cube for mills
+const cubeV = [], cubeI = [];
+[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach((n, f) => {
+  const u = n[0] ? [0,1,0] : [1,0,0]; const w = [n[1]*u[2]-n[2]*u[1], n[2]*u[0]-n[0]*u[2], n[0]*u[1]-n[1]*u[0]]; const b = cubeV.length/6;
+  for (const [s, t] of [[-1,-1],[1,-1],[1,1],[-1,1]]) cubeV.push(n[0]*.5+u[0]*s*.5+w[0]*t*.5, n[1]*.5+u[1]*s*.5+w[1]*t*.5, n[2]*.5+u[2]*s*.5+w[2]*t*.5, ...n);
+  cubeI.push(b, b+1, b+2, b, b+2, b+3, b, b+2, b+1, b, b+3, b+2); // both windings (greybox, no culling)
+});
+const vaoM = gl.createVertexArray(); gl.bindVertexArray(vaoM);
+buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cubeV), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+buf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(cubeI), gl.STATIC_DRAW);
+const MAXBOX = 4000, inst = new Float32Array(MAXBOX*15); const instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW);
+for (let k = 0; k < 4; k++) { gl.enableVertexAttribArray(2+k); gl.vertexAttribPointer(2+k, k < 3 ? 4 : 3, gl.FLOAT, false, 60, k*16); gl.vertexAttribDivisor(2+k, 1); }
+
+// ---------------------------------------------------------------- mills
+// post mill (P), drainage mill (D). Fixed showcase mills M1-M5 plus generated ones on the dike grid.
+let MILLS = [];
+function buildMills() {
+  MILLS = [
+    { t: 'P', x: -13250, z: 11830, name: 'M1' }, { t: 'P', x: -11900, z: 11830, name: 'M2' }, { t: 'D', x: -10420, z: 11830, name: 'M3' },
+    { t: 'P', x: -9992, z: 13080, name: 'M4' }, { t: 'P', x: -10150, z: 16370, name: 'M5' },
+  ];
+  const dens = S.mills;
+  for (let row = -3; row <= 3; row++) {
+    const zl = 11800 + 4600*row, off = row === 0 ? 0 : Math.floor(hf(row, 7)*5000);
+    for (let col = -6; col <= 4; col++) {
+      const x0 = -15000 + off + 5000*col;
+      const cand = [];
+      cand.push({ t: 'D', x: x0 + 5000 - 300, z: zl + 4600 + 12 });           // outlet of unit (col,row) on its south dike
+      for (let k = 0; k < 3; k++) cand.push({ t: 'P', x: x0 + 700 + hf(col*13 + k, row*7 + 1)*3600, z: zl + 12 });
+      cand.push({ t: 'P', x: x0 + 8, z: zl + 600 + hf(col, row + 40)*3400 });  // on the north-south dike
+      for (const c of cand) {
+        if (c.x < -34000 || c.x > 2500) continue;
+        if (Math.abs(c.z - 23300) < 900) continue;
+        if (Math.hypot(c.x + 2500, (c.z - 14000)/0.7) < 2600) continue;
+        if (hf(Math.floor(c.x), Math.floor(c.z)) > 0.45*dens + (c.t === 'D' ? 0.4 : 0)) continue;
+        if (MILLS.some(m => Math.hypot(m.x - c.x, m.z - c.z) < 300)) continue;
+        MILLS.push(c);
+      }
+    }
+  }
+  MILLS.forEach((m, i) => { m.ground = worldJS(m.x, m.z)[0]; m.still = m.name ? false : hf(i, 99) < 0.25; m.phase = hf(i, 5)*6.28; m.rpm = 9 + hf(i, 6)*4; });
+}
+buildMills();
+let nBox = 0;
+function box(cx, cy, cz, sx, sy, sz, rotX, rotY, col) { // rotation about x (sails) then about y
+  if (nBox >= MAXBOX) return; const o = nBox++*15;
+  const cxr = Math.cos(rotX), sxr = Math.sin(rotX), cyr = Math.cos(rotY), syr = Math.sin(rotY);
+  // M = Ry * Rx * S ; columns
+  const c0 = [sx*cyr, 0, -sx*syr], c1 = [sy*(syr*sxr), sy*cxr, sy*(cyr*sxr)], c2 = [sz*(syr*cxr), -sz*sxr, sz*(cyr*cxr)];
+  inst[o] = c0[0]; inst[o+1] = c0[1]; inst[o+2] = c0[2]; inst[o+3] = cx;
+  inst[o+4] = c1[0]; inst[o+5] = c1[1]; inst[o+6] = c1[2]; inst[o+7] = cy;
+  inst[o+8] = c2[0]; inst[o+9] = c2[1]; inst[o+10] = c2[2]; inst[o+11] = cz;
+  inst[o+12] = col[0]; inst[o+13] = col[1]; inst[o+14] = col[2];
+}
+const TIM = [0x5E/255, 0x52/255, 0x48/255], DARK = [0x4A/255, 0x3B/255, 0x2E/255], CLOTH = [0xC9/255, 0xBE/255, 0xA4/255], THATCH = [0x6B/255, 0x5E/255, 0x4C/255];
+function buildBoxes(cam, t) {
+  nBox = 0;
+  const M = MOODS[S.mood] || MOODS.golden, az = M.wind*Math.PI/180;
+  const th = Math.atan2(-Math.cos(az), -Math.sin(az)), ct = Math.cos(th), st = Math.sin(th); // mills turn into the wind
+  for (const m of MILLS) {
+    const rx = m.x - cam[0], rz = m.z - cam[2], d = Math.hypot(rx, rz); if (d > 16000) continue;
+    const y0 = m.ground - cam[1];
+    const calm = M.windSpeed < 3, still = m.still || calm;
+    const a = still ? Math.PI/4 : m.phase + t*m.rpm*(M.windSpeed/7)/60*2*Math.PI; // sail angle
+    const B = (lx, ly, lz, sx, sy, sz, rotX, yawExtra, col) => box(rx + lx*ct + lz*st, y0 + ly, rz - lx*st + lz*ct, sx, sy, sz, rotX, th + (yawExtra || 0), col);
+    if (m.t === 'P') {
+      B(0, 1.5, 0, 2.2, 3.0, 2.2, 0, 0, DARK);              // trestle and piers
+      B(0, 7.5, 0, 6.5, 9.0, 4.6, 0, 0, TIM);               // body, long axis along the wind
+      B(0, 12.6, 0, 6.7, 1.2, 3.2, 0, 0, THATCH);           // roof stand-in
+      B(5.5, 4.5, 0, 7.0, 0.3, 0.3, 0, 0, DARK);            // tail pole, leeward
+      const L = 11.5;
+      for (let k = 0; k < 4; k++) { const ang = a + k*Math.PI/2;
+        B(-3.6, 10.5 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.35, L, 0.35, ang, 0, DARK);
+        B(-3.8, 10.5 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, still ? 1.8 : 2.0, ang, 0, still ? DARK : CLOTH); }
+    } else {
+      B(0, 3.0, 0, 5.5, 6.0, 5.5, 0, Math.PI/4 - th, THATCH); // pyramid base stand-in (fixed, does not turn)
+      B(0, 7.5, 0, 3.2, 3.2, 2.6, 0, 0, TIM);               // top body
+      const L = 8.5;
+      for (let k = 0; k < 4; k++) { const ang = a + k*Math.PI/2;
+        B(-1.8, 8.2 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.3, L, 0.3, ang, 0, DARK);
+        if (!still) B(-2.0, 8.2 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, 1.6, ang, 0, CLOTH); }
+      box(rx + 4.0, y0 + 0.8, rz + 3.0, 1.2, 2.4, 3.5, 0, 0, DARK); // scoop wheel race
+    }
+  }
+}
+
+// ---------------------------------------------------------------- camera and controls
+const cam = { p: [0, 0, 0], yaw: 0, pitch: 0, vy: 0 };
+function gotoVP(n) {
+  const v = VPS[n]; if (!v) return; S.vp = n;
+  let [x, z] = v.p;
+  if (v.riverDike) { // snap to the crown of the north river dike at this x
+    z = 23300 + 120*Math.sin(x/2500) - 520; }
+  cam.p = [x, 0, z]; cam.yaw = v.head*Math.PI/180; cam.pitch = v.pitch*Math.PI/180;
+  const [g, wl] = worldJS(x, z); cam.p[1] = Math.max(g, wl) + (v.eye || 1.7);
+  if (!S.moodLocked) S.mood = v.mood;
+}
+gotoVP(S.vp); if (Q.get('mood')) { S.mood = Q.get('mood'); S.moodLocked = true; }
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true;
+  if (e.code.startsWith('Digit')) { const n = +e.code.slice(5); if (VPS[n]) gotoVP(n); }
+  if (e.code === 'KeyT') { S.mood = MOOD_KEYS[(MOOD_KEYS.indexOf(S.mood) + 1) % MOOD_KEYS.length]; S.moodLocked = true; }
+  if (e.code === 'KeyG') { const w = [40, 55, 80]; S.strip = w[(w.indexOf(S.strip) + 1) % 3]; }
+  if (e.code === 'KeyK') { const w = [2.5, 3.5, 5]; S.dike = w[(w.indexOf(S.dike) + 1) % 3]; buildMills(); gotoVP(S.vp); }
+  if (e.code === 'KeyN') { const w = [0.5, 1, 2]; S.mills = w[(w.indexOf(S.mills) + 1) % 3]; buildMills(); }
+  if (e.code === 'KeyF') S.fly = !S.fly;
+  if (e.code === 'KeyH') document.getElementById('hud').style.display = document.getElementById('hud').style.display === 'none' ? '' : 'none';
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+cv.addEventListener('click', () => cv.requestPointerLock && cv.requestPointerLock());
+addEventListener('mousemove', e => { if (document.pointerLockElement !== cv) return;
+  cam.yaw += e.movementX*0.0022; cam.pitch = Math.max(-1.4, Math.min(1.4, cam.pitch - e.movementY*0.0022)); });
+
+function mat4mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4 + j]*b[i*4 + k]; o[i*4 + j] = s; } return o; }
+function inv4(m) { const inv = new Float32Array(16); const [a00,a01,a02,a03,a10,a11,a12,a13,a20,a21,a22,a23,a30,a31,a32,a33] = m;
+  const b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,b04=a01*a13-a03*a11,b05=a02*a13-a03*a12,b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
+  const det = 1/(b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06);
+  inv.set([(a11*b11-a12*b10+a13*b09)*det,(a02*b10-a01*b11-a03*b09)*det,(a31*b05-a32*b04+a33*b03)*det,(a22*b04-a21*b05-a23*b03)*det,(a12*b08-a10*b11-a13*b07)*det,(a00*b11-a02*b08+a03*b07)*det,(a32*b02-a30*b05-a33*b01)*det,(a20*b05-a22*b02+a23*b01)*det,(a10*b10-a11*b08+a13*b06)*det,(a01*b08-a00*b10-a03*b06)*det,(a30*b04-a31*b02+a33*b00)*det,(a21*b02-a20*b04-a23*b00)*det,(a11*b07-a10*b09-a12*b06)*det,(a00*b09-a01*b07+a02*b06)*det,(a31*b01-a30*b03-a32*b00)*det,(a20*b03-a21*b01+a22*b00)*det]); return inv; }
+const HFOV = 75*Math.PI/180;
+function viewProj(aspect) {
+  const f = [Math.sin(cam.yaw)*Math.cos(cam.pitch), Math.sin(cam.pitch), -Math.cos(cam.yaw)*Math.cos(cam.pitch)];
+  const r = [Math.cos(cam.yaw), 0, Math.sin(cam.yaw)]; const u = [r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  const V = new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, 0, 0, 0, 1]);
+  const tx = Math.tan(HFOV/2), ty = tx/aspect, n = 0.15, F = 60000;
+  const P = new Float32Array([1/tx, 0, 0, 0, 0, 1/ty, 0, 0, 0, 0, -(F+n)/(F-n), -1, 0, 0, -2*F*n/(F-n), 0]);
+  return { VP: mat4mul(P, V), ty };
+}
+
+// ---------------------------------------------------------------- frame
+let last = performance.now(), t0 = last, frames = 0;
+function U(p, n) { return gl.getUniformLocation(p, n); }
+function setAtmos(p, M) {
+  gl.uniform3fv(U(p, 'uSun'), M.sun); gl.uniform3fv(U(p, 'uSunCol'), M.sunCol); gl.uniform3fv(U(p, 'uZen'), M.zen); gl.uniform3fv(U(p, 'uHor'), M.hor);
+  gl.uniform1f(U(p, 'uAmb'), M.amb); gl.uniform1f(U(p, 'uVis'), M.vis); gl.uniform1f(U(p, 'uMist'), M.mist); gl.uniform1f(U(p, 'uCloud'), M.cloud);
+  gl.uniform1f(U(p, 'uExp'), M.exp); gl.uniform1f(U(p, 'uCamY'), cam.p[1]);
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - last)/1000); last = now; frames++;
+  // movement
+  const sp = S.fly ? (keys.ShiftLeft ? 150 : 60) : (keys.ShiftLeft ? 5 : 1.4);
+  const fx = Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+  let mx = 0, mz = 0; if (keys.KeyW) { mx += fx; mz += fz; } if (keys.KeyS) { mx -= fx; mz -= fz; } if (keys.KeyD) { mx -= fz; mz += fx; } if (keys.KeyA) { mx += fz; mz -= fx; }
+  const [g0, wl0] = worldJS(cam.p[0], cam.p[2]); const depth = wl0 - g0;
+  const wade = !S.fly && depth > 0.2 ? (depth > 1.4 ? 0.8/1.4 : 0.5) : 1; // swim 0.8 m/s, wade at half speed
+  cam.p[0] += mx*sp*dt*wade; cam.p[2] += mz*sp*dt*wade;
+  if (S.fly) { if (keys.KeyE) cam.p[1] += sp*dt; if (keys.KeyQ) cam.p[1] -= sp*dt; }
+  const [g, wl] = worldJS(cam.p[0], cam.p[2]);
+  if (!S.fly) { const swim = wl - g > 1.4; cam.p[1] = swim ? wl + 0.3 : g + (VPS[S.vp].eye || 1.7); }
+  else cam.p[1] = Math.max(cam.p[1], Math.max(g, wl) + 0.5);
+  // resize
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.floor(cv.clientWidth*dpr), H = Math.floor(cv.clientHeight*dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  const M = MOODS[S.mood] || MOODS.golden; const { VP, ty } = viewProj(W/H);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(pS); setAtmos(pS, M); gl.uniformMatrix4fv(U(pS, 'uInvVP'), false, inv4(VP)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(pT); setAtmos(pT, M); gl.uniformMatrix4fv(U(pT, 'uVP'), false, VP);
+  gl.uniform2f(U(pT, 'uCamXZ'), cam.p[0], cam.p[2]); gl.uniform2f(U(pT, 'uGridC'), Math.round(cam.p[0]*2)/2, Math.round(cam.p[2]*2)/2);
+  gl.uniform1f(U(pT, 'uCamYv'), cam.p[1]); gl.uniform1f(U(pT, 'uStrip'), S.strip); gl.uniform1f(U(pT, 'uDike'), S.dike);
+  gl.bindVertexArray(vaoT); gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_INT, 0);
+  buildBoxes(cam.p, (now - t0)/1000);
+  gl.useProgram(pM); setAtmos(pM, M); gl.uniformMatrix4fv(U(pM, 'uVP'), false, VP);
+  gl.bindVertexArray(vaoM); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst, 0, nBox*15);
+  gl.drawElementsInstanced(gl.TRIANGLES, cubeI.length, gl.UNSIGNED_SHORT, 0, nBox);
+  // state panel
+  const dip = Math.sqrt(2*(cam.p[1] - FIELD)/R_EARTH); // horizon dip below level, radians
+  const horizonY = 0.5 + 0.5*Math.tan(-cam.pitch - dip)/ty; // fraction from the bottom... of the frame centre line
+  const sky = Math.round(Math.min(1, Math.max(0, 1 - (0.5 + 0.5*Math.tan(dip + cam.pitch)/ty)))*100);
+  const horizKm = (Math.sqrt(2*R_EARTH*Math.max(0.1, cam.p[1] - FIELD))/1000).toFixed(1);
+  const vis = MILLS.filter(m => Math.hypot(m.x - cam.p[0], m.z - cam.p[2]) < 9000).length;
+  document.getElementById('hud').innerHTML =
+`<b>PROTOTYPE, throwaway</b>  Flauma polders greybox (WORLD-14)
+${VPS[S.vp].name}
+mood: <b>${M.name}</b>   [T]
+strip width: <b>${S.strip} m</b> [G]   dike height: <b>${S.dike} m</b> [K]   mills: <b>x${S.mills}</b> [N]
+eye ${(cam.p[1] - FIELD).toFixed(1)} m above fields, horizon ~${horizKm} km, sky ~${sky}% of frame
+mills within 9 km: ${vis}   ${S.fly ? 'FLYING [F]' : (wl - g > 1.4 ? 'swimming' : wl - g > 0.2 ? 'wading' : 'walking')}
+pos x ${cam.p[0].toFixed(0)}  z ${cam.p[2].toFixed(0)}  heading ${((cam.yaw*180/Math.PI) % 360 + 360).toFixed(0) % 360}°
+1-6 viewpoints, WASD, mouse (click), Shift run, F fly (Q/E), H hide`;
+  if (S.shot && frames === 3) document.title = 'READY';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
