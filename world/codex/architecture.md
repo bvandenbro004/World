@@ -13,6 +13,7 @@ Status: **done** for the families decided so far (decided 2026-12-02, WORLD-7). 
 ### AR2 Dwarves
 - AR2.1 Dwarves truly live inside mountains. Their architecture is mostly carved into the rock, mainly as large halls.
 - AR2.2 In some areas Dwarves also live outside, in cities built very close to and in front of a mountain entrance. Which areas is set per region.
+- AR2.3 **Flauma** variant (user, 2026-12-09): great carved halls in the coastal range, once magnificent, now largely abandoned; there are no living dwarven cities in Flauma's mountains. Flauma's Dwarves work mostly as smiths in the lowland free cities ([RC5](races-and-cultures.md), [H1.5](history.md)).
 
 ### AR3 Elves
 - AR3.1 Elven buildings are very graceful and stand in beautiful nature areas.

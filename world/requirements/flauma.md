@@ -139,15 +139,15 @@ Asked by the master; answers recorded in *Round 3 answers* and *Round 4 answers*
 - **F5** Sheep herding to trade, and Human-Goblin rule of the trade towns, may belong in Codex History and Races and cultures (RC4) if they reach beyond Flauma. → folded into C1, C5.
 
 ### Codex follow-ups (new World Codex tickets, not settled here)
-- **C1 History: Flauma's past** (user, round 4): always a swampy land, hard to live in; Goblins lived in the mountains, Humans in small shepherd towns; trade picked up when Goblins left their old tunnels and put their riches into the wool trade. Which parts are continent history (Codex History) and which stay in the region file.
-- **C2 Races and cultures / Architecture: the Dwarves of Flauma** (user, round 4): great dwarven halls in Flauma's range, once magnificent; when the metal ran out, Dwarves left for other parts of the world; a few remain; many now work as smiths in Flauma's cities. Where did they go? Touches AR2.1/AR2.2.
+- **C1 History: Flauma's past** → written into Codex History H1 (loremaster, 2026-12-09); continent-level parts still open there. (user, round 4): always a swampy land, hard to live in; Goblins lived in the mountains, Humans in small shepherd towns; trade picked up when Goblins left their old tunnels and put their riches into the wool trade. Which parts are continent history (Codex History) and which stay in the region file.
+- **C2 Races and cultures / Architecture: the Dwarves of Flauma** → written into Codex RC5 and AR2.3 (2026-12-09); where they went is still open. (user, round 4): great dwarven halls in Flauma's range, once magnificent; when the metal ran out, Dwarves left for other parts of the world; a few remain; many now work as smiths in Flauma's cities. Where did they go? Touches AR2.1/AR2.2.
 - **C3 Dragons in the past** (user, round 4): dragons once lived in Flauma's mountains and gave the fire to forge the metal; none there now (implied; to confirm). Do dragons exist anywhere today? Is there a link to the **Dragon mountains**? Creatures follow real anatomy? (open DL proposal). Codex History + Flora and fauna overview.
 - **C4 The ancient strong metal**: its name, what it is, why it ran out; it must not show as visible magic (DL3). Codex History / Magic.
-- **C5 Goblins** (RC4): riches from the old tunnels funded the wool trade; Goblins and Humans jointly run the trade towns. Update RC4 if the user confirms it holds beyond Flauma.
+- **C5 Goblins** (RC4) → Flauma part written as Codex RC4.4 (2026-12-09); whether it holds beyond Flauma is open: riches from the old tunnels funded the wool trade; Goblins and Humans jointly run the trade towns. Update RC4 if the user confirms it holds beyond Flauma.
 - **C6 Map scale** (= F4): Flauma ~13,500 km² sets the continent's scale.
-- **C7 Glossary**: add accepted city names, **Polder**, **Cloth hall**, **Dwarven halls** (Flauma), the metal's name once given.
+- **C7 Glossary** → done 2026-12-09 (city names, Free city, Key Holder, Inland sea, Polder, Cloth hall, Dwarven halls (Flauma), Great dwarven tunnel, Dragons); the metal's name once given.
 - ~~**C8 Pillar P5.1 / A.2 and a dense urban region**~~ resolved 2026-12-09: Codex P5.1a.
-- **C9 The Key Holder and the free cities** (round 5): a Goblin leader with wealth and a private army over independent, quarrelling free cities. Races and cultures (RC4, Goblins) / History if it reaches beyond Flauma.
+- **C9 The Key Holder and the free cities** → Flauma part written as Codex RC4.5 and glossary (2026-12-09) (round 5): a Goblin leader with wealth and a private army over independent, quarrelling free cities. Races and cultures (RC4, Goblins) / History if it reaches beyond Flauma.
 
 ## Requirements
 
@@ -181,7 +181,7 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - **R-10a (must)** There is **no capital**. The free cities keep much independent power and often fight each other over riches. Flauma's one leader is the **Key Holder**, a Goblin whose power rests on his wealth and private army; his seat is **Macalin**.
 - **R-11 (must)** A Flaumish trade city: a **cobblestone core**; beautiful Goblin **Merchant-prince mansions** lining the canals (AR8.2); large quarters still mostly **wooden**; **canals** and **harbours** with barges and ships; a **huge cloth hall** for the wool and cloth trade; **usually no city wall**; no belfry.
 - **R-12 (must)** Dwarves live in the cities as a minority, mostly as **smiths**; smithies with forge smoke are part of the cityscape.
-- **R-13 (must)** Each named city has its own role and character (round 5): Ruggia the richest with the most trade, Gwandul wool-making, Macalin the Key Holder's seat, Danverp the largest port on the inland sea, Scluiys a port, Riychsel linen, Duergate at the dwarven gates. How each looks different: **proposal** for `world-designer`.
+- **R-13 (must)** Each named city has its own role and character (round 5): Ruggia the richest with the most trade, Gwandul wool-making, Macalin the Key Holder's seat, Danverp the largest port (on the inland sea: **proposal**), Scluiys a port, Riychsel linen, Duergate at the dwarven gates. How each looks different: **proposal** for `world-designer`.
 - **R-14 (must)** Everything is old and lived-in: worn, patched, centuries old (P2.1–2.2); nothing new or shiny.
 
 ### People
@@ -328,9 +328,9 @@ See A1–A14: large-world terrain and streaming; water and canals; day-night, we
 | **Ruggia** | Brugge | biggest and richest free city, most trade |
 | **Gwandul** | Gent | wool manufacturing |
 | **Macalin** | Mechelen | seat of the Key Holder |
-| **Danverp** | Antwerp | largest port (on the inland sea) |
+| **Danverp** | Antwerp | largest port ("on the inland sea": **proposal**, the user said only "the largest port city") |
 | **Scluiys** | Sluis | port city |
 | **Riychsel** | Lille | linen city |
 | **Duergate** | (none) | city at the dwarven gates, the lowland end of the great tunnel |
 
-Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few settlements): **proposal**, Flauma is the continent's densely settled trade heartland, an exception; to be confirmed.
+Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few settlements): ~~**proposal**, to be confirmed~~ resolved 2026-12-09 by Codex P5.1a (Flauma is the densely settled exception).

@@ -31,7 +31,7 @@ Modelled on **medieval Flanders**, not a copy of it: Flanders has no mountains, 
 - Flora is decided per region (Codex FF1.1). **Proposal:** pollard willows along ditches; alders and poplars along canals and dikes; wet meadow grass on the polders; heather and scrub on the lower slopes of the range. *Decide later* with the user.
 
 ## Palette and light
-- Natural, real-world colour; no grade (Codex PL1, DL1.4).
+- Natural, real-world colour; natural, camera-like grade, never a stylising or desaturating one (Codex PL1, DL1.4).
 - Typical light: soft, diffuse, grey under low cloud and mist; long views fade into haze. Clear spells give golden afternoon light over the polders.
 - **Proposal** (reference values for `world-designer`, not canon): polder grass #6E7B45, ripe grain #C9A85A, flax in bloom #8FA3C8, reed beds #A89A6A, canal water under grey sky #6F7A78, worn cobblestone #7D746A, dark timber #4A3B2E, range rock #6C6A66.
 
@@ -46,7 +46,7 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
 | **Ruggia** | Brugge | The biggest and richest free city, with the most trade |
 | **Gwandul** | Gent | Wool manufacturing |
 | **Macalin** | Mechelen | Seat of the **Key Holder** |
-| **Danverp** | Antwerp | The largest port, on the inland sea |
+| **Danverp** | Antwerp | The largest port (on the inland sea: **proposal**, not stated by the user) |
 | **Scluiys** | Sluis | A port city |
 | **Riychsel** | Lille | The linen city |
 | **Duergate** | none | The city at the dwarven gates, the lowland end of the great tunnel |
@@ -75,7 +75,7 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
 - **Humans** and **Goblins** run the trade towns (user).
 - **Goblins** used to live in the mountains; trade picked up when they left their old tunnels and put their riches into the **wool trade** (user). The wealthy live in **Merchant-prince mansions** (Codex AR8.2).
 - **Dwarves** are a minority in the cities, most of them working as **smiths**; a few still live in the old halls (user).
-- **History** (user, in brief): Flauma was always a swampy land, hard to live in. Humans lived in small towns tending their flocks of **sheep**; trade grew out of wool. Today its people are mainly **traders**.
+- **History** (user, in brief; Codex [H1](../codex/history.md)): Flauma was always a swampy land, hard to live in. Humans lived in small towns tending their flocks of **sheep**; trade grew out of wool. Today its people are mainly **traders**.
 
 ### Rule
 - One leader, the **Key Holder**, a **Goblin**, seated in **Macalin**. His power rests on his wealth and his private army; the free cities keep much independent power (user).
@@ -103,7 +103,7 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
 - **Water birds:** herons, storks, geese, gulls (user).
 - **Farm and draft animals:** barge and cart horses, cows, dogs, pigs (user).
 - **Wild marsh life:** frogs, otters, deer (user).
-- **Dragons** lived in the range in the past and gave the fire to forge the ancient metal; none live there now (implied by the user; to confirm). Real-world anatomy for all animals (DL2).
+- **Dragons** lived in the range in the past and gave the fire to forge the ancient metal; none live there now (implied by the user; to confirm). Codex history: [H1.4](../codex/history.md). **Proposal:** real-world anatomy for all animals; the Codex does not decide creature anatomy yet (open question in Design language; DL2 covers landforms and plants only).
 
 ## Ambient effects and sound
 - Mist banks that lie over the fields at dawn and lift; drizzle; frozen canals in winter (user).

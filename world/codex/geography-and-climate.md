@@ -24,10 +24,10 @@ Biome overlay (rough, positions follow [`world/map.webp`](../map.webp)): [biome-
 - GC3.1 The continent has four seasons.
 - GC3.2 Snow falls in the north and in the mountains.
 
-### GC4 Great inland lakes
+### GC4 The inland sea and the great inland lakes
 - GC4.1 The big outlined shape in the middle-west, east of **Flauma**, is an **inland sea**, salt water, like the Mediterranean: a sea, not a lake (user, 2026-12-09).
-- GC4.2 The big outlined shape east of the central river, below the **Dragon mountains**, is also a great inland lake.
-- GC4.3 The river and delta between the two great lakes connect them.
+- GC4.2 The big outlined shape east of the central river, below the **Dragon mountains**, is a great inland lake. (~~is also a great inland lake~~ wording fixed 2026-12-09: since GC4.1 the western shape is an inland sea.)
+- GC4.3 The river and delta between the **inland sea** and the eastern great inland lake connect them. (~~between the two great lakes~~ wording fixed 2026-12-09, after GC4.1.)
 - GC4.4 The closed oval ring in the east, near the **Dragon mountains**, is a lake. Its history is decided later (WORLD-9, "What ancient events scarred the land?").
 
 ### GC5 Desert in the south-east
@@ -41,6 +41,7 @@ Biome overlay (rough, positions follow [`world/map.webp`](../map.webp)): [biome-
 
 ## Open questions
 - WORLD-9: what made the oval ring lake in the east (its history; GC4.4).
-- **proposal**: are the two great inland lakes fresh water or salt? This decides shorelines (reeds and beaches vs salt flats) and what lives in them.
+- ~~**proposal**: are the two great inland lakes fresh water or salt?~~ Half answered 2026-12-09: the western one is a salt **inland sea** (GC4.1). Still open: is the eastern great inland lake fresh or salt, and is the river between them fresh, brackish or tidal? This decides shorelines (reeds and beaches vs salt flats) and what lives in them.
+- Flauma at the size of modern Flanders (~13,500 km², user, 2026-12-09) fixes the scale of the whole map (other regions, the inland sea, distances). Needs its own World Codex ticket (flag F4 in `world/requirements/flauma.md`).
 - **proposal**: do the two great lakes, the oval ring lake and the great southern range get names? Today they have none on the map.
 - **proposal**: where does the great southern range stand on the map: the mountain marks along the bottom edge, or mostly off the map's southern edge? Builders need this for skylines seen from the south.
