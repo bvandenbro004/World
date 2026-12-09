@@ -1,8 +1,8 @@
 # Flauma: requirements
 
-Owner: `requirements-analyst`. Author: the user. Branch: `region/flauma`. Jira epic: not created yet (created only after the user approves the draft).
+Owner: `requirements-analyst`. Author: the user. Branch: `region/flauma`. Jira epic: **WORLD-13** (created 2026-12-09 after the user approved the draft); stories WORLD-14 … WORLD-25.
 
-Status: **interview closed** (2026-12-09): rounds 1–4 answered; everything still open is parked as *decide later* or *For architect*. Requirements written; Jira draft below awaits the user's approval.
+Status: **interview closed** (2026-12-09): rounds 1–4 answered; everything still open is parked as *decide later* or *For architect*. Requirements written; Jira draft approved and created (WORLD-13 … WORLD-25).
 
 **Interview rule (user, 2026-12-09):** the user is asked **only about content**: what Flauma is (places, peoples, history, economy, mood, weather, what can be seen and done). Scope, slicing, build size, files, engine and detail levels are decided by the master and the `architect`; they are never asked. Technical points that come up are listed under *For architect* below.
 
@@ -12,7 +12,7 @@ Status: **interview closed** (2026-12-09): rounds 1–4 answered; everything sti
 
 ## Already fixed by the World Codex (not asked again)
 
-- **Place**: Flauma is the swampy, misty region on the west coast, east of the sea and west of the western great inland lake (glossary; GC2.2, GC4.1). The island with **The Silent Lake** and the Gnome forest lies north of Flauma and is not Flauma (RC3.1).
+- **Place**: Flauma is the swampy, misty region on the west coast, east of the sea and west of the western **inland sea** (salt water, like the Mediterranean; GC4.1 as changed 2026-12-09). The island with **The Silent Lake** and the Gnome forest lies north of Flauma and is not Flauma (RC3.1).
 - **Climate**: wet and misty, rain and wind from the west; swamps with misty mornings (GC2.2, PL4.1). Four seasons; snow in the mountains (GC3). Flauma is a **trapped basin** (GC2.2a, user, 2026-12-09): misty mornings, long low grey skies with drizzle, hard winters; sea storms break on the seaward side of the coastal range.
 - **Light and weather**: real day-night cycle (PL2); dynamic weather that depends on the area (PL3); golden afternoon as signature light (PL5). "Dynamic weather" from the brief is therefore canon; *which* weather Flauma has is open (B7).
 - **Look**: push-photoreal, natural colour, no visible magic, real-world forms, fantasy only in scale (DL1–DL3, PL1).
@@ -23,7 +23,7 @@ Status: **interview closed** (2026-12-09): rounds 1–4 answered; everything sti
 
 ## Map reading (proposal, to confirm with the user)
 
-From `world/map.webp` (north up): the "Flauma" label sits on the west coast, south of the Silent Lake island, west of the great inland lake. A chain of about seven mountain marks runs north-south along the sea coast, in the west and south-west of Flauma. Two long lines run from the mountains east toward the great lake (rivers or roads: unknown). The southern edge is not drawn clearly. All **proposal** until confirmed (B12).
+From `world/map.webp` (north up): the "Flauma" label sits on the west coast, south of the Silent Lake island, west of the inland sea. A chain of about seven mountain marks runs north-south along the sea coast, in the west and south-west of Flauma. Two long lines run from the mountains east toward the inland sea (rivers or roads: unknown). The southern edge is not drawn clearly. All **proposal** until confirmed (B12).
 
 ## Tensions
 
@@ -39,11 +39,11 @@ From `world/map.webp` (north up): the "Flauma" label sits on the west coast, sou
 | # | Branch | Status | Notes |
 |---|---|---|---|
 | B1 | Size and extent of Flauma | **decided** 2026-12-09: whole region, as large as modern Flanders (~13,500 km²), modelled on medieval Flanders | slicing: *For architect* A1 |
-| B2 | Land character | **decided** 2026-12-09 (picture, round 3): low flat basin, mostly reclaimed polders, dikes, many waterways; wild marsh and reed beds in patches and along the great lake, grazed by sheep | seaward coast type: *decide later* |
-| B3 | Mountains | **decided** round 2: rugged coastal range along the sea, as on the map; lowland behind it slopes east to the great lake | height, snow line: *decide later* (snow in winter from GC3.2) |
+| B2 | Land character | **decided** 2026-12-09 (picture, round 3): low flat basin, mostly reclaimed polders, dikes, many waterways; wild marsh and reed beds in patches and along the inland sea, grazed by sheep | seaward coast type: *decide later* |
+| B3 | Mountains | **decided** round 2: rugged coastal range along the sea, as on the map; lowland behind it slopes east to the inland sea | height, snow line: *decide later* (snow in winter from GC3.2) |
 | B4 | Tunnels and Wonder | **decided** round 2: Wonder = great dwarven road tunnel (50 m high, dwarf statues splitting the road) through the coastal range; Goblin ore tunnels smaller, abandoned | where the tunnel leads: *decide later*; walkable inside: *For architect* A6 |
 | B5 | Cities: look | **decided** round 2: cobblestone cores, Goblin mansions on canals, large wooden quarters, often unwalled, many harbours and canals, a huge cloth hall; no belfry | |
-| B5b | Cities: number, names, capital, positions | names and capital: **proposal** (see *City names*); number and positions: *decide later* | |
+| B5b | Cities: names, roles, rule | **decided** round 5: seven named free cities, no capital; the Goblin **Key Holder** rules from Macalin (see *City names (user)*) | positions on the map, smaller towns: *decide later* |
 | B6 | People / NPCs | **decided**: crowds with daily routines credible from ~20 m; a few walk-up talkers (text box: daily life and trade, rumours and lore) who also trade simple goods; no face close-ups; no free AI conversation | who the talkers are, goods, currency: *decide later*; systems: *For architect* A3, A4, A8 |
 | B7 | Weather, seasons, light | **decided** round 3 + GC2.2a: trapped basin, misty mornings, low grey skies with drizzle, hard winters with frozen canals, storms break seaward | how often clear golden afternoons: *decide later* |
 | B8 | Farmland and economy | **decided** round 3/4: sheep and shepherds; grain and flax; windmills on dikes; wooden canal villages with barges; wool and cloth trade | other trade goods: *decide later* |
@@ -111,7 +111,7 @@ Asked by the master; answers recorded in *Round 3 answers* and *Round 4 answers*
 - Round 3 names the Goblin tunnels as the place of unease; round 4 calls the abandoned dwarven halls Flauma's "ruins". Both are kept; the halls as a second uneasy place is a **proposal**.
 - Codex AR2.1 ("Dwarves truly live inside mountains") vs. Flauma's Dwarves living as smiths in cities: allowed by AR1.1 (local variants) and AR2.2, but the reason (the halls ran dry, Dwarves left) is new lore → Codex follow-up C2.
 - Codex PL5 (golden afternoon as signature light) vs. a basin of long grey days: not a contradiction (PL5.2: a moment, not a state), but key viewpoints need clear afternoons to happen; how often is *decide later*.
-- The brief's "many cities" vs. Codex P5.1 ("settlements may be few and far between") and A.2 (no theme-park density): P5.1 says *may*; Flauma is the dense, urban exception, with polders between cities as the quiet stretches. Flag for `loremaster` to confirm.
+- The brief's "many cities" vs. Codex P5.1 ("settlements may be few and far between") and A.2 (no theme-park density): P5.1 says *may*; Flauma is the dense, urban exception, with polders between cities as the quiet stretches. Flag for `loremaster` to confirm. → **Resolved** 2026-12-09: Codex P5.1a makes Flauma the dense exception.
 
 ## For architect (technical, never asked to the user)
 
@@ -121,7 +121,7 @@ Asked by the master; answers recorded in *Round 3 answers* and *Round 4 answers*
 - **A4** A few walk-up NPCs with text-box dialogue (no face close-ups): UI, interaction, how dialogue is stored.
 - **A5** Day-night cycle and per-area dynamic weather engine (Codex PL2–PL3); Flauma's weather states come from B7.
 - **A6** Whether tunnels are walkable inside, once B4 is decided.
-- **A7** Water everywhere: canals, rivers, dikes, a sea and a great lake in one region.
+- **A7** Water everywhere: canals, rivers, dikes, a sea and an inland sea in one region.
 - **A8** Simple trade with walk-up NPCs: buy/sell, what the player carries, how goods and money are shown.
 - **A9** Seasons in the engine: frozen canals and snow on the range in winter; how the season cycle relates to the day-night cycle.
 - **A10** Interiors: the great tunnel, the abandoned dwarven halls and Goblin tunnels (walkable inside or seen from the mouth).
@@ -135,7 +135,7 @@ Asked by the master; answers recorded in *Round 3 answers* and *Round 4 answers*
 - ~~**F1** close-up or interactive people need a Codex ticket~~ closed 2026-12-09: crowds at ~20 m and a few text-box talkers fit P5.2.
 - ~~**F2** Flora and fauna chapter not started~~ closed 2026-12-09: per region (FF1.1).
 - ~~**F3** Ruins must be decided before cities~~ closed 2026-12-09: cities are not built on Ruins (P2.3).
-- **F4** Flauma at Flanders scale (~13,500 km²) fixes the scale of the whole continent map (the other regions, the great lakes, the distances between them). Needs a World Codex ticket (Geography and climate).
+- **F4** Flauma at Flanders scale (~13,500 km²) fixes the scale of the whole continent map (the other regions, the great lakes and the inland sea, the distances between them). Needs a World Codex ticket (Geography and climate).
 - **F5** Sheep herding to trade, and Human-Goblin rule of the trade towns, may belong in Codex History and Races and cultures (RC4) if they reach beyond Flauma. → folded into C1, C5.
 
 ### Codex follow-ups (new World Codex tickets, not settled here)
@@ -146,14 +146,15 @@ Asked by the master; answers recorded in *Round 3 answers* and *Round 4 answers*
 - **C5 Goblins** (RC4): riches from the old tunnels funded the wool trade; Goblins and Humans jointly run the trade towns. Update RC4 if the user confirms it holds beyond Flauma.
 - **C6 Map scale** (= F4): Flauma ~13,500 km² sets the continent's scale.
 - **C7 Glossary**: add accepted city names, **Polder**, **Cloth hall**, **Dwarven halls** (Flauma), the metal's name once given.
-- **C8 Pillar P5.1 / A.2 and a dense urban region**: see *Contradictions*; `loremaster` to confirm no Codex change is needed.
+- ~~**C8 Pillar P5.1 / A.2 and a dense urban region**~~ resolved 2026-12-09: Codex P5.1a.
+- **C9 The Key Holder and the free cities** (round 5): a Goblin leader with wealth and a private army over independent, quarrelling free cities. Races and cultures (RC4, Goblins) / History if it reaches beyond Flauma.
 
 ## Requirements
 
 Written 2026-12-09 from rounds 1–4 and the Codex. **Must** = the epic is not done without it; **should** = expected, may slip to a follow-up; **could** = nice to have. "(proposal)" marks anything the user did not say.
 
 ### Scope
-The whole region of Flauma, modelled on medieval Flanders and as large as modern Flanders (~13,500 km²): the low reclaimed basin between the coastal range and the western great inland lake, its trade cities and villages, the coastal range with the great dwarven tunnel, the abandoned dwarven halls and Goblin tunnels, its people, animals, weather, seasons and sound. How it is sliced, streamed and built is for the master and `architect` (A1–A14).
+The whole region of Flauma, modelled on medieval Flanders and as large as modern Flanders (~13,500 km²): the low reclaimed basin between the coastal range and the western **inland sea**, its free trade cities and villages, the coastal range with the great dwarven tunnel, the abandoned dwarven halls and Goblin tunnels, its people, animals, weather, seasons and sound. How it is sliced, streamed and built is for the master and `architect` (A1–A14).
 
 ### Out of scope
 - The island with **The Silent Lake** and the Gnomes (its own region; may be visible from Flauma, *decide later*).
@@ -163,9 +164,9 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - Quests, combat, owning property (proposal: not asked; the user named only walking, talking and simple trade).
 
 ### Land and water
-- **R-1 (must)** Flauma is a low, flat basin at or near sea level between a rugged coastal range in the west and the western great inland lake in the east; the land slopes gently east to the lake. Positions follow `world/map.webp`.
+- **R-1 (must)** Flauma is a low, flat basin at or near sea level between a rugged coastal range in the west and the western **inland sea** (salt water) in the east; the land slopes gently east to its shore. Positions follow `world/map.webp`.
 - **R-2 (must)** Most of the basin is reclaimed polder: flat fields cut by ditches and canals, held by dikes, with many waterways and slow, silting rivers coming down from the range.
-- **R-3 (must)** Wild marsh and reed beds remain in patches and along the great lake shore, grazed by sheep (salt marsh).
+- **R-3 (must)** Wild marsh and reed beds remain in patches and along the inland sea shore, grazed by sheep (salt marsh).
 - **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; windmills on the dikes; wooden villages along canals with barge traffic.
 
 ### Mountains, Wonder, unease
@@ -176,10 +177,11 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - **R-9 (should, proposal)** The abandoned dwarven halls share that unease: empty, echoing, too big for the few who remain.
 
 ### Cities and villages
-- **R-10 (must)** Many large trade cities (~30,000 inhabitants each), run by Humans and Goblins, plus wooden villages along the canals. Each city reached is a busy, warm **Haven** (P5.1). Number and positions: *decide later*; names: *City names* (proposal).
+- **R-10 (must)** Many large **free cities** (~30,000 inhabitants each), run by Humans and Goblins, plus wooden villages along the canals; Flauma is the continent's densely settled trade heartland (P5.1a), with quiet polder stretches between cities. Each city reached is a busy, warm **Haven** (P5.1). Seven are named (round 5): **Ruggia**, **Gwandul**, **Macalin**, **Danverp**, **Scluiys**, **Riychsel**, **Duergate** (see *City names (user)*). Positions: *decide later*.
+- **R-10a (must)** There is **no capital**. The free cities keep much independent power and often fight each other over riches. Flauma's one leader is the **Key Holder**, a Goblin whose power rests on his wealth and private army; his seat is **Macalin**.
 - **R-11 (must)** A Flaumish trade city: a **cobblestone core**; beautiful Goblin **Merchant-prince mansions** lining the canals (AR8.2); large quarters still mostly **wooden**; **canals** and **harbours** with barges and ships; a **huge cloth hall** for the wool and cloth trade; **usually no city wall**; no belfry.
 - **R-12 (must)** Dwarves live in the cities as a minority, mostly as **smiths**; smithies with forge smoke are part of the cityscape.
-- **R-13 (should, proposal)** Each city has its own character (see *City names*), so cities are told apart at a glance.
+- **R-13 (must)** Each named city has its own role and character (round 5): Ruggia the richest with the most trade, Gwandul wool-making, Macalin the Key Holder's seat, Danverp the largest port on the inland sea, Scluiys a port, Riychsel linen, Duergate at the dwarven gates. How each looks different: **proposal** for `world-designer`.
 - **R-14 (must)** Everything is old and lived-in: worn, patched, centuries old (P2.1–2.2); nothing new or shiny.
 
 ### People
@@ -201,95 +203,85 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - **R-24 (should, proposal)** Region sound: wind in the reeds, water birds, sheep and their bells, creaking windmill sails, barges and cart wheels on cobbles, market bustle, smith hammers; silence and dripping water in the tunnels. *Decide later* with the user.
 
 ### Look and performance
-- **R-25 (must)** Codex look: push-photoreal, natural colour, no visible magic, real-world forms (DL1–DL3, PL1); Vastness wins conflicts (P1): long views over the flat polders to the range and the lake, big skies.
+- **R-25 (must)** Codex look: push-photoreal, natural colour, no visible magic, real-world forms (DL1–DL3, PL1); Vastness wins conflicts (P1): long views over the flat polders to the range and the inland sea, big skies.
 - **R-26 (must)** Runs **smoothly on a 2020 MacBook M1** and newer: no long loads, no stutter ("smooth, no waiting").
 
 ### Parked: decide later (content)
-City count and positions; the capital (proposal below); where the great tunnel leads (proposal: to sea harbours on the seaward side); the seaward coast; range height and snow line; how often clear golden afternoons come; plants; sound; goods and currency; who the walk-up NPCs are; the player's start point and whether they ride or take barges; rivers vs. roads on the map; whether the Silent Lake island is visible.
+City positions and smaller towns; how the cities' rivalry shows (proposal: none visible beyond the Key Holder's soldiers); where the great tunnel leads; the seaward coast; range height and snow line; how often clear golden afternoons come; plants; sound; goods and currency; who the walk-up NPCs are; the player's start point and whether they ride or take barges; rivers vs. roads on the map; whether the Silent Lake island is visible.
 
-## City names (proposal, 2026-12-09)
+## City names (proposal, 2026-12-09), withdrawn
+~~Lakenburg (capital), Meerhaven, Westerzande, Smeedwerve, Guldersluis, Vlaskerke, Moervoorde, Rietmonde~~ withdrawn 2026-12-09 by the user, who named the cities in round 5 (see *City names (user, 2026-12-09), binding* at the end of this file).
 
-Invented, Flemish/medieval-sounding, checked against well-known real Flemish and Dutch towns. None is canon until the user accepts it; positions are *decide later*.
+## Jira (approved by the user 2026-12-09; created as WORLD-13 … WORLD-25)
 
-| Name | Meaning (Dutch roots) | Character |
-|---|---|---|
-| **Lakenburg** (capital) | *laken* = cloth | The greatest cloth city and seat of the merchant council: the hugest cloth hall, the richest Goblin canal mansions. |
-| **Meerhaven** | *meer* = lake, *haven* = harbour | Harbour city on the great inland lake: long quays, warehouses, ships to the east. |
-| **Westerzande** | *wester* = western, *zand* = sand | Storm-beaten sea harbour on the seaward side of the range, at the far end of the great tunnel. |
-| **Smeedwerve** | *smeden* = to forge, *werf* = wharf | City at the foot of the range by the tunnel's lowland mouth; the dwarven smiths' quarter, forge smoke, metal trade. |
-| **Guldersluis** | *gulden* = gold coin, *sluis* = lock | Goblin money city built around great canal locks; the most mansions per street. |
-| **Vlaskerke** | *vlas* = flax, *kerk* = church | Linen city among the flax fields; retting ponds, bleaching greens. |
-| **Moervoorde** | *moer* = marsh, *voorde* = ford | The oldest town, at a ford across the marsh; wooden, sheep markets and wool fairs. |
-| **Rietmonde** | *riet* = reed, *monde* = river mouth | Reed-bed town where a river meets the great lake; eel fishers, reed thatch. |
-
-## Jira draft (not created; awaiting the user's approval)
-
-### Epic: Flauma
-**Vision.** Flauma is a vast, misty lowland in the west, modelled on medieval Flanders and as large as modern Flanders: reclaimed polders cut by canals and dikes, windmills and sheep, busy unwalled trade cities of cobblestone and wood where Goblin merchant-princes build mansions on the canals, run by Humans and Goblins, with Dwarven smiths. Behind it rises a rugged coastal range, pierced by the great dwarven tunnel and hollowed by abandoned dwarven halls and Goblin tunnels. A trapped-basin climate gives misty mornings, grey drizzle and hard winters with frozen canals.
+### Epic: Flauma (WORLD-13)
+**Vision.** Flauma is a vast, misty lowland in the west, modelled on medieval Flanders and as large as modern Flanders: reclaimed polders cut by canals and dikes, windmills and sheep, busy, unwalled free cities of cobblestone and wood (Ruggia, Gwandul, Macalin, Danverp, Scluiys, Riychsel, Duergate), run by Humans and Goblins, where Goblin merchant-princes build mansions on the canals and Dwarves work as smiths. There is no capital: the cities keep their own power and quarrel over riches, under a Goblin leader, the Key Holder, who rules from Macalin by wealth and a private army. East lies the shore of the inland sea. Behind it rises a rugged coastal range, pierced by the great dwarven tunnel and hollowed by abandoned dwarven halls and Goblin tunnels. A trapped-basin climate gives misty mornings, grey drizzle and hard winters with frozen canals.
 **Links:** `world/requirements/flauma.md`, `world/regions/flauma.md` (to be written by `world-designer`).
 **Scope / out of scope:** as in *Requirements*. Labels: `flauma`.
 
 ### Stories (in build order)
 Every story ends with the AC "Runs smoothly on a 2020 MacBook M1: no long load, no stutter" (R-26, replaces the template's 60 fps / phone line) and "Everything looks old and worn; no visible magic" (R-14, R-25). These two are not counted below.
 
-1. **Flauma: polder lowland under a big sky** (`terrain`, `water`, `vegetation`). Flat reclaimed fields, ditches, canals, dikes, windmills, grain and flax, reed patches. Refs R-1–R-4, R-25. AC (4):
+1. **Flauma: polder lowland under a big sky** (WORLD-14) (`terrain`, `water`, `vegetation`). Flat reclaimed fields, ditches, canals, dikes, windmills, grain and flax, reed patches. Refs R-1–R-4, R-25. AC (4):
    - [ ] From a dike I see flat fields cut by straight ditches and canals to the horizon, with the sky filling most of the view.
    - [ ] Walking along a dike I pass windmills whose sails turn, with grain and flax fields on either side.
-   - [ ] I find patches of reed beds and marsh among the polders, and a wide band of them along the great lake shore.
-   - [ ] Rivers from the range wander slowly across the basin toward the lake.
-2. **Flauma: the coastal range behind the polders** (`terrain`). Rugged range rising sharply out of the flat basin along the sea. Refs R-5, R-25. AC (3):
+   - [ ] I find patches of reed beds and marsh among the polders, and a wide band of them along the inland sea shore.
+   - [ ] Rivers from the range wander slowly across the basin toward the inland sea.
+2. **Flauma: the coastal range behind the polders** (WORLD-15) (`terrain`). Rugged range rising sharply out of the flat basin along the sea. Refs R-5, R-25. AC (3):
    - [ ] From the middle of the polders the range closes the western horizon.
    - [ ] Walking west, the flat land ends abruptly in rugged foothills and steep rock.
    - [ ] From a pass I see the sea on one side and the flat basin on the other.
-3. **Flauma: misty mornings and grey days in the basin** (`sky`). Day-night cycle and trapped-basin weather. Refs R-18–R-20. AC (5):
+3. **Flauma: misty mornings and grey days in the basin** (WORLD-16) (`sky`). Day-night cycle and trapped-basin weather. Refs R-18–R-20. AC (5):
    - [ ] At dawn, mist lies over the fields and canals and lifts as the morning goes on.
    - [ ] Over a day the weather changes on its own: low grey cloud, drizzle, sometimes a clear spell.
    - [ ] Sometimes the afternoon clears into golden light over the polders.
    - [ ] Standing on a pass in a storm, the seaward side is wild while the basin stays grey and calm.
    - [ ] The sun rises, crosses the sky and sets; nights are dark with lit windows in towns.
-4. **Flauma: Lakenburg, a trade city** (`set-piece`). One city up close: cobblestone core, cloth hall, canals lined with Goblin mansions, harbour, wooden quarters, smithies, no wall. Refs R-10–R-14. AC (6):
+4. **Flauma: Ruggia, the richest free city** (WORLD-17) (`set-piece`). One city up close: the biggest and richest free city, with the most trade: cobblestone core, cloth hall, canals lined with Goblin mansions, harbour, wooden quarters, smithies, no wall. Refs R-10, R-11–R-14. AC (7):
    - [ ] Walking in from the polders I enter the city without passing a wall.
    - [ ] The outer quarters are mostly wooden houses; the core is cobblestone.
    - [ ] A huge cloth hall stands over the central square and is visible from far outside the city.
    - [ ] Canals run through the centre, lined with tall, ornate Goblin mansions with warehouses below.
    - [ ] The harbour has quays, barges and ships.
    - [ ] I find a Dwarven smithy with forge smoke.
-5. **Flauma: cities and villages across the region** (`set-piece`). The other trade cities, each with its own character, and wooden canal villages between them. Refs R-4, R-10, R-13. AC (4):
+   - [ ] Its market, quays and mansions feel the busiest and richest of any city in Flauma.
+5. **Flauma: the free cities and villages across the region** (WORLD-18) (`set-piece`). The other free cities (Gwandul, Macalin, Danverp, Scluiys, Riychsel, Duergate), each with its own role, and wooden canal villages between them. Refs R-4, R-10, R-10a, R-13. AC (4):
    - [ ] From a high point I see several cities on the plain, each recognisable by its silhouette.
    - [ ] Following a canal I pass wooden villages with barges moored.
-   - [ ] Each city I reach has its own character (e.g. a lake harbour, a smiths' city, a linen city).
+   - [ ] Each city I reach has its own character (e.g. Danverp's great port on the inland sea, Gwandul's wool works, Riychsel's linen, Duergate at the dwarven gates).
    - [ ] Between cities there are long quiet stretches of polder.
-6. **Flauma: the great dwarven tunnel** (`set-piece`). The Wonder. Refs R-6. AC (4):
+6. **Flauma: the great dwarven tunnel** (WORLD-19) (`set-piece`). The Wonder, with Duergate at its lowland end. Refs R-6, R-13. AC (5):
    - [ ] From the polders I can see the tunnel's mouth in the range from far away.
    - [ ] At the mouth, the opening is about 50 m high and dwarfs everything around it.
    - [ ] Statues of Dwarves stand in the middle of the road and split it in two.
    - [ ] The stone is carved, old and worn, with no visible magic.
-7. **Flauma: people going about their day** (`creatures`). Crowds with daily routines, carts and barges. Refs R-15. AC (5):
+   - [ ] The city of Duergate stands at the tunnel's lowland end, at the dwarven gates.
+7. **Flauma: people going about their day** (WORLD-20) (`creatures`). Crowds with daily routines, carts and barges. Refs R-15. AC (5):
    - [ ] In the morning I see people walk out to the fields and quays; at dusk they head home.
    - [ ] At midday the city square and market are crowded.
    - [ ] Carts move on the roads and barges on the canals.
    - [ ] Shepherds move with their flocks on the polders and the salt marsh.
    - [ ] From about 20 m away the people look believable; I never see a face close up.
-8. **Flauma: sheep, birds and animals** (`creatures`). Refs R-21, R-22. AC (4):
+8. **Flauma: sheep, birds and animals** (WORLD-21) (`creatures`). Refs R-21, R-22. AC (4):
    - [ ] Sheep graze in flocks on the polders and the salt marsh.
    - [ ] Herons and storks stand in the ditches; geese and gulls fly over.
    - [ ] Horses pull carts and barges; cows, pigs and dogs are around farms and villages.
    - [ ] In the marsh I come across frogs, otters or deer.
-9. **Flauma: the abandoned dwarven halls and Goblin tunnels** (`set-piece`). Unease. Refs R-7–R-9. AC (4):
+9. **Flauma: the abandoned dwarven halls and Goblin tunnels** (WORLD-22) (`set-piece`). Unease. Refs R-7–R-9. AC (4):
    - [ ] In the range I find the entrance to a great dwarven hall, once magnificent, now empty and worn.
    - [ ] I find smaller Goblin tunnel mouths, old ore tunnels long abandoned.
    - [ ] Near and inside them it feels old and watched, though nothing attacks me.
    - [ ] I may meet one of the few Dwarves who remain.
-10. **Flauma: talking and trading with townsfolk** (`controls`). Walk-up NPCs with text-box dialogue and simple trade. Refs R-16, R-17. AC (4):
+10. **Flauma: talking and trading with townsfolk** (WORLD-23) (`controls`). Walk-up NPCs with text-box dialogue and simple trade. Refs R-16, R-17. AC (4):
     - [ ] In a city I can walk up to some people and a text box opens with what they say.
     - [ ] They talk about daily life and trade, or tell rumours and lore of Flauma.
     - [ ] Some of them let me buy and sell simple goods.
     - [ ] Leaving them closes the text box and I walk on.
-11. **Flauma: hard winters** (`sky`, `water`). Seasons, frozen canals, snow on the range. Refs R-19. AC (3):
+11. **Flauma: hard winters** (WORLD-24) (`sky`, `water`). Seasons, frozen canals, snow on the range. Refs R-19. AC (3):
     - [ ] In winter the canals and ditches freeze over.
     - [ ] Snow covers the high parts of the range.
     - [ ] The seasons change over time: fields, trees and light differ between summer and winter.
-12. **Flauma: the sound of the lowland** (`audio`). Refs R-24 (content *decide later*). AC (3):
+12. **Flauma: the sound of the lowland** (WORLD-25) (`audio`). Refs R-24 (content *decide later*). AC (3):
     - [ ] On the polders I hear wind in the reeds, birds, sheep and windmill sails.
     - [ ] In a city I hear market bustle, wheels on cobbles and smith hammers.
     - [ ] In the tunnels it goes quiet, with dripping water and echoes.
