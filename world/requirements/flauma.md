@@ -347,3 +347,4 @@ Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few
 - **Travel**: walk, ride a horse, take canal barges, and **map travel** between cities.
 - **Time**: 48 real minutes per day, short seasons (~2 days each); a time/season chooser in the menu.
 - **Water**: wade through ditches, swim slowly in canals, walk on ice in winter.
+- **Map v4 (user, 2026-12-09)**: the abandoned **dwarven halls** lie in the western range (west of the basin); the **great tunnel** runs through the southern range, east of the halls' old v3 spot, and **Duergate** stands at its lowland (north) end. Where the tunnel leads south: decide later.
