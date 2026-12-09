@@ -340,3 +340,10 @@ Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few
 - **Duergate**: mostly the remaining Dwarves; the last dwarven town of Flauma.
 - **Dragons today**: left open for the Dragon mountains epic.
 - **Map / where the basin is**: user asked for a sketch map of how we envision it before deciding.
+
+## Map and experience answers (user, 2026-12-09)
+- **Map**: the sketch `world/maps/flauma-sketch.png` (v2) is the agreed layout: coastal range along the west and south, polder basin up to the inland sea, Scluiys a port on the land border at the inland-sea coast, Danverp at a river mouth.
+- **Size**: about **200 km north to south** (not 120 km). Architect: rescale (map scale, Codex C6).
+- **Travel**: walk, ride a horse, take canal barges, and **map travel** between cities.
+- **Time**: 48 real minutes per day, short seasons (~2 days each); a time/season chooser in the menu.
+- **Water**: wade through ditches, swim slowly in canals, walk on ice in winter.
