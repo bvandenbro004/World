@@ -334,3 +334,9 @@ See A1–A14: large-world terrain and streaming; water and canals; day-night, we
 | **Duergate** | (none) | city at the dwarven gates, the lowland end of the great tunnel |
 
 Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few settlements): ~~**proposal**, to be confirmed~~ resolved 2026-12-09 by Codex P5.1a (Flauma is the densely settled exception).
+
+## Answers on the Codex check (user, 2026-12-09)
+- **Danverp**: at a river mouth on the inland sea (like Antwerp on the Scheldt).
+- **Duergate**: mostly the remaining Dwarves; the last dwarven town of Flauma.
+- **Dragons today**: left open for the Dragon mountains epic.
+- **Map / where the basin is**: user asked for a sketch map of how we envision it before deciding.

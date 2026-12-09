@@ -1,0 +1,71 @@
+# Architecture overview
+
+Owner: `architect`. Living document: describes the engine as it is meant to be now; decisions and their reasons are in [`adr/`](adr/). Status of everything below: **proposed** until the Flauma ADRs (0001–0009) are accepted.
+
+## Shape in one paragraph
+One self-contained HTML file per region (`flauma.html`), built from `source/`. The file holds a reusable **engine** and one **region content** module. The region is one continuous world in metres, grown on the GPU from a small hand-traced control map and seeds, around the player, under fixed per-frame budgets ([0001](adr/0001-one-continuous-region-generated-around-the-player.md), [0002](adr/0002-world-frame-map-to-metres-and-precision.md)). Nothing is downloaded or pre-baked; everything is procedural, sound included.
+
+## Code layout (target; today `source/src/` is still Abyssal Garden's single scene)
+```
+source/src/
+  engine/
+    core/        device, pipelines (all created at load), pools, frame loop, clock (f64), render origin
+    quality/     detail levels, adaptive resolution and distance governor, budgets
+    world/       control-map format + spatial index, tile scheduler, worker bridge
+    terrain/     clipmap, backdrop map, generators (range, basin, polders, dikes, canals, rivers, marsh), materials
+    water/       seas, canals/ditches/rivers, reflections, shorelines, ice
+    scatter/     ground cover and vegetation per tile, seasonal state
+    settlements/ building kit, city/village generator (worker), LOD tiers, impostors
+    agents/      timetable agents, navigation graphs, steering, figures, animals, birds, vehicles
+    interiors/   carving shapes -> density -> surface nets, terrain cut masks, sculpting tools
+    atmosphere/  sky, sun/moon/stars, clouds, mist froxels, precipitation, climate model, seasons
+    render/      forward clustered shading, shadows, temporal upscaling, post
+    player/      walking, collision from GPU read-back, free flight, viewpoints, touch
+    ui/          menu, HUD, interaction prompt, dialogue box, trade panel
+    audio/       zone beds, positional voice pool, generated reverb, synth instruments
+    dev/         fly-through, benchmark route, stats (dev build only)
+  regions/
+    flauma/      controlmap, climate, cities (recipes + landmark builders), routines, dialogue,
+                 palette, soundscape, interiors (tunnel, halls, Goblin tunnels), viewpoints
+```
+**Rule:** nothing under `engine/` may name a Flauma place, people or colour. Engine takes parameters and builder callbacks; region modules supply them. Reuse over copy: the next region adds `regions/<name>/` only.
+
+## Data flow
+1. **Load** (≤ 3 s on the M1 floor): create device and every pipeline; allocate all pools for the detail level; parse the control map; GPU builds the whole-region backdrop map; worker builds the start area's layouts; scene runs blurred behind the menu while the governor settles resolution.
+2. **Each frame**: clock and climate step; tile scheduler picks work by distance and travel direction within the streaming budget; compute passes (terrain strips, scatter, agents, culling into indirect draws); render (shadows, opaque forward, water, sky/clouds/mist, particles, temporal upscale, post); audio parameters update; small async read-back around the player for collision.
+3. **Worker** (inline code, no files): city and village plans, road/canal/navigation graphs, building lists, collision boxes; results uploaded in chunks ≤ 4 MB per frame.
+
+## From the map to the world
+`world/map.webp` → traced by hand into `regions/flauma/controlmap.js` (polylines and points in metres, ~0.45 km per map pixel, +x east, +y up, +z south) → spatial index → generators. Details and precision rules: [0002](adr/0002-world-frame-map-to-metres-and-precision.md). Terrain, water and ground cover: [0003](adr/0003-terrain-water-and-ground-cover.md).
+
+## Distance tiers (High, M1)
+| | Near | Mid | Far | Horizon |
+|---|---|---|---|---|
+| Terrain | 0.25 m grid | clipmap rings | clipmap to ~30 km | backdrop map, curved earth |
+| Ground cover | full plants ≤ 250 m | cards | shading only | – |
+| Buildings | kit meshes ≤ 200 m | masses ≤ 2 km | district blocks ≤ 20 km | city impostor |
+| People | full figure ≤ 40 m | simple ≤ 300 m | points ≤ 1.5 km | – |
+| Interiors | resident within ~2 km | – | – | mouths only |
+
+## Budgets
+Per-system GPU budget, detail levels, memory, load, streaming and bundle: [0004](adr/0004-m1-performance-floor-and-budgets.md). Summary for Flauma on the M1 floor: 60 fps, GPU ≤ 13 ms avg, p99 ≤ 16.7 ms, no frame > 33 ms; ≤ 1 GB GPU memory on High; scene behind menu ≤ 3 s; jump ≤ 2 s; `flauma.html` ≤ 600 KB.
+
+## Systems decided elsewhere
+- Settlements: [0005](adr/0005-settlements-building-kit-and-city-generator.md). Sky, weather, seasons: [0006](adr/0006-sky-time-weather-and-seasons.md). People, animals, vehicles: [0007](adr/0007-living-things-one-agent-system-with-timetables.md). Interiors: [0008](adr/0008-interiors-carved-meshes-joined-to-the-terrain.md). Dialogue and trade: [0009](adr/0009-walk-up-npcs-dialogue-and-trade.md).
+
+## Audio
+Web Audio synthesis only, as in Abyssal Garden. Three layers: **zone beds** (polder wind and reeds, city bustle, coast surf, range wind, tunnel silence) cross-faded by the player's position and the weather; **positional voices** from nearby agents and objects (sheep and bells, windmill creak, cart wheels on cobbles, smith hammers, water birds, drips) from a fixed pool of ~24 voices, nearest first; **space** via convolution reverb with impulse responses generated at load (open air, street canyon, great tunnel, hall, narrow tunnel). Market murmur is formant-shaped noise, never words. Budget: audio work off the render path; ≤ 1 ms main-thread per frame.
+
+## Controls
+As the skill: WASD, mouse look, Shift faster, Esc menu, `1`–`6` viewpoints, `H` stats, `M` sound, `F` free flight (Q/E down/up). Added for Flauma: `E` talk to a walk-up NPC while walking ([0009](adr/0009-walk-up-npcs-dialogue-and-trade.md)); menu gains time-of-day and season choosers ([0006](adr/0006-sky-time-weather-and-seasons.md)). Walking: ditches wadeable, canals swimmable slowly, frozen water walkable (proposal, [0003](adr/0003-terrain-water-and-ground-cover.md)).
+
+## Build outputs
+- `npm run build -- flauma` → `flauma.html` (minified, size reported). `npm run build:dev -- flauma` → `flauma-dev.html` (fly-through, benchmark `B` with a copyable result line).
+- Verification per story as in the `webgpu-world` skill; performance sign-off for R-26 comes from the user's M1 run of the dev benchmark, not from headless numbers.
+
+## Open technical risks (Flauma)
+1. Credible procedural people at 20 m (prototype before WORLD-20).
+2. Volumetric basin mist inside the M1 budget (M1 spike, first task).
+3. Close-up realism of the building kit (prototype before WORLD-17).
+4. 50 m weathered dwarf statues (prototype before WORLD-19).
+5. Scale of travel across ~120 km: content question for the master (how the traveller crosses Flauma).
