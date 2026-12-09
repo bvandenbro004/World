@@ -102,3 +102,9 @@ The mountain range in the north-east, above the eastern great inland lake and th
 
 ## Open questions
 - **proposal**: "Wonder" names both the pillar and a single sight. Keep both senses, or rename the single sight (e.g. "a marvel")?
+
+**Key Holder**:
+The Goblin leader of Flauma. His power rests on his wealth and private army; Flauma's free cities keep much independent power and often fight each other over riches (user, 2026-12-09).
+
+**Free cities of Flauma**:
+Ruggia (richest, most trade), Gwandul (wool), Macalin (seat of the Key Holder), Danverp (largest port), Scluiys (port), Riychsel (linen), Duergate (at the dwarven gates) (user, 2026-12-09).

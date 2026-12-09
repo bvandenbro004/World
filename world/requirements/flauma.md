@@ -329,3 +329,16 @@ See A1–A14: large-world terrain and streaming; water and canals; day-night, we
   - Lille counterpart: the linen city.
   - A city at the dwarven gates (the great tunnel), with no real-world counterpart.
 - The earlier proposed names (Lakenburg etc.) are withdrawn.
+
+## City names (user, 2026-12-09), binding
+| City | Counterpart | Role |
+|---|---|---|
+| **Ruggia** | Brugge | biggest and richest free city, most trade |
+| **Gwandul** | Gent | wool manufacturing |
+| **Macalin** | Mechelen | seat of the Key Holder |
+| **Danverp** | Antwerp | largest port (on the inland sea) |
+| **Scluiys** | Sluis | port city |
+| **Riychsel** | Lille | linen city |
+| **Duergate** | (none) | city at the dwarven gates, the lowland end of the great tunnel |
+
+Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few settlements): **proposal**, Flauma is the continent's densely settled trade heartland, an exception; to be confirmed.
