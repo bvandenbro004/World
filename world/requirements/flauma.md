@@ -380,3 +380,9 @@ The user's words, verbatim: "honestly, this is a non industrialized medieval fan
   Story title, proposal: "Flauma: the wild lowland and its farm islands" (was "polder lowland under a big sky").
 - **Codex follow-ups for `loremaster`** (not edited here): P5.1a wording ("quiet polder stretches" → wild land between cities); glossary **Polder** ("most of Flauma's basin" no longer true; polders are now local, diked parts of farm islands) and **Dike** (no canal or sea dikes as a system; local ring dikes, short river and harbour dikes); Flora and fauna overview (sheep "on the polders" → on the farm islands and salt marsh; add alder carr and the higher-ground woods; P2.4 "forests read as primeval" now applies to Flauma too).
 
+
+### WORLD-14 proposals decided (user, 2026-12-10)
+- P14-11 accepted: about 3/4 of the lowland wild (fen, marsh, forest), about 1/5 farm islands around villages and cities.
+- P14-12 accepted: dense oak and beech woods on higher ground, undergrowth in the wet alder woods.
+- P14-4 accepted: rutted dirt cart tracks; causeways across wet ground.
+- P14-9 accepted: this build shows high summer (early July).
