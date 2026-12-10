@@ -111,7 +111,10 @@ fn ssr(rel: vec3f, R: vec3f, fc: vec2f) -> vec4f {
   // under a carr or wood canopy the water is shaded, littered and barely reflects; silty river water shows its
   // own colour more than a mirror would
   let under = kindAt(L, p) >= 4u;
-  let fres = (0.02 + 0.98 * pow(1.0 - cosv, 5.0)) * select(select(1.0, 0.6, wt == 3u), 0.25, under);
+  // small still waters (ditches, creeks, pools; peat water other than the open meres, feat >= 0.85) are dark and
+  // littered: they mirror the sky less than open water does
+  let small = wt == 1u || wt == 5u || (wt == 2u && d.w < 0.85);
+  let fres = (0.02 + 0.98 * pow(1.0 - cosv, 5.0)) * select(select(select(1.0, 0.5, small), 0.6, wt == 3u), 0.25, under);
   var refl = skyCol(R);
   if (SSR_ON && !skip(4096u) && dist < 1500.0) { let s = ssr(curve(rel), R, i.pos.xy); refl = mix(refl, s.rgb, s.a); }
   let sh = shadowAt(rel, vec3f(0.0, 1.0, 0.0), false);

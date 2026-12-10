@@ -75,7 +75,8 @@ function pumpHouse(full, paddock) {
     return m;
   }
   // interior: upper floor (timber), the shaft, the crown wheel with cogs, two sweeps with their yokes
-  for (let f = 0; f < 8; f++) piece(f, -E, E, 7.6, 7.9, 0, 0.001, DARKT);
+  // (the floor's rim stops inside the wall: before, it ran out to the outer face and showed as a brown band)
+  for (let f = 0; f < 8; f++) piece(f, -E, E, 7.6, 7.9, PUMP.inner + 0.05 - ao(7.75), 0.001, DARKT);
   m.tube([0, 0, 0], [0, 7.6, 0], 0.28, 0.27, 10, TIMBER, { part: DRIVE + TB, rings: 3 });
   const RW = 2.5, NS = 20;
   for (let k = 0; k < NS; k++) {
@@ -105,7 +106,7 @@ function pumpHouse(full, paddock) {
   // signs of the theft (subtle): empty sockets round the arch, pale patches, the bearing seat bridged by a beam
   const fa = (y) => -ao(y) - 0.015;
   // five sockets, irregularly spaced, on the lintel and round the arch (spec: 4-8, 0.25-0.3 m)
-  for (const [x, y, r] of [[-1.05, 7.72, 0.13], [0.62, 7.84, 0.15], [1.92, 5.3, 0.13], [-1.96, 3.35, 0.15], [1.95, 1.75, 0.125]])
+  for (const [x, y, r] of [[-1.05, 7.72, 0.13], [1.1, 7.55, 0.11], [1.92, 5.3, 0.13], [-1.96, 3.35, 0.15], [1.95, 1.75, 0.125]])
     m.box([x - r, y - r, fa(y) - 0.04], [x + r, y + r, fa(y) + 0.06], SOCKET, { part: ST });
   for (const [f, x, y, w, h] of [[1, 0.2, 3.4, 1.1, 0.8], [7, -0.3, 4.1, 0.8, 1.0], [7, 0.6, 2.2, 0.7, 0.7]]) {
     const [dx, dz] = dirOf(f * 45), a = ao(y) + 0.012, tx = -dz, tz = dx, M = mRotY(-(f * 45 * Math.PI) / 180, [dx * a + tx * x, y, dz * a + tz * x]);

@@ -16,7 +16,7 @@ export const PAL = {
   PLUME: '#7A5E4E', SALT: '#6D7A4F', LAVENDER: '#8E7FA8', GLASSWORT: '#7E8A4A', PURSLANE: '#9AA393', WILLOW: '#8A9670',
   POPLAR: '#5C6E3E', ALDER: '#4F5E36', PEAT: '#3B3A30', OAK: '#4A5A2E', BEECH: '#5A6B32', MUD: '#5A5045', SAND: '#7B6E5C',
   RIVER: '#79745F', SEA: '#5D6E72', STILL: '#6F7A78', DUCKWEED: '#7E9A3C', FLOOR: '#4E4236', STONE: '#6A6761', STONEFOOT: '#5B5853',
-  PILING: '#3A332C', RANGE: '#6F7266', RANGE_HI: '#8C8F86', GREEN: '#6A7A44', SHELL: '#A39C8A',
+  PILING: '#3A332C', RANGE: '#4A514F', RANGE_HI: '#6A716E', GREEN: '#6A7A44', SHELL: '#A39C8A',
 };
 export const linPal = (k) => lin(PAL[k]);
 export const PAL_WGSL = Object.entries(PAL).map(([k, h]) => `const P_${k} = vec3f(${lin(h).map((x) => x.toFixed(4)).join(', ')});`).join('\n') + '\n';
@@ -203,10 +203,10 @@ fn gen(w: vec2f, s: f32) -> Gen {
         if (m != 17u) { m = 12u; aux = select(0.0, 1.0, rn(p / 9.0) > 0.6); }
         if (ph < 0.2 && bd < 2.4) { m = 9u; crop = 2.0; }
       } else if (isLane && bd < 6.0) {
-        m = 7u; crop = 0.0; aux = 0.0;
+        // a grassed field lane: two bare wheel ruts, grass between and beside them (not a bare slab)
+        m = 6u; crop = 0.2; aux = 0.0;
         let rt = abs(bd - 4.75);
-        if (abs(rt - 0.75) < 0.15) { g -= 0.1; if (rn(p / 6.0) > 0.78) { o.wl = g + 0.06; wt = 1u; } }
-        else if (rt < 0.55) { m = 6u; crop = 0.12; }
+        if (abs(rt - 0.75) < 0.18) { m = 7u; crop = 0.0; g -= 0.1; if (rn(p / 6.0) > 0.85) { o.wl = g + 0.05; wt = 1u; } }
       }
       // ditch at a distance: a box-filtered water line instead of geometry
       wcov = select(0.0, clamp(1.2 / s, 0.0, 1.0) * clamp(1.0 - (bd - 0.6) / (s * 0.7), 0.0, 1.0), s >= 2.0);
@@ -236,11 +236,13 @@ fn gen(w: vec2f, s: f32) -> Gen {
       m = select(15u, 14u, rn(p / 350.0) < 0.5); g = F0 + 0.5 + 2.5 * ss(0.55, 0.75, ridge) + lev; fld = g; wet = 0.2;
       kindV = 5u; edgeV = (ridge - 0.55) * 3000.0 + 8.0 * (rn(p / 40.0) - 0.5);
     } else if (wetv > carrT) {
-      m = 13u; g = F0 - 0.45 + lev; o.wl = F0 - 0.25; wt = 2u; wet = 1.0; feat = rn(p / 60.0);
-      if (rn(p / 3.2) > 0.5) { g = F0 - 0.15 + 0.25 * rn(p / 1.3) + lev; }   // tussocks standing out of black water
+      // wet peat floor, sodden but mostly above the water: black water only in the pools and hollows
+      m = 13u; g = F0 - 0.2 + 0.12 * rn(p / 6.0) + lev; o.wl = F0 - 0.25; wt = 2u; wet = 1.0; feat = rn(p / 60.0);
+      if (rn(p / 3.2) > 0.5) { g = F0 - 0.15 + 0.25 * rn(p / 1.3) + lev; }   // tussocks
+      if (rn(p / 11.0) < 0.22) { g = F0 - 0.4; }                              // hollows of black water
       if (rn(p / 45.0) < 0.18) { g = F0 - 0.7; m = 8u; }                      // carr pools
       kindV = 4u; edgeV = (wetv - carrT) * 1400.0 + 6.0 * (rn(p / 30.0) - 0.5);
-    } else if (mere < 0.29 + 0.05 * inFN + 0.06 * inGF && lev < 0.4) {
+    } else if (mere < 0.29 + 0.05 * inFN + 0.06 * inGF - 0.12 * (1.0 - ss(900.0, 2600.0, length(p - vec2f(-2980.0, 19430.0)))) && lev < 0.4) {   // beyond ME1 reed, not more open water
       g = F0 - 0.9 - 0.5 * ss(0.29, 0.2, mere); o.wl = F0 - 0.25; m = 8u; wt = 2u; wet = 1.0; feat = 0.3 + 0.7 * rn(p / 80.0);
     } else if (rn(p / 120.0) < 0.14 * (1.0 - inFN) || lev > 0.5) { m = 16u; crop = 0.5; }   // reed rules the fens
     else { m = 9u; crop = 2.4 + 0.8 * rn(p / 13.0); }
@@ -252,11 +254,14 @@ fn gen(w: vec2f, s: f32) -> Gen {
     // ME1: a lobed, bitten shore; a reed fringe with gaps on the far side, the grazed foreland on the dike side
     // where a wood meets an island's fields: a mantle of scrub 2-6 m tall, 6-24 m deep, in bays and tongues
     if (kindV == 5u && e < 6.0 + 18.0 * rn(p / 90.0) * rn(p / 23.0 + 3.0)) { m = 17u; crop = 2.0 + 4.0 * rn(p / 11.0); kindV = 0u; g = F0 + 0.4 + lev; }
-    let qM = length((p - vec2f(-2980.0, 19430.0)) / vec2f(450.0, 260.0)) + 0.35 * (rfbm(p / 160.0) - 0.5) + 0.16 * (rn(p / 38.0) - 0.5);
+    let qM = length((p - vec2f(-2980.0, 19430.0)) / vec2f(380.0, 220.0)) + 0.35 * (rfbm(p / 160.0) - 0.5) + 0.16 * (rn(p / 38.0) - 0.5);
     let farSide = islE0(p, l) > 250.0 + 120.0 * rn(p / 200.0);
-    if (qM < 1.0) { g = F0 - 1.0; o.wl = F0 - 0.25; m = 8u; crop = 0.0; wt = 2u; kindV = 0u; feat = 0.9; }
+    // reed islands and tongues in the far half of the mere, so the reed comes in over the water in lobes
+    let farHalf = dot(p - vec2f(-2980.0, 19430.0), vec2f(-0.7071, -0.7071)) > 40.0;
+    if (qM < 1.0 && !(farHalf && rfbm(p / 110.0 + 2.0) > 0.6 - 0.25 * ss(0.6, 1.0, qM))) { g = F0 - 1.0; o.wl = F0 - 0.25; m = 8u; crop = 0.0; wt = 2u; kindV = 0u; feat = 0.9; }
+    else if (qM < 1.0) { m = 9u; crop = 2.2 + 1.1 * rn(p / 9.0); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.3; }
     else if (qM < 1.0 + 0.1 + 0.08 * rn(p / 25.0) && farSide && rn(p / 45.0) > 0.3) { m = 9u; crop = 2.3 + 0.9 * rn(p / 9.0); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.3; }
-    else if (qM < 1.6 && !farSide) { m = 16u; crop = 0.35; kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.15 + lev; }
+    else if (qM < 1.6 && !farSide) { m = 16u; crop = 0.3 + 0.55 * step(0.8, rn(p / 5.0)) * rn(p / 1.7); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.15 + lev; }   // rush clumps in the sheep-grazed turf
     // creeks: K1 fixed, elsewhere a winding network draining fen and carr
     if (creekOn && kd < 4.5) { g = F0 - 1.2 + 0.8 * ss(2.0, 4.5, kd); o.wl = F0 - 0.25; m = 8u; crop = 0.0; wt = 5u; kindV = 0u; }
     else if (kindV != 5u && rn(p / 6000.0 + 3.0) > 0.45 && iK != 0) {
@@ -285,7 +290,7 @@ fn gen(w: vec2f, s: f32) -> Gen {
         m = select(6u, 7u, abs(e0) < 1.3 && k > 0.6);
         if (m == 7u) {   // cart track: two wheel ruts with puddles, a grass strip between
           let rt = abs(abs(e0) - 0.6);
-          if (rt < 0.15) { g -= 0.1; if (rn(p / 5.0) > 0.8) { o.wl = g + 0.05; wt = 1u; } }
+          if (rt < 0.15) { g -= 0.1; if (rn(p / 5.0) > 0.9) { o.wl = g + 0.04; wt = 1u; } }
           else if (abs(e0) < 0.4) { m = 6u; crop = 0.1; }
         }
         fld = Fi;
@@ -341,8 +346,8 @@ fn gen(w: vec2f, s: f32) -> Gen {
     // around VP5 the marsh is narrower and opens into lagoons, so lagoon and sea reach the horizon seen from the ridge
     let nV5 = 1.0 - ss(3000.0, 8000.0, length(p - vec2f(59280.0, 12480.0)));
     let rV5 = 1.0 - ss(300.0, 1500.0, length(p - vec2f(59280.0, 12480.0)));
-    let marshOut = mix(select(900.0 + 1500.0 * rn(p / 5000.0), 6500.0 + 1500.0 * rn(p / 6000.0), inBay), 1700.0 + 700.0 * rn(p / 2000.0), nV5);
-    let mudOut = marshOut + 100.0 + 400.0 * rn(p / 2500.0);
+    let marshOut = mix(select(900.0 + 1500.0 * rn(p / 5000.0), 6500.0 + 1500.0 * rn(p / 6000.0), inBay), 900.0 + 400.0 * rn(p / 2000.0), nV5);   // near VP5 the sea comes in closer: water across the whole horizon
+    let mudOut = marshOut + mix(100.0 + 400.0 * rn(p / 2500.0), 60.0 + 120.0 * rn(p / 2500.0), nV5);
     kindV = 0u; o.wl = -1e4; wt = 0u; crop = 0.0; aux = 0.0; feat = 0.0; wcov = 0.0;
     if (sd < reedIn) {
       if (rgate && abs(sd - rc) < rw) { g = F0 + 0.4 + (1.0 + 0.8 * rn(p / 900.0) + 3.0 * rV5) * (1.0 - pow((sd - rc) / rw, 2.0)); m = select(18u, 16u, rn(p / 7.0) > 0.45); crop = 0.25; wet = 0.1; }
@@ -432,8 +437,8 @@ fn albedo(m: u32, aux: f32, p: vec2f, s: f32, veg: f32) -> vec3f {
     case 0u: { c = mix(P_MEADOW, P_TUSSOCK, n1 * 0.6); }
     case 1u: { c = mix(P_GRAIN_GREEN, P_GRAIN_RIPE, 0.15 * n1); }
     case 2u: { c = mix(P_GRAIN_RIPE, P_STUBBLE, 0.25 * n1); if (aux > 0.5) { c = mix(c, P_STUBBLE, 0.5); } }
-    case 3u: { c = mix(P_FLAX_LEAF, P_FLAX_BLOOM, aux * 0.32); }   // flowers among green stems: a blue tinge, not a lake
-    case 5u: { c = select(mix(P_MEADOW, P_GRAIN_GREEN, 0.4), mix(P_STUBBLE, P_MEADOW, 0.45), aux > 0.5); }   // mown hay: straw over regrowth
+    case 3u: { c = mix(P_FLAX_LEAF, P_FLAX_BLOOM, aux * 0.14) * 0.85; }   // flowers among green stems: a blue tinge, not a lake
+    case 5u: { c = select(mix(P_MEADOW, P_GRAIN_GREEN, 0.4), mix(P_STUBBLE, P_MEADOW, 0.78) * 0.9, aux > 0.5); }   // mown hay: green regrowth with a little straw
     case 6u: { c = P_DIKE; }
     case 7u: { c = P_TRACK; }
     case 8u: { c = P_MUD; }

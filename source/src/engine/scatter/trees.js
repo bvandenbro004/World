@@ -49,7 +49,11 @@ function buildSpecies(P, lod, seed) {
     // knobbly head on the short trunk, then a crown of straight shoots: upright narrow lobes
     m.ellipsoid([0, top, 0], [tr * 1.25, tr * 0.9, tr * 1.25], Math.min(sub, 1), bark, { disp: (n) => 0.25 * Math.sin(n[0] * 7) * Math.sin(n[2] * 6), ao: () => 0.8 });
     const n = lod >= 2 ? 3 : P.lobes;
-    for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + r(), d = rw * 0.35; lobe([Math.cos(a) * d, top + 0.32, Math.sin(a) * d], [rw * 0.42, 0.36, rw * 0.42], 0.9 + 0.2 * r(), 0.6); }
+    for (let k = 0; k < n + 2; k++) {
+      // a ragged fan of shoot clumps splaying up and out from the head, uneven in height and reach (not a ball)
+      const a = (k / (n + 2)) * 6.283 + r() * 0.9, d = rw * (0.3 + 0.45 * r()), up = 0.16 + 0.3 * r();
+      lobe([Math.cos(a) * d, top + up, Math.sin(a) * d], [rw * (0.22 + 0.14 * r()), 0.16 + 0.16 * r(), rw * (0.22 + 0.14 * r())], 0.8 + 0.35 * r(), 0.55);
+    }
     return m;
   }
   if (P.form === 'column') {
@@ -145,7 +149,7 @@ function treeShader(region) {
     let mo = i.col.r;
     alb = mix(barkCol(i.sp), vec3f(0.06, 0.075, 0.03), mo * 0.8) * (0.85 + 0.3 * vnoise3(i.lp * vec3f(3.0, 0.7, 3.0)));
     // birch: dark horizontal marks and blackened foot on the off-white bark
-    if (i.sp == 4u) { let mk = step(0.72, vnoise3(i.lp * vec3f(2.5, 9.0, 2.5))) + (1.0 - smoothstep(0.0, 1.2, i.lp.y)); alb = mix(alb, vec3f(0.035, 0.032, 0.03), clamp(mk, 0.0, 0.85)); }
+    if (i.sp == 4u) { let mk = step(0.62, vnoise3(i.lp * vec3f(2.5, 9.0, 2.5))) * 0.8 + 0.25 * vnoise3(i.lp * vec3f(0.9, 0.4, 0.9)) + (1.0 - smoothstep(0.0, 1.2, i.lp.y)); alb = mix(alb, vec3f(0.035, 0.032, 0.03), clamp(mk, 0.0, 0.85)); }
     n = normalize(n + (vnoise3(i.lp * vec3f(6.0, 1.5, 6.0)) - 0.5) * 0.5);
   }
   let sh = shadowAt(i.rel, n, true);

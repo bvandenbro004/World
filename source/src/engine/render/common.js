@@ -126,9 +126,9 @@ fn cloudShadow(w: vec2f, y: f32) -> f32 {
 fn hazeT(rel: vec3f) -> f32 {
   let dist = length(rel);
   let d = max(dist - u.haze.y, 0.0);
-  // haze thins with height (scale height 600 m): the mean density along the ray, so far mountains rise out of it
+  // haze thins with height (scale height 300 m): the mean density along the ray, so far mountains rise out of it
   let y0 = max(u.cam.y, 0.0); let y1 = max(u.cam.y + rel.y, 0.0); let dy = y1 - y0;
-  let hk = select(600.0 * (exp(-y0 / 600.0) - exp(-y1 / 600.0)) / dy, exp(-y0 / 600.0), abs(dy) < 1.0);
+  let hk = select(300.0 * (exp(-y0 / 300.0) - exp(-y1 / 300.0)) / dy, exp(-y0 / 300.0), abs(dy) < 1.0);
   return exp(-3.0 / u.haze.x * d * hk);
 }
 fn hazeColor(dn: vec3f) -> vec3f {
@@ -210,7 +210,9 @@ fn interiorF(rel: vec3f, n: vec3f) -> f32 {
       let ad = vec2f(sin(g.y), -cos(g.y));
       let t = clamp(dot(v, ad) / m.z, -1.0, 1.0);
       let ta = 0.5 + 0.5 * t;
-      let lit = u.misc.z * (0.5 + 3.2 * max(dot(n.xz, ad), 0.0) * ta * ta + 0.3 * max(n.y, 0.0) * ta);
+      // the back wall and the floor face the opening and take most of its light; faces near the arch catch a rim
+      let fa = max(dot(n.xz, ad), 0.0);
+      let lit = u.misc.z * (0.9 + 1.6 * fa * (0.45 + 0.55 * ta) + 0.9 * max(n.y, 0.0) * (0.5 + 0.5 * ta) + 2.2 * fa * ta * ta);
       return mix(lit, 1.0, sstep((dp - m.z + 0.08) / 0.08));
     }
   }

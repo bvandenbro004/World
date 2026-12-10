@@ -29,7 +29,7 @@ fn windSh(w: vec2f) -> f32 {
   return (0.5 + 0.5 * sin(dot(w, wd) * 0.18 - u.cam.w * u.wind.z * 0.55 + g * 4.0)) * clamp(u.wind.z / 7.0, 0.0, 1.3);
 }
 // leaves graded toward the palette: a little desaturated and darker, so lit crowns stay near the spec hexes
-fn gradeLeaf(c: vec3f) -> vec3f { let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); return mix(vec3f(l), c, 0.78) * 0.8; }
+fn gradeLeaf(c: vec3f) -> vec3f { let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); return mix(vec3f(l), c, 0.68) * vec3f(0.7, 0.74, 0.76); }
 fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, dist: f32, frac: f32) -> Surf {
   var s: Surf; s.bump = vec2f(0.0); s.occ = 1.0;
   if (kind >= 4u) {
@@ -39,11 +39,13 @@ fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, di
     s.occ = mix(0.3, 1.0, frac * frac);
     s.bump = vec2f(vnoise(w / 1.8) - 0.5, vnoise(w / 1.8 + 9.0) - 0.5) * 0.9 * (1.0 - sstep((dist - 400.0) / 600.0));
   } else if (kind == 1u) {
-    s.alb = alb * (0.92 + 0.16 * windSh(w)); s.occ = mix(0.7, 1.0, frac);
+    // crops seen from the side: the dark between the stems shows, so a field is not a flat bright sheet
+    s.alb = alb * 0.8 * (0.92 + 0.16 * windSh(w)); s.occ = mix(0.55, 1.0, frac);
   } else if (kind == 2u) {
     // a reed bed seen from outside: dark between the stems, plume-brown in drifts, never a smooth lawn
     let st = vnoise(w / 1.3) * 0.6 + vnoise(w / 0.45) * 0.4;
-    s.alb = mix(mix(P_REED, P_SEDGE, 0.35), P_PLUME, 0.12 + 0.2 * vnoise(w / 9.0)) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
+    // grey-green stems below, the purple-brown plume layer on top in drifts
+    s.alb = mix(mix(P_REED, P_SEDGE, 0.45) * 0.8, mix(P_PLUME, P_REED, 0.35), frac * frac * (0.45 + 0.45 * vnoise(w / 9.0))) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
     s.occ = mix(0.4, 1.0, frac * frac);
   } else {
     s.alb = P_SCRUB * (0.8 + 0.4 * vnoise(w / 2.0)); s.occ = mix(0.4, 1.0, frac);
@@ -110,7 +112,7 @@ fn coverCol(ty: u32, aux: f32, r: f32, f: f32, w: vec2f) -> vec3f {
   switch ty {
     case 1u: {
       var c = mix(P_MEADOW, P_TUSSOCK, r);
-      if (aux == 1.0) { c = P_STUBBLE; } if (aux == 2.0) { c = mix(P_DIKE, P_TUSSOCK, r); } if (aux == 3.0) { c = P_MARGIN; }
+      if (aux == 1.0) { c = mix(P_STUBBLE, P_MEADOW, 0.7 + 0.3 * r); } if (aux == 2.0) { c = mix(P_DIKE, P_TUSSOCK, r); } if (aux == 3.0) { c = P_MARGIN; }
       return c * v * root;
     }
     case 2u: {
@@ -119,8 +121,8 @@ fn coverCol(ty: u32, aux: f32, r: f32, f: f32, w: vec2f) -> vec3f {
       if (f > 0.75) { c = c * 1.12; }
       return c * v * mix(0.6, 1.0, f);
     }
-    case 3u: { if (f > 0.88 && r < aux) { return P_FLAX_BLOOM * 1.25; } return P_FLAX_LEAF * v * root; }
-    case 4u: { if (f > 0.86) { return mix(P_PLUME, P_REED, 0.25) * v; } return mix(P_REED, P_SEDGE, 0.3 + 0.3 * r) * v * root * 0.85; }
+    case 3u: { if (f > 0.9 && r < aux * 0.3) { return P_FLAX_BLOOM; } return P_FLAX_LEAF * v * root; }   // a few flowers on green stems
+    case 4u: { if (f > 0.86) { return mix(P_PLUME, P_REED, 0.25) * v; } return mix(P_REED, P_SEDGE, 0.4 + 0.3 * r) * v * root * 0.75; }
     case 5u: { return mix(P_SEDGE, P_TUSSOCK, r) * v * root; }
     case 6u: {
       if (aux == 0.5 && f > 0.6) { return P_LAVENDER; }
