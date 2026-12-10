@@ -431,3 +431,8 @@ Recorded by `world-designer` from the master's hand-off of the user's answers on
 - **WORLD-25** (sound): the pump-house sound is now the creak of the timber gearing, hooves on the trodden floor, a driver's call and falling water (no grinding metal).
 - **Animals in WORLD-14**: the oxen or horses at work are the first animals this story needs; animals were planned for WORLD-21. For `architect` (see the hand-off): a simple looping animal at each working pump-house in WORLD-14, or only the trodden track until WORLD-21. The user allowed either ("animals at work (or an animal track)").
 - **For `loremaster`** (Codex follow-ups, not edited here): the theft of the metal is **new history** and touches open question **C4** (the ancient metal) and H1.5 (the metal ran out). Open points: who stole it, when and why (not stated by the user, not to be invented); what "powered by the powerful dwarven metal" means (a mechanism of metal parts, or the metal itself giving power, which would bring in magic and DL3); the metal's name (the user calls it "dark dragon metal" and says it is unnamed). The earlier follow-up on the metal's on-screen look (P14-15) is void: it never appears.
+
+### WORLD-14 approved (user, 2026-12-10)
+- P14-13 accepted: pump-houses within ~40 km of the mountains, mixed belt around Gwandul, goblin wheels further east and within 15 km of the sea.
+- The stolen dwarven metal gave power itself (it was magical); that is why it was stolen. Who stole it, when and how stays open.
+- WORLD-14 spec "Flauma: the wild lowland and its farm islands" approved for building, including the proposed AC 2 / AC 6 wording and the remaining designer proposals in the build spec.
