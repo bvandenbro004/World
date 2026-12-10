@@ -126,8 +126,9 @@ fn cloudShadow(w: vec2f, y: f32) -> f32 {
 fn hazeT(rel: vec3f) -> f32 {
   let dist = length(rel);
   let d = max(dist - u.haze.y, 0.0);
-  let y0 = u.cam.y; let y1 = u.cam.y + rel.y;
-  let hk = exp(-max(min(y0, y1), 0.0) / 900.0);
+  // haze thins with height (scale height 600 m): the mean density along the ray, so far mountains rise out of it
+  let y0 = max(u.cam.y, 0.0); let y1 = max(u.cam.y + rel.y, 0.0); let dy = y1 - y0;
+  let hk = select(600.0 * (exp(-y0 / 600.0) - exp(-y1 / 600.0)) / dy, exp(-y0 / 600.0), abs(dy) < 1.0);
   return exp(-3.0 / u.haze.x * d * hk);
 }
 fn hazeColor(dn: vec3f) -> vec3f {
@@ -194,16 +195,24 @@ fn light(alb: vec3f, n: vec3f, rel: vec3f, sh: f32, occ: f32) -> vec3f {
 // inside a machine's hollow tower: per machine near the camera two entries, (x, z, inner apothem, top height) and
 // (sides, heading, 0, 0); the distance is measured to the polygon (a battered outer face can come closer to the
 // axis than the inner corners, so a round test would darken the outside or light the inside)
-fn interiorF(rel: vec3f) -> f32 {
+fn interiorF(rel: vec3f, n: vec3f) -> f32 {
   let p = u.cam.xyz + rel;
-  let n = u32(mach[0].x);
-  for (var i = 0u; i < n; i++) {
+  let nm = u32(mach[0].x);
+  for (var i = 0u; i < nm; i++) {
     let m = mach[1u + 2u * i]; let g = mach[2u + 2u * i];
     let v = p.xz - m.xy; let d = length(v);
     let seg = 6.2831853 / g.x;
     let t = atan2(v.y, v.x) - g.y + seg * 0.5;
     let dp = d * cos(t - floor(t / seg) * seg - seg * 0.5);
-    if (dp < m.z && p.y < m.w) { return mix(u.misc.z, 1.0, sstep((dp - m.z + 0.08) / 0.08)); }
+    if (dp < m.z && p.y < m.w) {
+      // lit only through the arch (local -z, world hdir(heading)): faces turned to the arch and near it catch a rim
+      // of daylight, the rest stays at the interior level (spec item 34: 15-25 % of outside light on average)
+      let ad = vec2f(sin(g.y), -cos(g.y));
+      let t = clamp(dot(v, ad) / m.z, -1.0, 1.0);
+      let ta = 0.5 + 0.5 * t;
+      let lit = u.misc.z * (0.5 + 3.2 * max(dot(n.xz, ad), 0.0) * ta * ta + 0.3 * max(n.y, 0.0) * ta);
+      return mix(lit, 1.0, sstep((dp - m.z + 0.08) / 0.08));
+    }
   }
   return 1.0;
 }

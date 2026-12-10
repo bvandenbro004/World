@@ -41,10 +41,14 @@ fn ssr(a: f32, b: f32, x: f32) -> f32 { let t = clamp((x - a) / (b - a), 0.0, 1.
 const RO = vec2f(-4320.0, 24480.0); const RU = vec2f(0.745, -0.667); const RN = vec2f(0.667, 0.745);
 const CELL: f32 = 115.0;
 fn toL(p: vec2f) -> vec2f { let d = p - RO; return vec2f(dot(d, RU), dot(d, RN)); }
-fn meander(s: f32) -> f32 { return 260.0 * sin(s / 650.0) + 90.0 * sin(s / 240.0 + 1.3); }
-fn mcurv(s: f32) -> f32 { return -(260.0 / 422500.0) * sin(s / 650.0) - (90.0 / 57600.0) * sin(s / 240.0 + 1.3); }
+// four wavelengths: the long swings of the plain and the bends that take the channel out of sight within a few
+// hundred metres (nothing straight over about 150 m)
+fn meander(s: f32) -> f32 { return 260.0 * sin(s / 650.0) + 90.0 * sin(s / 240.0 + 1.3) + 70.0 * sin(s / 120.0 + 0.4) + 20.0 * sin(s / 55.0 + 2.1); }
+fn mslope(s: f32) -> f32 { return 0.4 * cos(s / 650.0) + 0.375 * cos(s / 240.0 + 1.3) + 0.583 * cos(s / 120.0 + 0.4) + 0.364 * cos(s / 55.0 + 2.1); }
+fn mcurv(s: f32) -> f32 { return -(260.0 / 422500.0) * sin(s / 650.0) - (90.0 / 57600.0) * sin(s / 240.0 + 1.3) - (70.0 / 14400.0) * sin(s / 120.0 + 0.4) - (20.0 / 3025.0) * sin(s / 55.0 + 2.1); }
 fn kSc(t: f32) -> f32 { return 2500.0 + 140.0 * sin(t / 190.0) + 60.0 * sin(t / 70.0 + 2.0); }
-fn warpW(p: vec2f) -> vec2f { return 14.0 * (vec2f(rn(p / 70.0), rn(p / 70.0 + 9.3)) - 0.5); }
+// field and ditch warp: a broad swing and a shorter wobble, so no field edge or ditch runs straight
+fn warpW(p: vec2f) -> vec2f { return 26.0 * (vec2f(rn(p / 110.0), rn(p / 110.0 + 9.3)) - 0.5) + 9.0 * (vec2f(rn(p / 33.0 + 4.1), rn(p / 33.0 + 1.7)) - 0.5); }
 fn siteO(c: vec2f) -> vec2f { let ic = vec2i(c); return 0.1 + 0.8 * vec2f(rf(ic + vec2i(17, 3)), rf(ic + vec2i(5, 29))); }
 var<private> gCid2: vec2f;
 // crooked fields: border distance to the nearest other cell (cell units), the cell, and (private) the neighbour
@@ -81,7 +85,7 @@ fn river(p: vec2f) -> Riv {
       let q = p - A.xy; let al = dot(q, du); let pe = dot(q, dn);
       if (al < -250.0 || al > L + 250.0 || abs(pe) > 1400.0) { continue; }
       let s = A.z + al; let sm = s - RIVOFF[i];
-      let dc = pe - meander(sm);
+      let ms = mslope(sm); let dc = (pe - meander(sm)) / sqrt(1.0 + ms * ms);   // across the bent channel, not across the line
       if (abs(dc) < r.adc) {
         r.adc = abs(dc); r.dc = dc;
         r.hw = 0.5 * (40.0 + 60.0 * sqrt(clamp(s / A.w, 0.0, 1.0)));
@@ -177,9 +181,9 @@ fn gen(w: vec2f, s: f32) -> Gen {
       let ca = min(cid, gCid2); let cb = max(cid, gCid2);
       let ph = rf(vec2i(ca) * 3 + vec2i(cb) * 7 + vec2i(5, 11));   // one hash per field edge
       feat = ph;
-      if (h < 0.18) { m = 2u; crop = 1.05 + 0.2 * h2v + select(0.0, 0.4, h2v > 0.8); }
-      else if (h < 0.36) { m = 1u; crop = 1.0; }
-      else if (h < 0.50) { m = 3u; crop = 0.8; aux = 0.6 * h2v; }
+      if (h < 0.17) { m = 2u; crop = 1.05 + 0.2 * h2v + select(0.0, 0.4, h2v > 0.8); }
+      else if (h < 0.33) { m = 1u; crop = 1.0; }
+      else if (h < 0.52) { m = 3u; crop = 0.8; aux = select(0.15 * h2v, 0.45 + 0.4 * h2v, h2v > 0.35); }   // most flax in bloom
       else if (h < 0.85) { m = 0u; crop = 0.15 + 0.25 * h2v; }
       else { m = 5u; aux = select(0.0, 1.0, h2v < 0.5); crop = select(0.5, 0.06, h2v < 0.5); }
       // lodged patches in the grain
@@ -192,7 +196,7 @@ fn gen(w: vec2f, s: f32) -> Gen {
       let isRow = ph >= 0.2 && ph < 0.45; let isLane = ph >= 0.45 && ph < 0.52;
       if (bd < 1.3) {
         g = Fi - 1.0 + min(1.0, bd * 0.85) + 0.15 * (rn(p / 3.0) - 0.5) * ss(0.4, 1.2, bd);
-        o.wl = Fi - 0.5; m = 8u; crop = 0.0; wt = 1u; aux = 0.0; wet = 1.0;
+        o.wl = Fi - 0.3; m = 8u; crop = 0.0; wt = 1u; aux = 0.0; wet = 1.0;
         if (ph < 0.2) { m = 9u; crop = 1.6; }                      // reed creeping into one ditch in five
       } else if (bd < 3.5) {
         crop = min(crop, 0.3); wet = 0.6;
@@ -238,16 +242,21 @@ fn gen(w: vec2f, s: f32) -> Gen {
       kindV = 4u; edgeV = (wetv - carrT) * 1400.0 + 6.0 * (rn(p / 30.0) - 0.5);
     } else if (mere < 0.29 + 0.05 * inFN + 0.06 * inGF && lev < 0.4) {
       g = F0 - 0.9 - 0.5 * ss(0.29, 0.2, mere); o.wl = F0 - 0.25; m = 8u; wt = 2u; wet = 1.0; feat = 0.3 + 0.7 * rn(p / 80.0);
-    } else if (rn(p / 120.0) < 0.28 || lev > 0.5) { m = 16u; crop = 0.5; }
+    } else if (rn(p / 120.0) < 0.14 * (1.0 - inFN) || lev > 0.5) { m = 16u; crop = 0.5; }   // reed rules the fens
     else { m = 9u; crop = 2.4 + 0.8 * rn(p / 13.0); }
     // mantle of scrub along every wood edge, 5-20 m deep
     if (kindV == 0u && ridge > 0.5) {
       let me = (ridge - 0.55) * 3000.0;
       if (me > -(5.0 + 15.0 * rn(p / 200.0))) { m = 17u; crop = 2.0 + 4.0 * rn(p / 11.0); g = F0 + 0.4 + lev; o.wl = -1e4; wt = 0u; }
     }
-    let qM = length((p - vec2f(-2980.0, 19430.0)) / vec2f(450.0, 260.0)) + 0.35 * (rfbm(p / 160.0) - 0.5);
+    // ME1: a lobed, bitten shore; a reed fringe with gaps on the far side, the grazed foreland on the dike side
+    // where a wood meets an island's fields: a mantle of scrub 2-6 m tall, 6-24 m deep, in bays and tongues
+    if (kindV == 5u && e < 6.0 + 18.0 * rn(p / 90.0) * rn(p / 23.0 + 3.0)) { m = 17u; crop = 2.0 + 4.0 * rn(p / 11.0); kindV = 0u; g = F0 + 0.4 + lev; }
+    let qM = length((p - vec2f(-2980.0, 19430.0)) / vec2f(450.0, 260.0)) + 0.35 * (rfbm(p / 160.0) - 0.5) + 0.16 * (rn(p / 38.0) - 0.5);
+    let farSide = islE0(p, l) > 250.0 + 120.0 * rn(p / 200.0);
     if (qM < 1.0) { g = F0 - 1.0; o.wl = F0 - 0.25; m = 8u; crop = 0.0; wt = 2u; kindV = 0u; feat = 0.9; }
-    else if (qM < 1.6 && islE0(p, l) < 400.0) { m = 16u; crop = 0.35; kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.15 + lev; }
+    else if (qM < 1.0 + 0.1 + 0.08 * rn(p / 25.0) && farSide && rn(p / 45.0) > 0.3) { m = 9u; crop = 2.3 + 0.9 * rn(p / 9.0); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.3; }
+    else if (qM < 1.6 && !farSide) { m = 16u; crop = 0.35; kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.15 + lev; }
     // creeks: K1 fixed, elsewhere a winding network draining fen and carr
     if (creekOn && kd < 4.5) { g = F0 - 1.2 + 0.8 * ss(2.0, 4.5, kd); o.wl = F0 - 0.25; m = 8u; crop = 0.0; wt = 5u; kindV = 0u; }
     else if (kindV != 5u && rn(p / 6000.0 + 3.0) > 0.45 && iK != 0) {
@@ -296,18 +305,24 @@ fn gen(w: vec2f, s: f32) -> Gen {
       let bank = min(g, F0 - 0.15);
       g = min(g, select(F0 - 1.1, bank - 0.3, odw > 1.2)); o.wl = F0 - 0.4; m = select(8u, 21u, odw > 1.1); wt = 5u; crop = 0.0; kindV = 0u; feat = 0.9;
     }
-    if (length((p - pd) / vec2f(5.0, 4.5)) < 1.0) { g = Fi; m = select(19u, 16u, rn(p / 2.5) > 0.55); crop = 0.15; o.wl = -1e4; wt = 0u; kindV = 0u; }
+    // paddock pad: level with the tower floor, eased into the dike over a few metres (no cut walls)
+    let pe = length((p - pd) / vec2f(5.0, 4.5));
+    if (pe < 1.9) { g = mix(Fi, g, ss(1.05, 1.9, pe)); if (pe < 1.0) { m = select(19u, 16u, rn(p / 2.5) > 0.55); crop = 0.15; o.wl = -1e4; wt = 0u; kindV = 0u; } }
     let pa = segD(p, PH1P + ad * 6.0, pd - hdir(25.0) * 4.0).x;
     if (pa < 0.9) { m = 19u; crop = 0.0; }
     let cp = PH1P + ad * 9.5;
     let pq = p - cp; let pr = vec2f(dot(pq, ad), dot(pq, vec2f(-ad.y, ad.x)));
     if (length(pr / vec2f(3.0, 4.0)) < 1.0) { g = Fi - 1.2 + 0.5 * length(pr / vec2f(3.0, 4.0)); o.wl = Fi - 0.5; m = 8u; wt = 1u; crop = 0.0; kindV = 0u; feat = 0.95; }
+    // the lean-to's footprint on the north side (6 x 3.6 m) is level with the floor; the dike runs on up to the walls
+    let lq = p - (PH1P + hdir(0.0) * 6.8);
+    let le = length(vec2f(lq.x / 3.6, lq.y / 2.4));
+    if (le < 1.8 && o.wl < -1e3) { g = mix(Fi, g, ss(1.0, 1.8, le)); }
     if (dP < 7.5) {
       let fl = Fi;
       let t = ss(5.6, 7.5, dP);
-      g = mix(fl, g, t); if (dP < 5.6) { m = 19u; crop = 0.0; o.wl = -1e4; wt = 0u; aux = select(0.0, 1.0, abs(dP - 3.0) < 0.45); kindV = 0u; }
+      if (o.wl < -1e3 || dP < 5.6) { g = mix(fl, g, t); }   // the pool and the outfall keep their beds if (dP < 5.6) { m = 19u; crop = 0.0; o.wl = -1e4; wt = 0u; aux = select(0.0, 1.0, abs(dP - 3.0) < 0.45); kindV = 0u; }
     }
-    if (dP < 7.5) { fld = Fi; }
+    if (dP < 7.5 || le < 1.8) { fld = Fi; }
   }
   if (gMS.z > -0.5 && iK == 100 && length(p - gMS.xy) < 7.5) {
     let fl = F0 + 0.3 + 0.5 * lev;
@@ -318,27 +333,34 @@ fn gen(w: vec2f, s: f32) -> Gen {
   if (sd > -780.0) {
     let rgate = rn(p / 4000.0) > 0.3 || length(p - vec2f(59280.0, 12480.0)) < 5000.0;
     let rw = 12.0 + 18.0 * rn(p / 700.0);
-    let reedIn = -640.0; let reedOut = -230.0 + 150.0 * (rn(p / 1800.0) - 0.5);
-    let marshOut = select(900.0 + 1500.0 * rn(p / 5000.0), 6500.0 + 1500.0 * rn(p / 6000.0), inBay);
+    // near VP5 the reed band is narrow (120-180 m) and the ridge crown stands on the spec's point, so the marsh, its
+    // creeks and lagoons open out below the ridge instead of hiding behind the reed tops
+    let nR5 = 1.0 - ss(1500.0, 4000.0, length(p - vec2f(59280.0, 12480.0)));
+    let rc = -705.0 + 27.0 * (1.0 - ss(300.0, 1500.0, length(p - vec2f(59280.0, 12480.0))));
+    let reedIn = -640.0; let reedOut = mix(-230.0 + 150.0 * (rn(p / 1800.0) - 0.5), -520.0 + 60.0 * rn(p / 400.0), nR5);
+    // around VP5 the marsh is narrower and opens into lagoons, so lagoon and sea reach the horizon seen from the ridge
+    let nV5 = 1.0 - ss(3000.0, 8000.0, length(p - vec2f(59280.0, 12480.0)));
+    let rV5 = 1.0 - ss(300.0, 1500.0, length(p - vec2f(59280.0, 12480.0)));
+    let marshOut = mix(select(900.0 + 1500.0 * rn(p / 5000.0), 6500.0 + 1500.0 * rn(p / 6000.0), inBay), 1700.0 + 700.0 * rn(p / 2000.0), nV5);
     let mudOut = marshOut + 100.0 + 400.0 * rn(p / 2500.0);
     kindV = 0u; o.wl = -1e4; wt = 0u; crop = 0.0; aux = 0.0; feat = 0.0; wcov = 0.0;
     if (sd < reedIn) {
-      if (rgate && abs(sd + 705.0) < rw) { g = F0 + 0.4 + (1.0 + 0.8 * rn(p / 900.0)) * (1.0 - pow((sd + 705.0) / rw, 2.0)); m = select(18u, 16u, rn(p / 7.0) > 0.45); crop = 0.25; wet = 0.1; }
+      if (rgate && abs(sd - rc) < rw) { g = F0 + 0.4 + (1.0 + 0.8 * rn(p / 900.0) + 3.0 * rV5) * (1.0 - pow((sd - rc) / rw, 2.0)); m = select(18u, 16u, rn(p / 7.0) > 0.45); crop = 0.25; wet = 0.1; }
       else { g = max(g, F0 - 0.1); }
       fld = F0;
     } else if (sd < reedOut) {
-      g = 0.65 + 0.1 * rn(p / 30.0); m = 9u; crop = 2.6 + 0.6 * rn(p / 11.0); wet = 1.0; fld = 0.6;
+      g = 0.65 + 0.1 * rn(p / 30.0); m = 9u; crop = mix(2.6 + 0.6 * rn(p / 11.0), 1.6 + 0.5 * rn(p / 11.0), nV5); wet = 1.0; fld = 0.6;
       if (rn(p / 90.0) > 0.74) { crop = 0.0; g = 0.3; o.wl = 0.5; m = 8u; wt = 1u; }
     } else if (sd < marshOut) {
       g = 0.6 + 0.08 * rn(p / 20.0); m = 10u; crop = 0.1; wet = 0.9; fld = 0.6;
       let ln = rn(p / 35.0); aux = select(0.0, 0.5, ln > 0.64);
       let sea = clamp((sd - reedOut) / max(marshOut - reedOut, 1.0), 0.0, 1.0);
-      let cw = 1.5 + 13.0 * sea;
+      let cw = (1.5 + 13.0 * sea) * (1.0 + 1.5 * nV5);
       let cd = isoD(p, 900.0 + 600.0 * sea, 20.0);
       if (cd < cw) { g = 0.6 - 0.4 - 1.0 * (1.0 - (cd / cw) * (cd / cw)) * (0.6 + sea); o.wl = 0.05; m = 8u; wt = 6u; crop = 0.0; }
       else if (cd < cw + 4.0) { aux = 0.75; }
       else if (cd < cw + 10.0 && ln < 0.3) { aux = 1.0; m = 10u; }
-      if (inBay && rfbm(p / 2500.0 + 9.0) < 0.36 + 0.22 * sea) { g = -0.3 - 0.6 * sea; o.wl = 0.0; m = 8u; wt = 6u; crop = 0.0; }
+      if ((inBay && rfbm(p / 2500.0 + 9.0) < 0.36 + 0.22 * sea + 0.12 * nV5) || (nV5 > 0.3 && rfbm(p / 650.0 + 4.0) < 0.28 + 0.3 * sea)) { g = -0.3 - 0.6 * sea; o.wl = 0.0; m = 8u; wt = 6u; crop = 0.0; }
     } else if (sd < mudOut) { g = 0.2 - (sd - marshOut) / (mudOut - marshOut) * 0.7; o.wl = 0.0; m = 8u; wt = 4u; wet = 1.0; fld = 0.0; }
     else { g = -0.5 - min((sd - mudOut) * 0.004, 7.5); o.wl = 0.0; m = 8u; wt = 4u; fld = 0.0; }
   }
@@ -351,8 +373,10 @@ fn gen(w: vec2f, s: f32) -> Gen {
       o.wl = rwl; g = rwl - max(dep, 0.05) - 0.05 * rn(p / 9.0); m = 8u; crop = 0.0; wt = 3u; kindV = 0u; aux = 0.0; wcov = 0.0;
     } else if (u > 0.0 && rv.adc < hw * 1.7) {
       g = F0 - 0.15 + 0.2 * (rv.adc / hw - 1.0); o.wl = -1e4; m = select(8u, 22u, rv.adc > hw * 1.25); crop = 0.0; wt = 0u; kindV = 0u; wet = 0.9;
-    } else if (rv.adc < hw * 1.7 + 14.0 && e > -10.0 && m != 7u && m != 6u && kindV == 0u) {
-      m = 9u; let b = min(rv.adc - hw * select(1.0, 1.7, u > 0.0), hw * 1.7 + 14.0 - rv.adc);
+    } else if (rv.adc < hw * 1.7 + 10.0 + 10.0 * rn(p / 150.0) && e > -10.0 && m != 7u && m != 6u) {
+      // reed fringe 10-20 m wide on both banks, in front of the carr and wood too, with gaps of grazed bank
+      let fw = hw * 1.7 + 10.0 + 10.0 * rn(p / 150.0);
+      m = 9u; kindV = 0u; o.wl = -1e4; wt = 0u; let b = min(rv.adc - hw * select(1.0, 1.7, u > 0.0), fw - rv.adc);
       if (rn(p / 70.0) > 0.25) { crop = (2.6 + 0.6 * rn(p / 9.0)) * ss(0.0, 6.0, b); } else { m = 16u; crop = 0.4; }
       g = max(g, F0 - 0.15);
     }
@@ -363,6 +387,8 @@ fn gen(w: vec2f, s: f32) -> Gen {
     let cw = 6.0;
     if (cd < cw) { g = min(g, -0.2 - 0.6 * (1.0 - (cd / cw) * (cd / cw))); o.wl = 0.1; m = 8u; wt = 6u; crop = 0.0; kindV = 0u; }
     else if (cd < cw + 3.0) { m = 8u; crop = 0.0; g = min(g, 0.45); }
+    // the reed is cut back round the wheel and shed (grazed bank), so the wheel stands clear from the ridge
+    else if (length(p - vec2f(59404.0, 12440.0)) < 45.0 + 15.0 * rn(p / 30.0) && m == 9u) { m = 16u; crop = 0.3; }
   }
   // ---------------- final: shell kind, canopy, colour
   o.h = g; o.mat = m; o.wtype = wt; o.aux = aux; o.feat = feat; o.wet = wet; o.base = max(g - fld, 0.0);
@@ -371,7 +397,7 @@ fn gen(w: vec2f, s: f32) -> Gen {
   if (kindV >= 4u) {
     // the edge distance also counts the river banks and the island edges that cut the wood, so the canopy shell
     // rounds off there instead of standing as a cliff
-    o.kind = kindV; o.edge = min(edgeV, min(rv.adc - rv.hw - 4.0, max(e, -e) - 4.0));
+    o.kind = kindV; o.edge = min(edgeV, min(rv.adc - rv.hw * 1.7 - 22.0, max(e, -e) - 4.0));
     let cn = canopy(p, kindV, s);
     o.veg = cn.x; o.crown = cn.y;
   } else {
@@ -406,8 +432,8 @@ fn albedo(m: u32, aux: f32, p: vec2f, s: f32, veg: f32) -> vec3f {
     case 0u: { c = mix(P_MEADOW, P_TUSSOCK, n1 * 0.6); }
     case 1u: { c = mix(P_GRAIN_GREEN, P_GRAIN_RIPE, 0.15 * n1); }
     case 2u: { c = mix(P_GRAIN_RIPE, P_STUBBLE, 0.25 * n1); if (aux > 0.5) { c = mix(c, P_STUBBLE, 0.5); } }
-    case 3u: { c = mix(P_FLAX_LEAF, P_FLAX_BLOOM, aux * 0.55); }
-    case 5u: { c = select(mix(P_MEADOW, P_GRAIN_GREEN, 0.4), P_STUBBLE, aux > 0.5); }
+    case 3u: { c = mix(P_FLAX_LEAF, P_FLAX_BLOOM, aux * 0.32); }   // flowers among green stems: a blue tinge, not a lake
+    case 5u: { c = select(mix(P_MEADOW, P_GRAIN_GREEN, 0.4), mix(P_STUBBLE, P_MEADOW, 0.45), aux > 0.5); }   // mown hay: straw over regrowth
     case 6u: { c = P_DIKE; }
     case 7u: { c = P_TRACK; }
     case 8u: { c = P_MUD; }
@@ -417,7 +443,7 @@ fn albedo(m: u32, aux: f32, p: vec2f, s: f32, veg: f32) -> vec3f {
     case 13u: { c = mix(P_SEDGE, P_PEAT, 0.3); }
     case 14u: { c = mix(P_OAK, P_MUD, 0.5); }
     case 15u: { c = mix(P_BEECH, P_MUD, 0.6); }
-    case 16u: { c = mix(P_TUSSOCK, P_SEDGE, n2); }
+    case 16u: { c = mix(P_TUSSOCK, P_SEDGE, n2) * (0.8 + 0.35 * rn(p / 17.0)); if (rn(p / 2.2) > 0.74) { c = mix(c, P_SCRUB, 0.6); } }   // grazed: rush tufts, trodden and lush patches
     case 17u: { c = P_SCRUB; }
     case 18u: { c = mix(P_SAND, P_SHELL, 0.4 * n2); }
     case 19u: { c = P_FLOOR; if (aux > 0.5) { c = P_FLOOR * 0.75; } }

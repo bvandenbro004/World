@@ -112,7 +112,7 @@ fn hAt(L: i32, p: vec2f, kind: u32, dist: f32) -> f32 { let a = bilA(L, p); retu
   else { sf = groundSurf(mat, b.rgb * b.rgb, w, c, d, dist, fp); }
   let nn = normalize(n + vec3f(sf.bump.x, 0.0, sf.bump.y));
   let sh = select(1.0, shadowAt(rel, nn, true), u.sun.w > 0.0);
-  var col = light(sf.alb, nn, rel, sh * sf.occ, sf.occ) * interiorF(rel);
+  var col = light(sf.alb, nn, rel, sh * sf.occ, sf.occ) * interiorF(rel, nn);
   // water too thin for this texel (ditches and creeks at distance): a reflective line, box-filtered by the generator
   // (near the camera the water pass draws the real surface, so the line fades out there)
   let thin = c.x * sstep((dist - 70.0) / 30.0);

@@ -14,7 +14,7 @@ export const SPECIES = [
   { name: 'beech', base: 0.3, wid: 0.5, lobes: 6, stems: 1, trunk: 0.03, bark: '#6E6A60', leaf: '#5A6B32', form: 'round', limbs: 3 },
   { name: 'ash', base: 0.36, wid: 0.5, lobes: 6, stems: 1, trunk: 0.028, bark: '#5E5A50', leaf: '#56662F', form: 'open', limbs: 3 },
   { name: 'veteran oak', base: 0.22, wid: 0.85, lobes: 9, stems: 1, trunk: 0.075, bark: '#433D33', leaf: '#465628', form: 'round', limbs: 5 },
-  { name: 'birch', base: 0.35, wid: 0.36, lobes: 5, stems: 1, trunk: 0.02, bark: '#C9C5BA', leaf: '#62733A', form: 'open', limbs: 2 },
+  { name: 'birch', base: 0.35, wid: 0.36, lobes: 5, stems: 1, trunk: 0.02, bark: '#B3AEA2', leaf: '#62733A', form: 'open', limbs: 2 },
   { name: 'alder', base: 0.3, wid: 0.42, lobes: 6, stems: 3, trunk: 0.022, bark: '#4C4840', leaf: '#4F5E36', form: 'conic', limbs: 2 },
   { name: 'grey willow', base: 0.12, wid: 0.95, lobes: 6, stems: 5, trunk: 0.03, bark: '#5A5648', leaf: '#6A7848', form: 'bush', limbs: 0 },
   { name: 'pollard willow', base: 0.38, wid: 0.75, lobes: 5, stems: 1, trunk: 0.085, bark: '#5B554A', leaf: '#8A9670', form: 'pollard', limbs: 0 },
@@ -42,7 +42,7 @@ fn treeSp(kind: u32, u: f32) -> u32 {
 fn treeH(sp: u32, v: f32) -> f32 {
   switch sp {
     case 0u: { return 22.0 + 6.0 * v; } case 1u: { return 25.0 + 7.0 * v; } case 2u: { return 22.0 + 6.0 * v; } case 3u: { return 18.0 + 5.0 * v; }
-    case 4u: { return 13.0 + 5.0 * v; } case 5u: { return 12.0 + 8.0 * v; } case 6u: { return 5.0 + 3.0 * v; } case 7u: { return 6.0 + 2.0 * v; }
+    case 4u: { return 13.0 + 5.0 * v; } case 5u: { return 12.0 + 8.0 * v; } case 6u: { return 5.0 + 3.0 * v; } case 7u: { return 4.8 + 3.6 * v; }
     case 8u: { return 20.0 + 10.0 * v; } case 9u: { return 2.0 + 4.0 * v; } case 10u: { return 8.0 + 6.0 * v; } case 11u: { return 0.8; }
     default: { return 6.0 + 3.0 * v; }
   }

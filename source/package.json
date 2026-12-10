@@ -8,7 +8,8 @@
     "build:dev": "node build.mjs --dev",
     "build:readable": "node build.mjs --readable",
     "build:m1": "node m1/build.mjs",
-    "test": "node test/hash-agree.mjs"
+    "test": "node test/hash-agree.mjs",
+    "build:abyssal": "node abyssal/build.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"

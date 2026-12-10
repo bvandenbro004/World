@@ -54,12 +54,17 @@ const MH: f32 = 1.2;
   // raised ground (dike crowns) stands clear above 0.8 of its height; nothing above the mist depth
   let z = p.y - base;
   if (hb > 0.5) { od *= 1.0 - sstep((z - 0.8 * hb) / 0.4); }
-  od *= 1.0 - sstep((z - u.haze.w) / 2.0);
+  // no hard top: the layer thins out over more than its depth, and stands higher among trees (wraps the trunks and
+  // the lower crowns of carr and wood)
+  let top = u.haze.w * select(1.0, 1.9, kind >= 4u);
+  od *= 1.0 - sstep((z - 0.55 * top) / (0.95 * top));
   let ext = od / max(len, 1e-3);
   let mu = dot(normalize(dir), u.sun.xyz);
   let g = 0.55; let hg = (1.0 - g * g) / (12.566 * pow(1.0 + g * g - 2.0 * g * mu, 1.5));
   let sunT = exp(-D0 * MH * exp(-max(z, 0.0) / MH) / max(u.sun.y, 0.04));
-  let sc = u.sunCol.rgb * (hg * 2.2 + 0.05) * shadowAt(rel, vec3f(0.0), false) * sunT + u.sky.rgb * 0.9;
+  let shm = shadowAt(rel, vec3f(0.0), false);
+  // the upper mist catches the low sun: a warm top, shadowed where towers and trees stand between
+  let sc = u.sunCol.rgb * (hg * 2.2 + 0.05 + 0.14 * sstep(z / max(top, 0.1))) * shm * sunT + u.sky.rgb * 0.9;
   textureStore(tOut, id, vec4f(sc * ext, ext));
 }
 `;

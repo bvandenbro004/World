@@ -28,18 +28,23 @@ fn windSh(w: vec2f) -> f32 {
   let g = vnoise(w * 0.035 - wd * u.cam.w * u.wind.z * 0.035);
   return (0.5 + 0.5 * sin(dot(w, wd) * 0.18 - u.cam.w * u.wind.z * 0.55 + g * 4.0)) * clamp(u.wind.z / 7.0, 0.0, 1.3);
 }
+// leaves graded toward the palette: a little desaturated and darker, so lit crowns stay near the spec hexes
+fn gradeLeaf(c: vec3f) -> vec3f { let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); return mix(vec3f(l), c, 0.78) * 0.8; }
 fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, dist: f32, frac: f32) -> Surf {
   var s: Surf; s.bump = vec2f(0.0); s.occ = 1.0;
   if (kind >= 4u) {
     let sp = treeSp(kind, crown);
     let cl = vnoise(w / 2.6 + crown * 40.0);
-    s.alb = leafCol(sp) * (0.82 + 0.36 * cl) * (0.92 + 0.16 * fract(crown * 13.7));
+    s.alb = gradeLeaf(leafCol(sp) * (0.82 + 0.36 * cl) * (0.92 + 0.16 * fract(crown * 13.7)));
     s.occ = mix(0.3, 1.0, frac * frac);
     s.bump = vec2f(vnoise(w / 1.8) - 0.5, vnoise(w / 1.8 + 9.0) - 0.5) * 0.9 * (1.0 - sstep((dist - 400.0) / 600.0));
   } else if (kind == 1u) {
     s.alb = alb * (0.92 + 0.16 * windSh(w)); s.occ = mix(0.7, 1.0, frac);
   } else if (kind == 2u) {
-    s.alb = mix(P_REED, P_PLUME, 0.18 + 0.12 * vnoise(w / 7.0)) * (0.9 + 0.15 * windSh(w)); s.occ = mix(0.55, 1.0, frac);
+    // a reed bed seen from outside: dark between the stems, plume-brown in drifts, never a smooth lawn
+    let st = vnoise(w / 1.3) * 0.6 + vnoise(w / 0.45) * 0.4;
+    s.alb = mix(mix(P_REED, P_SEDGE, 0.35), P_PLUME, 0.12 + 0.2 * vnoise(w / 9.0)) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
+    s.occ = mix(0.4, 1.0, frac * frac);
   } else {
     s.alb = P_SCRUB * (0.8 + 0.4 * vnoise(w / 2.0)); s.occ = mix(0.4, 1.0, frac);
     s.bump = vec2f(vnoise(w / 1.2) - 0.5, vnoise(w / 1.2 + 5.0) - 0.5) * 0.8;
@@ -114,8 +119,8 @@ fn coverCol(ty: u32, aux: f32, r: f32, f: f32, w: vec2f) -> vec3f {
       if (f > 0.75) { c = c * 1.12; }
       return c * v * mix(0.6, 1.0, f);
     }
-    case 3u: { if (f > 0.9 && r < aux) { return P_FLAX_BLOOM * 1.1; } return P_FLAX_LEAF * v * root; }
-    case 4u: { if (f > 0.72) { return P_PLUME * v; } return mix(P_REED, P_SEDGE, 0.3 * r) * v * root; }
+    case 3u: { if (f > 0.88 && r < aux) { return P_FLAX_BLOOM * 1.25; } return P_FLAX_LEAF * v * root; }
+    case 4u: { if (f > 0.86) { return mix(P_PLUME, P_REED, 0.25) * v; } return mix(P_REED, P_SEDGE, 0.3 + 0.3 * r) * v * root * 0.85; }
     case 5u: { return mix(P_SEDGE, P_TUSSOCK, r) * v * root; }
     case 6u: {
       if (aux == 0.5 && f > 0.6) { return P_LAVENDER; }

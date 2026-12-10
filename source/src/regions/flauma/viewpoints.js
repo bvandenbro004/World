@@ -7,7 +7,7 @@
 // ============================================================================
 export const VIEWS = [
   { name: 'Over the wild fen', x: -2694, z: 19724, head: 315, pitch: 3, sun: [285, 17.5], clock: 18, weather: 'golden', wind: [270, 6], snap: 'dike' },
-  { name: 'The farm island and its pump-house', x: -3386, z: 21293, head: 243, pitch: 3, sun: [200, 35], clock: 12.5, weather: 'grey', wind: [225, 7], snap: 'field', archAt: 2, aim: [-3516, 21368, 3] },
+  { name: 'The farm island and its pump-house', x: -3386, z: 21293, head: 243, pitch: 3, sun: [200, 35], clock: 12.5, weather: 'grey', wind: [225, 7], snap: 'field', archAt: 2, aim: [-3516, 21368, 3], ring: [-3516, 21368, 135, 165] },
   { name: 'Misty morning on the ring dike', x: -3485, z: 21167, head: 197, pitch: 1, sun: [58, 4], clock: 4.42, weather: 'mist', wind: [90, 1], snap: 'dike', aim: [-3516, 21368, 8] },
   { name: 'The forest edge', x: -760, z: 19460, head: 325, pitch: 4, sun: [255, 41], clock: 15.5, weather: 'bright', wind: [247.5, 5], snap: 'field' },
   { name: 'Salt marsh from the shore ridge', x: 59280, z: 12480, head: 95, pitch: 1, sun: [296, 9], clock: 19, weather: 'golden', wind: [270, 5], snap: 'ridge', aim: [59404, 12440, 23] },

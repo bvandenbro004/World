@@ -59,7 +59,7 @@ const riverNear = (x, z) => { let b = [1e12, 0, 0, 1, 0]; for (const R of RIVERS
 const ell = (x, z, e) => Math.hypot((x - e[0]) / e[2], (z - e[1]) / e[3]);
 
 // ---------------------------------------------------------------- village islands (item 4b) and their machines (item 36)
-export const GRID = { x0: -92000, z0: -92000, cell: 6000, nx: 37, nz: 27 };
+export const GRID = { x0: -92000, z0: -92000, cell: 3500, nx: 64, nz: 47 };
 export const MACH = { pump: 1, wheel: 2 };
 export function placeIslands() {
   const { x0, z0, cell, nx, nz } = GRID;
@@ -72,11 +72,11 @@ export function placeIslands() {
     if (sd > -3000 || fd > -2500) continue;
     if (FENS.some((e) => ell(x, z, e) < 1.25)) continue;
     if (taken.some((t) => Math.hypot(x - t[0], z - t[1]) < t[2])) continue;
-    if (list.some((t) => Math.hypot(x - t.x, z - t.z) < 5500)) continue;
+    if (list.some((t) => Math.hypot(x - t.x, z - t.z) < 2900)) continue;
     const rv = riverNear(x, z), nearRiver = rv[0] < 2600;
-    const rise = rfbm(x / 2600 + 11, z / 2600 + 11) > 0.56;
-    if (!(nearRiver ? r(3) < 0.85 : rise && r(3) < 0.6)) continue;
-    const a = 750 + 1250 * r(4), b = a * (0.55 + 0.25 * r(5));
+    const rise = rfbm(x / 2600 + 11, z / 2600 + 11) > 0.36;
+    if (!(nearRiver ? r(3) < 0.95 : rise && r(3) < 0.92)) continue;
+    const a = 850 + 950 * r(4), b = a * (0.6 + 0.25 * r(5));
     const ang = nearRiver ? Math.atan2(rv[4], rv[3]) : r(6) * Math.PI;
     const dike = r(7) < (nearRiver ? 0.6 : 0.3);
     // machine kind by the distance from the range foot (item 36); wheels only where water flows

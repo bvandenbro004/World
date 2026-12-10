@@ -7,8 +7,8 @@ const lin = (h, k = 1) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i
 const base = { direct: true, interior: 0.2, bounce: 0.25, glow: 0.5, mist: 0, mistDepth: 3, clear: 2000, exposure: 1 };
 export const CLIMATE = {
   // clear, a few high thin clouds; visibility ~40 km with soft haze beyond 6-8 km; sun warm #FFD9A0
-  golden: { ...base, name: 'golden afternoon', sunCol: lin('#FFD9A0', 3.4), sky: lin('#7F9CC0', 0.62), zen: lin('#6F93BE', 1.0), hor: lin('#C9CFD0', 1.05),
-    cloudCol: lin('#D8D2C4'), cover: 0.2, cloudType: 0, cloudBase: 7000, vis: 40000, clear: 6500, hazeCol: [1.0, 0.96, 0.9], glow: 0.8, windFrom: 270, windSpeed: 6, exposure: 1.0 },
+  golden: { ...base, name: 'golden afternoon', sunCol: lin('#FFD9A0', 3.4), sky: lin('#7F9CC0', 0.62), zen: lin('#6F93BE', 1.0), hor: lin('#D8D0C0', 1.05),
+    cloudCol: lin('#D8D2C4'), cover: 0.2, cloudType: 0, cloudBase: 7000, vis: 40000, clear: 6500, hazeCol: [1.0, 0.9, 0.76], glow: 1.3, windFrom: 270, windSpeed: 6, exposure: 1.0 },
   // unbroken low cloud at 300-600 m, underside #8E9497; no direct sun; visibility ~10 km; ground damp
   grey: { ...base, name: 'grey day', direct: false, sunCol: [0.0, 0.0, 0.0], sky: lin('#A4A9AB', 1.25), zen: lin('#9DA3A6', 1.05), hor: lin('#A9AEB0', 1.08),
     cloudCol: lin('#8E9497', 1.15), cover: 1, cloudType: 1, cloudBase: 450, vis: 10000, clear: 400, hazeCol: [1, 1, 1], glow: 0, windFrom: 225, windSpeed: 7, exposure: 1.15 },

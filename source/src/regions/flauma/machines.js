@@ -9,7 +9,7 @@ import { Mesh, hexc, mRotY, mRotZ, mMul } from '../../engine/core/mesh.js';
 
 const C = (h) => hexc(h);
 const STONE = C('#6A6761'), FOOT = C('#5B5853'), LICHEN = C('#8A8A6E'), MOSS = C('#5F6B32'), TIMBER = C('#5E5248'), DARKT = C('#4A3B2E'),
-  FRESH = C('#7A5E44'), WETT = C('#3A332C'), ROPE = C('#9A8A68'), RUST = C('#7A4A32'), SOCKET = C('#1E1C1A'), PALE = C('#76736B'),
+  FRESH = C('#7A5E44'), WETT = C('#3A332C'), ROPE = C('#9A8A68'), RUST = C('#7A4A32'), SOCKET = C('#1E1C1A'), PALE = C('#706D66'),
   PAINT1 = C('#8A4A3E'), PAINT2 = C('#A8884A'), BRICK = C('#6A584A'), FLOOR = C('#4E4236');
 // colour alpha codes: part * 16 + material (1 stone, 2 timber, 3 water)
 const ST = 1, TB = 2, WA = 3, DRIVE = 16, WHEEL = 32, SCREW = 48;
@@ -60,8 +60,8 @@ function pumpHouse(full, paddock) {
   }
   // cornice (0.6 m out, 0.8 m deep) with a worn carved band of blocks under it; stepped stone cap
   for (let f = 0; f < 8; f++) piece(f, -E, E, H - 0.05, H + 0.75, 0.6, 0.001);
-  if (full) for (let f = 0; f < 8; f++) for (let k = -3; k <= 3; k++) { const [dx, dz] = dirOf(f * 45), a = ao(8.3) + 0.08, tx = -dz, tz = dx, x = k * 0.55;
-    m.box([dx * a + tx * x - 0.15, 8.05, dz * a + tz * x - 0.15], [dx * a + tx * x + 0.15, 8.6, dz * a + tz * x + 0.15], STONE.map((v) => v * 0.92), { part: ST }); }
+  // the carved band: one continuous low-relief course per face (no gaps, so it cannot read as slots or dentils)
+  if (full) for (let f = 0; f < 8; f++) piece(f, -E, E, 8.05, 8.6, 0.05, ao(8.6) - 0.25);
   const steps = full ? [[9.7, 10.7, 4.5], [10.7, 11.7, 3.5], [11.7, 12.7, 2.4], [12.7, PUMP.top, 1.3]] : [[9.7, 11.7, 4.2], [11.7, PUMP.top, 2.2]];
   for (const [y0, y1, a] of steps) for (let f = 0; f < 8; f++) {
     const [dx, dz] = dirOf(f * 45), tx = -dz, tz = dx, W = a * T22, P = (x, y, r) => [dx * r + tx * x * (r / a), y, dz * r + tz * x * (r / a)];
@@ -104,8 +104,9 @@ function pumpHouse(full, paddock) {
   m.box([CX - 1.2, SY + 0.25, -8.5], [CX + 1.2, SY + 0.5, -8.26], TIMBER, { part: TB });
   // signs of the theft (subtle): empty sockets round the arch, pale patches, the bearing seat bridged by a beam
   const fa = (y) => -ao(y) - 0.015;
-  for (const [x, y] of [[-1.25, 7.75], [0, 7.8], [1.25, 7.75], [-1.95, 4.2], [1.95, 4.4], [-1.95, 2.1], [1.95, 2.0]])
-    m.box([x - 0.14, y - 0.14, fa(y) - 0.04], [x + 0.14, y + 0.14, fa(y) + 0.06], SOCKET, { part: ST });
+  // five sockets, irregularly spaced, on the lintel and round the arch (spec: 4-8, 0.25-0.3 m)
+  for (const [x, y, r] of [[-1.05, 7.72, 0.13], [0.62, 7.84, 0.15], [1.92, 5.3, 0.13], [-1.96, 3.35, 0.15], [1.95, 1.75, 0.125]])
+    m.box([x - r, y - r, fa(y) - 0.04], [x + r, y + r, fa(y) + 0.06], SOCKET, { part: ST });
   for (const [f, x, y, w, h] of [[1, 0.2, 3.4, 1.1, 0.8], [7, -0.3, 4.1, 0.8, 1.0], [7, 0.6, 2.2, 0.7, 0.7]]) {
     const [dx, dz] = dirOf(f * 45), a = ao(y) + 0.012, tx = -dz, tz = dx, M = mRotY(-(f * 45 * Math.PI) / 180, [dx * a + tx * x, y, dz * a + tz * x]);
     m.add(new Mesh().box([-w / 2, -h / 2, -0.01], [w / 2, h / 2, 0.01], PALE, { part: ST }), M);

@@ -73,7 +73,7 @@ struct VO { @builtin(position) pos: vec4f, @location(0) rel: vec3f, @location(1)
     return o2;
   }
   let sh = shadowAt(i.rel, n, true);
-  let col = light(alb, n, i.rel, sh, clamp(i.ao, 0.2, 1.0)) * interiorF(i.rel);
+  let col = light(alb, n, i.rel, sh, clamp(i.ao, 0.2, 1.0)) * interiorF(i.rel, n);
   var o: FOut;
   o.c = vec4f(applyFog(col, curve(i.rel), i.pos.xy), 1.0);
   o.v = vel(i.cur, i.prev);

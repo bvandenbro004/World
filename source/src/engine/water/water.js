@@ -100,14 +100,18 @@ fn ssr(rel: vec3f, R: vec3f, fc: vec2f) -> vec4f {
   // rings and a little splash around the legs while wading
   let pr = p - u.player.xz;
   let rr = length(pr);
-  if (u.player.w > 0.05 && rr < 4.0) {
-    let ring = sin(rr * 11.0 - tm * 5.0) * exp(-rr * 1.1) * 0.25;
+  if (u.player.w > 0.05 && rr < 16.0) {
+    // rings spreading out from the legs, readable a few metres out where the eye sees them
+    let ring = sin(rr * 4.5 - tm * 3.2) * exp(-rr * 0.22) * 0.16 + sin(rr * 11.0 - tm * 5.0) * exp(-rr * 1.1) * 0.25;
     g += pr / max(rr, 1e-3) * ring;
   }
   let n = normalize(vec3f(-g.x, 1.0, -g.y));
   var R = reflect(V, n); R.y = abs(R.y) + 0.01; R = normalize(R);
   let cosv = max(dot(-V, n), 0.0);
-  let fres = 0.02 + 0.98 * pow(1.0 - cosv, 5.0);
+  // under a carr or wood canopy the water is shaded, littered and barely reflects; silty river water shows its
+  // own colour more than a mirror would
+  let under = kindAt(L, p) >= 4u;
+  let fres = (0.02 + 0.98 * pow(1.0 - cosv, 5.0)) * select(select(1.0, 0.6, wt == 3u), 0.25, under);
   var refl = skyCol(R);
   if (SSR_ON && !skip(4096u) && dist < 1500.0) { let s = ssr(curve(rel), R, i.pos.xy); refl = mix(refl, s.rgb, s.a); }
   let sh = shadowAt(rel, vec3f(0.0, 1.0, 0.0), false);
@@ -120,6 +124,8 @@ fn ssr(rel: vec3f, R: vec3f, fc: vec2f) -> vec4f {
   let tr = exp(-absorb * path);
   let deep = waterTint(wt) * (u.sky.rgb * 0.9 + u.sunCol.rgb * max(u.sun.y, 0.0) * 0.25 * sh);
   var body = bedC * tr + deep * (1.0 - tr);
+  if (wt == 3u) { body = mix(body, waterTint(wt) * 1.65 * (u.sky.rgb * 0.75 + u.sunCol.rgb * max(u.sun.y, 0.0) * 0.3 * sh), 0.55); }
+  if (under) { body = mix(body, waterTint(2u) * 0.9 * u.sky.rgb, 0.6); }
   var col = mix(body, refl, fres) + u.sunCol.rgb * spec;
   // things floating on still water: duckweed, lily pads (region)
   let fl = waterFloat(wt, d.w, w, depth, dist);

@@ -140,7 +140,7 @@ struct VO { @builtin(position) pos: vec4f, @location(0) rel: vec3f, @location(1)
 @fragment fn fs(i: VO) -> FOut {
   let n = normalize(i.n);
   let sh = shadowAt(i.rel, n, true);
-  let col = light(i.col, n, i.rel, sh, i.ao) * interiorF(i.rel);
+  let col = light(i.col, n, i.rel, sh, i.ao) * interiorF(i.rel, n);
   var o: FOut;
   o.c = vec4f(applyFog(col, curve(i.rel), i.pos.xy), 1.0);
   o.v = vel(i.cur, i.prev);

@@ -96,8 +96,13 @@ fn sway(lp: vec3f, H: f32, t: f32, ph: f32) -> vec3f {
 }
 fn place(lp: vec3f, a: vec4f, b: vec4f, t: f32) -> vec3f {
   let hsh = b.y; let H = a.w;
-  let sxz = 0.86 + 0.28 * fract(hsh * 7.13);
-  var q = rotY(vec3f(lp.x * sxz, lp.y, lp.z * sxz), hsh * 6.2831853) * H;
+  // per instance: uneven crown proportions, a lean that grows with height (wet-ground trees lean more)
+  let sx = 0.8 + 0.4 * fract(hsh * 7.13); let sz = 0.8 + 0.4 * fract(hsh * 3.71);
+  var q = rotY(vec3f(lp.x * sx, lp.y * (0.92 + 0.16 * fract(hsh * 5.3)), lp.z * sz), hsh * 6.2831853) * H;
+  let sp = u32(b.x);
+  let lean = select(0.035, 0.11, sp == 5u || sp == 6u || sp == 7u || sp == 4u) * fract(hsh * 11.7);
+  let la = fract(hsh * 19.3) * 6.2831853;
+  q += vec3f(cos(la), 0.0, sin(la)) * lean * lp.y * lp.y * H;
   q += sway(lp, H, t, hsh * 40.0);
   return a.xyz + q;
 }
@@ -115,7 +120,9 @@ function treeShader(region) {
   o.cur = u.vpNJ * vec4f(curve(rel), 1.0);
   o.prev = u.vpPrev * vec4f(curve(pp - u.camPrev.xyz), 1.0);
   o.rel = rel; o.n = rotY(nrm.xyz, b.y * 6.2831853);
-  o.col = col;
+  // per-instance hue and value of the leaves (a few percent, so a wood is not one green)
+  let hv = vec3f(fract(b.y * 23.1), fract(b.y * 41.7), fract(b.y * 13.3)) - 0.5;
+  o.col = vec4f(select(col.rgb, col.rgb * (vec3f(1.0) + vec3f(0.1 * hv.x, 0.06 * hv.x, -0.12 * hv.y) + 0.14 * hv.z), col.a > 0.5), col.a);
   o.mk = vec2f(select(0.0, 1.0, col.a > 0.5), nrm.w);
   o.lp = vec3f(pos.x * a.w, pos.y * a.w, pos.z * a.w) + vec3f(b.y * 97.0, 0.0, b.y * 41.0);
   o.sp = u32(b.x);
@@ -132,16 +139,18 @@ function treeShader(region) {
     let f = clamp(1.0 - dist / 120.0, 0.0, 1.0);
     let c1 = vnoise3(i.lp * 1.9); let c2 = vnoise3(i.lp * 4.3 + 7.0);
     n = normalize(n + (vec3f(c1, c2, vnoise3(i.lp * 2.3 + 3.0)) - 0.5) * 1.6 * f);
-    alb = leafCol(i.sp) * i.col.rgb * 2.0 * (0.8 + 0.4 * mix(0.5, c1, f));
+    alb = gradeLeaf(leafCol(i.sp) * i.col.rgb * 2.0 * (0.8 + 0.4 * mix(0.5, c1, f)));
     occ *= mix(1.0, 0.7 + 0.5 * c2, f);
   } else {
     let mo = i.col.r;
     alb = mix(barkCol(i.sp), vec3f(0.06, 0.075, 0.03), mo * 0.8) * (0.85 + 0.3 * vnoise3(i.lp * vec3f(3.0, 0.7, 3.0)));
+    // birch: dark horizontal marks and blackened foot on the off-white bark
+    if (i.sp == 4u) { let mk = step(0.72, vnoise3(i.lp * vec3f(2.5, 9.0, 2.5))) + (1.0 - smoothstep(0.0, 1.2, i.lp.y)); alb = mix(alb, vec3f(0.035, 0.032, 0.03), clamp(mk, 0.0, 0.85)); }
     n = normalize(n + (vnoise3(i.lp * vec3f(6.0, 1.5, 6.0)) - 0.5) * 0.5);
   }
   let sh = shadowAt(i.rel, n, true);
-  var col = light(alb, n, i.rel, sh, occ) * interiorF(i.rel);
-  if (isLeaf) { col += alb * u.sunCol.rgb * max(dot(normalize(i.rel), u.sun.xyz), 0.0) * 0.4 * sh * occ; }
+  var col = light(alb, n, i.rel, sh, occ) * interiorF(i.rel, n);
+  if (isLeaf) { col += alb * u.sunCol.rgb * max(dot(normalize(i.rel), u.sun.xyz), 0.0) * 0.25 * sh * occ; }
   var o: FOut;
   o.c = vec4f(applyFog(col, curve(i.rel), i.pos.xy), 1.0);
   o.v = vel(i.cur, i.prev);

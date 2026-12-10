@@ -144,7 +144,7 @@ fn bladePos(i0: vec4f, i1: vec4f, b: u32, k: u32, side: f32, out_n: ptr<function
   let sh = shadowAt(i.rel, vec3f(0.0, 1.0, 0.0), false);
   // light through the blades from behind (translucency), dimmed at the base
   let tl = max(dot(normalize(i.rel), u.sun.xyz), 0.0) * 0.35 * sh;
-  var col = light(i.col, n, i.rel, sh, i.ao) * interiorF(i.rel) + i.col * u.sunCol.rgb * tl * i.ao;
+  var col = light(i.col, n, i.rel, sh, i.ao) * interiorF(i.rel, vec3f(0.0, 1.0, 0.0)) + i.col * u.sunCol.rgb * tl * i.ao;
   var o: FOut;
   o.c = vec4f(applyFog(col, curve(i.rel), i.pos.xy), 1.0);
   o.v = vel(i.cur, i.prev);
