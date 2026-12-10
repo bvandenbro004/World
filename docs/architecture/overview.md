@@ -1,6 +1,6 @@
 # Architecture overview
 
-Owner: `architect`. Living document: describes the engine as it is meant to be now; decisions and their reasons are in [`adr/`](adr/). ADRs 0001–0009 accepted by the user 2026-12-09; amended the same day for map v9 (~200 km N–S), horses, barges and map travel.
+Owner: `architect`. Living document: describes the engine as it is meant to be now; decisions and their reasons are in [`adr/`](adr/). ADRs 0001–0009 accepted by the user 2026-12-09; amended the same day for map v9 (~200 km N–S), horses, barges and map travel. ADR 0010 (trees and forests) proposed 2026-12-10.
 
 ## Shape in one paragraph
 One self-contained HTML file per region (`flauma.html`), built from `source/`. The file holds a reusable **engine** and one **region content** module. The region is one continuous world in metres, grown on the GPU from a small hand-traced control map and seeds, around the player, under fixed per-frame budgets ([0001](adr/0001-one-continuous-region-generated-around-the-player.md), [0002](adr/0002-world-frame-map-to-metres-and-precision.md)). Nothing is downloaded or pre-baked; everything is procedural, sound included.
@@ -12,9 +12,9 @@ source/src/
     core/        device, pipelines (all created at load), pools, frame loop, clock (f64), render origin
     quality/     detail levels, adaptive resolution and distance governor, budgets
     world/       control-map format + spatial index, tile scheduler, worker bridge
-    terrain/     clipmap, backdrop map, generators (range, basin, polders, dikes, canals, rivers, marsh), materials
+    terrain/     clipmap, backdrop map, generators (range, ground field, land cover, farm islands, dikes, canals, rivers, creeks, marsh), canopy channel, materials
     water/       seas, canals/ditches/rivers, reflections, shorelines, ice
-    scatter/     ground cover and vegetation per tile, seasonal state
+    scatter/     ground cover and vegetation per tile, seasonal state; woody-plant builder, tree LODs, canopy shell (0010, proposed)
     settlements/ building kit, city/village generator (worker), LOD tiers, impostors
     agents/      timetable agents, navigation graphs, steering, figures, animals, birds, vehicles
     interiors/   carving shapes -> density -> surface nets, terrain cut masks, sculpting tools
@@ -43,14 +43,16 @@ source/src/
 |---|---|---|---|---|
 | Terrain | 0.25 m grid | clipmap rings | clipmap to ~30 km | backdrop map, curved earth |
 | Ground cover | full plants ≤ 250 m | cards | shading only | – |
+| Trees (0010, proposed) | full ≤ 60 m, simple ≤ 150 m | edge trees, clumps, rows as low-poly meshes to ~1.5 km (poplars further); wood interiors beyond 150 m as canopy shell | canopy shell in the clipmap | canopy in the backdrop map |
 | Buildings | kit meshes ≤ 200 m | masses ≤ 2 km | district blocks ≤ 20 km | city impostor |
 | People | full figure ≤ 40 m | simple ≤ 300 m | points ≤ 1.5 km | – |
 | Interiors | resident within ~2 km | – | – | mouths only |
 
 ## Budgets
-Per-system GPU budget, detail levels, memory, load, streaming and bundle: [0004](adr/0004-m1-performance-floor-and-budgets.md). Summary for Flauma on the M1 floor: 60 fps, GPU ≤ 13 ms avg, p99 ≤ 16.7 ms, no frame > 33 ms; ≤ 1 GB GPU memory on High; scene behind menu ≤ 3 s; jump ≤ 2 s; `flauma.html` ≤ 600 KB. **Proposed amendment A** (after the WORLD-26 M1 test, awaiting the user): post 0.8 → 1.2 ms paid by settlements and agents, an output-resolution step in the governor, budgets judged on frame totals and `?skip=` differences, load ≤ 3 s on repeat opens and ≤ 5 s on the first. Per-story shares live in each build spec (WORLD-14: `world/build-specs/WORLD-14-flauma-polders.md` § K).
+Per-system GPU budget, detail levels, memory, load, streaming and bundle: [0004](adr/0004-m1-performance-floor-and-budgets.md). Summary for Flauma on the M1 floor: 60 fps, GPU ≤ 13 ms avg, p99 ≤ 16.7 ms, no frame > 33 ms; ≤ 1 GB GPU memory on High; scene behind menu ≤ 3 s; jump ≤ 2 s; `flauma.html` ≤ 600 KB. **Proposed amendment A** (after the WORLD-26 M1 test, awaiting the user): post 0.8 → 1.2 ms paid by settlements and agents, an output-resolution step in the governor, budgets judged on frame totals and `?skip=` differences, load ≤ 3 s on repeat opens and ≤ 5 s on the first. Per-story shares live in each build spec (WORLD-14: `world/build-specs/WORLD-14-flauma-polders.md` § K; revised 2026-12-10 for dense forest: WORLD-14 frame ≤ 9.8 ms in every view, vegetation ≤ 2.4 ms with vegetation + water ≤ 3.0 ms, shadows ≤ 1.4 ms, forest check on the M1 as soon as trees run).
 
 ## Systems decided elsewhere
+- Trees and forests: [0010](adr/0010-trees-and-forests-solid-crowns-edge-trees-and-a-canopy-shell.md) (proposed): opaque crowns (cut-out leaves only on the outline within 60 m, because cut-outs defeat the M1's hidden-surface removal), individual trees only near the camera and along wood edges, a canopy shell for wood interiors, one position hash shared by trees, shell, trunk collision and snapping.
 - Settlements: [0005](adr/0005-settlements-building-kit-and-city-generator.md). Sky, weather, seasons: [0006](adr/0006-sky-time-weather-and-seasons.md). People, animals, vehicles: [0007](adr/0007-living-things-one-agent-system-with-timetables.md). Interiors: [0008](adr/0008-interiors-carved-meshes-joined-to-the-terrain.md). Dialogue and trade: [0009](adr/0009-walk-up-npcs-dialogue-and-trade.md).
 
 ## Audio
@@ -68,4 +70,5 @@ As the skill: WASD, mouse look, Shift faster, Esc menu, `1`–`6` viewpoints, `H
 2. Volumetric basin mist inside the M1 budget (M1 spike, first task).
 3. Close-up realism of the building kit (prototype before WORLD-17).
 4. 50 m weathered dwarf statues (prototype before WORLD-19).
-5. ~~Scale of travel~~ resolved 2026-12-09: horse, barge and map travel ([0001](adr/0001-one-continuous-region-generated-around-the-player.md), [0007](adr/0007-living-things-one-agent-system-with-timetables.md)).
+5. Dense forest on the M1 (WORLD-14 forest check; ADR 0010). Bare winter trees are not yet designed (WORLD-24 / WORLD-36).
+6. ~~Scale of travel~~ resolved 2026-12-09: horse, barge and map travel ([0001](adr/0001-one-continuous-region-generated-around-the-player.md), [0007](adr/0007-living-things-one-agent-system-with-timetables.md)).
