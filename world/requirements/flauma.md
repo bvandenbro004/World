@@ -28,7 +28,7 @@ From `world/map.webp` (north up): the "Flauma" label sits on the west coast, sou
 ## Tensions
 
 - **T1 NPCs vs. "people at a distance"**: **resolved 2026-12-09**: crowds credible from ~20 m plus a few people the player can walk up to for text-box dialogue; no face close-ups (round 1b). P5.2 allows this; the talkers are an engine matter (*For architect*).
-- **T2 Swamp vs. farmland**: **resolved 2026-12-09**: Flauma was a big swamp; it is now dikes, many waterways and reclaimed land (user's picture). Wild swamp left over: decided in round 3 (B2).
+- **T2 Swamp vs. farmland**: **resolved 2026-12-09**: Flauma was a big swamp; it is now dikes, many waterways and reclaimed land (user's picture). Wild swamp left over: decided in round 3 (B2). **Revisited 2026-12-10 by the user**: the land is mostly wild (swamp, marsh, dense forest); farmland lies in small crooked islands around cities, villages and dikes (see *WORLD-14 spec decisions (user, 2026-12-10)*).
 - **T3 "Many cities" vs. build size**: **closed for the interview**: decided by master: the whole region, Flanders scale; slicing is the architect's job.
 - **T4 "and everything"**: pinned down through the content branches below and the must / should / could list.
 - **T5 Mountains and tunnels vs. a Flanders model** (new): medieval Flanders is flat, but the brief and the map have mountains and tunnels. **Resolved** in round 2: a coastal range along the sea, with the great dwarven tunnel.
@@ -165,9 +165,10 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 
 ### Land and water
 - **R-1 (must)** Flauma is a low, flat basin at or near sea level between a rugged coastal range in the west and the western **inland sea** (salt water) in the east; the land slopes gently east to its shore. Positions follow `world/map.webp`.
-- **R-2 (must)** Most of the basin is reclaimed polder: flat fields cut by ditches and canals, held by dikes, with many waterways and slow, silting rivers coming down from the range.
+- ~~**R-2 (must)** Most of the basin is reclaimed polder: flat fields cut by ditches and canals, held by dikes, with many waterways and slow, silting rivers coming down from the range.~~ superseded 2026-12-10 by the user (see *WORLD-14 spec decisions (user, 2026-12-10)*):
+- **R-2 (must)** Most of the basin is **wild, untouched land**: swamp, marsh, reed, wet woodland and dense forest, with slow, silting rivers coming down from the range. **Farmland** lies in clusters of small, irregular, crooked fields with winding ditches, as islands of cultivation around the cities, villages and dikes; never a grid to the horizon, never long straight strips. Dikes and canals are local and irregular.
 - **R-3 (must)** Wild marsh and reed beds remain in patches and along the inland sea shore, grazed by sheep (salt marsh).
-- **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; windmills on the dikes; wooden villages along canals with barge traffic.
+- **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; windmills on the dikes (2026-12-10: and on the farm islands; post mills and drainage mills, user accepted P14-3); wooden villages along canals with barge traffic.
 
 ### Mountains, Wonder, unease
 - **R-5 (must)** A rugged coastal range runs along the sea, as on the map, rising sharply out of the flat basin; snow on its high parts in winter (GC3.2). Height and snow line: *decide later*.
@@ -197,7 +198,8 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 ### Animals and plants
 - **R-21 (must)** Sheep everywhere in the countryside and on the salt marsh.
 - **R-22 (must)** Water birds (herons, storks, geese, gulls); farm and draft animals (barge and cart horses, cows, dogs, pigs); wild marsh life (frogs, otters, deer).
-- **R-23 (should, proposal)** Plants beyond grain, flax and reeds follow real lowland botany, e.g. pollard willows along ditches, alders and poplars along canals; *decide later* with the user.
+- ~~**R-23 (should, proposal)** Plants beyond grain, flax and reeds follow real lowland botany, e.g. pollard willows along ditches, alders and poplars along canals; *decide later* with the user.~~ partly decided 2026-12-10:
+- **R-23 (must)** Trees: **pollard willows, poplars and alders** (user accepted P14-10, 2026-12-10) and **dense forest** (user, 2026-12-10): wet alder carr in the low ground, and woods on the higher ground (oak and beech there are a **proposal**). Other plants beyond grain, flax and reeds still follow real lowland botany as a **proposal**, *decide later*.
 
 ### Sound
 - **R-24 (should, proposal)** Region sound: wind in the reeds, water birds, sheep and their bells, creaking windmill sails, barges and cart wheels on cobbles, market bustle, smith hammers; silence and dripping water in the tunnels. *Decide later* with the user.
@@ -351,3 +353,30 @@ Story "the capital trade city" becomes **Ruggia**. Density vs Codex pillars (few
 - **Map v5 (user, 2026-12-09)**: **Duergate stands at the dwarven halls** (western range), not at the tunnel. Ruggia moved further west; Scluiys lies east of Ruggia on the inland-sea coast. The great tunnel's lowland mouth has no city for now.
 - **Map v9 accepted**; architect's ADRs 0001–0009 accepted (user, 2026-12-09).
 - **Size settled (user, 2026-12-09)**: Flauma is ~200 km north–south (comparable to Flanders' 200+ km east–west); area ~25,000–30,000 km². The continent is massive: ~1,400 km wide (≈0.7 km per pixel of map.webp).
+
+## WORLD-14 spec decisions (user, 2026-12-10), binding
+Recorded by `world-designer` from the master's hand-off of the user's answers on the WORLD-14 proposals (P14-n, Q14-1).
+
+The user's words, verbatim: "honestly, this is a non industrialized medieval fantasy world. there should mainly be non touched land with swamps, dense forests etc. not touched by human presence. so [no] straight strips because i do not believe this happened back then. i like the crookedness and lots of open untouched space."
+
+- **The lowland is mostly wild**: swamp, marsh, reed, wet woodland and dense forest, untouched by people. Lots of open, untouched space.
+- **Farmland** is clusters of small, irregular, crooked fields with winding ditches, sitting around the cities, villages and dikes as **islands of cultivation**, not a grid running to the horizon.
+- **No long straight strips anywhere.** P14-2 (two field patterns, straight strips in the east) is **rejected**.
+- Dikes and canals become **local and irregular**. P14-1 (levels) and P14-8 (field mix) are to be revised to fit (still proposals).
+- **P14-3 accepted**: both mill kinds (post mills grinding grain, drainage mills lifting water).
+- **P14-10 accepted**: pollard willows, poplars and alders. **Dense forest added** (user): wet alder carr, and woods on the higher ground. Species beyond willow, poplar and alder (oak, beech and others) are **proposal**.
+- **Q14-1 answered**: the inland sea has a very small tide (accepted as designed, under 0.5 m).
+- **Not decided yet**, kept as proposals and adjusted to fit: P14-4 (tracks), P14-5 (the four rivers), P14-6 (great fens), P14-7 (marsh bay), P14-9 (high summer in this build).
+
+### Consequences (for the master, `requirements-analyst` and `loremaster`)
+- **R-2** is rewritten above (old text struck through). **R-23** is partly decided. **R-3** still holds: wild marsh and reed beds along the inland sea shore and in patches, now inside a land that is wild almost everywhere.
+- **Brief "a lot of farmland" and Codex P5.1a (Flauma is densely settled)**, reconciled as **proposal**: the seven free cities and their villages stay, and each city and village sits in its own farm island; together they still make a lot of farmland in absolute terms, but the **wild dominates between them**. Working share (proposal, region spec *Wild lowland and farm islands*): about 15–20 % of the lowland cultivated (city farm rings and village islands), about 75–80 % wild, the rest towns and open water. The phrase "quiet polder stretches between cities" in P5.1a and R-10 becomes "wild marsh and forest between cities".
+- **WORLD-14 acceptance criteria** were written for a polder grid ("flat fields cut by straight ditches and canals to the horizon"). They no longer match the user's decision and need rewording before the user approves the spec. Proposed wording (for the master to put to the user and then update in Jira; `requirements-analyst` owns the text):
+  1. From a low dike or rise I look out over wild marsh, reed, open water and wet woodland to the horizon, with the sky filling most of the view.
+  2. I walk onto a farm island: small, crooked fields of grain and flax with winding ditches and pollard willows, and a windmill whose sails turn.
+  3. At the edge of the farmland a dense forest begins: alder carr in the wet ground, tall woods on the higher ground.
+  4. Reed beds and salt marsh form a wide band along the inland sea shore.
+  5. Rivers from the range wander slowly through the wild toward the inland sea.
+  Story title, proposal: "Flauma: the wild lowland and its farm islands" (was "polder lowland under a big sky").
+- **Codex follow-ups for `loremaster`** (not edited here): P5.1a wording ("quiet polder stretches" → wild land between cities); glossary **Polder** ("most of Flauma's basin" no longer true; polders are now local, diked parts of farm islands) and **Dike** (no canal or sea dikes as a system; local ring dikes, short river and harbour dikes); Flora and fauna overview (sheep "on the polders" → on the farm islands and salt marsh; add alder carr and the higher-ground woods; P2.4 "forests read as primeval" now applies to Flauma too).
+

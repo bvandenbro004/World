@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROTOTYPE (throwaway): Flauma polders greybox, WORLD-14</title>
+<title>PROTOTYPE (throwaway): Flauma wild lowland and farm islands greybox, WORLD-14</title>
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px/1.4 system-ui,sans-serif;color:#eee}
   canvas{display:block;width:100vw;height:100vh}
-  #hud{position:fixed;left:10px;top:10px;background:rgba(0,0,0,.55);padding:8px 10px;border-radius:6px;max-width:440px;white-space:pre-wrap}
+  #hud{position:fixed;left:10px;top:10px;background:rgba(0,0,0,.55);padding:8px 10px;border-radius:6px;max-width:460px;white-space:pre-wrap}
   #hud b{color:#ffd9a0}
   .shot #hud{display:none}
 </style>
@@ -16,128 +16,142 @@
 <div id="hud"></div>
 <script>
 // =====================================================================================
-// PROTOTYPE, THROWAWAY. Never shipped, never part of source/. WebGL2 greybox to feel the
-// scale of the WORLD-14 polders: strip width, dike height, how much of the view is sky,
-// how far apart the mills are. No plants, no shadows, no polish.
-// Viewpoints 1-3 sit in the real showcase polder (metres, region map frame). Viewpoints 4-6
-// use STAND-INS placed next to it (marsh tract, river, inland-sea shore), not their real sites.
-// Keys: 1-6 viewpoints, WASD + mouse (click to look), Shift run, F fly (Q/E down/up),
-//       T mood, G strip width, K dike height, N mill density, H hide this panel.
-// URL: ?vp=1&mood=golden&strip=55&dike=3.5&mills=1&shot=1
+// PROTOTYPE, THROWAWAY. Never shipped, never part of source/. WebGL2 greybox.
+// Revision 2 (2026-12-10, after the user's decision): Flauma's lowland is mostly WILD
+// (open fen, reed, meres, alder carr, oak/beech wood on the higher ground) with small
+// crooked FARM ISLANDS around villages and local dikes. No straight strips anywhere.
+// Question it answers: with farm islands this small and the wild this big, does the land
+// still read as Flauma (vast, flat, misty, big sky), and where do the forest and the
+// farm island meet the eye?
+// Layout: showcase farm island F1 on river R3 (region spec, "Showcase farm island").
+// The salt-marsh shore (VP5) and the range are STAND-INS placed near it, not their real sites.
+// Forest is a canopy height field in this greybox (no trunks, no interior), willows are boxes.
+// Keys: 1-6 viewpoints, 0 overview from 2.5 km up, WASD + mouse (click to look), Shift run,
+//       F fly (Q/E down/up), T mood, G forest amount, K ring-dike height, H hide panel.
+// URL: ?vp=1&mood=golden&forest=0&dike=2.2&shot=1
 // =====================================================================================
 const Q = new URLSearchParams(location.search);
 const S = {
-  vp: +(Q.get('vp') || 1), mood: Q.get('mood') || '', strip: +(Q.get('strip') || 55),
-  dike: +(Q.get('dike') || 3.5), mills: +(Q.get('mills') || 1), shot: Q.has('shot'), fly: false,
+  vp: +(Q.get('vp') ?? 1), mood: Q.get('mood') || '', forest: +(Q.get('forest') || 0),
+  dike: +(Q.get('dike') || 2.2), shot: Q.has('shot'), fly: false,
 };
 if (S.shot) document.body.classList.add('shot');
-const FIELD = 1.0, R_EARTH = 6371000;
+const FIELD = 1.0, R_EARTH = 6371000, CELL = 115;
 
 // ---------------------------------------------------------------- shared world (GLSL)
 const WORLD_GLSL = `
-uniform float uStrip, uDike;
+uniform float uDike, uForest;
 const float FIELD = 1.0;
+const float CELL = 115.0;
+const vec2 RO = vec2(-4320.0, 24480.0), RU = vec2(0.745, -0.667), RN = vec2(0.667, 0.745);
 uint h2(ivec2 c){ uint x = uint(c.x + 100000) * 1664525u ^ uint(c.y + 100000) * 1013904223u;
   x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
 float hf(ivec2 c){ return float(h2(c) & 0xffffffu) / 16777216.0; }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); ivec2 c = ivec2(i);
   return mix(mix(hf(c), hf(c+ivec2(1,0)), f.x), mix(hf(c+ivec2(0,1)), hf(c+ivec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ return 0.5*vnoise(p) + 0.25*vnoise(p*2.03+7.1) + 0.125*vnoise(p*4.1+3.3); }
-// materials: 0 meadow 1 grain green 2 grain ripe 3 flax bloom 4 flax green 5 hay 6 dike grass 7 track
-//            8 mud 9 reed 10 salt marsh 11 rock 12 floodplain meadow
+vec2 toL(vec2 p){ vec2 d = p - RO; return vec2(dot(d, RU), dot(d, RN)); }        // river R3 frame: s along, t across
+float rTc(float s){ return 260.0*sin(s/650.0) + 90.0*sin(s/240.0 + 1.3); }         // R3 channel centre (t)
+float kSc(float t){ return 2500.0 + 140.0*sin(t/190.0) + 60.0*sin(t/70.0 + 2.0); }  // creek K1 centre (s)
+float rCurv(float s){ return -(260.0/422500.0)*sin(s/650.0) - (90.0/57600.0)*sin(s/240.0 + 1.3); }
+vec4 isl(int i){ if (i == 0) return vec4(4383.0, -1418.0, 1700.0, 1000.0); if (i == 1) return vec4(3837.0, -11302.0, 900.0, 700.0);
+  if (i == 2) return vec4(11500.0, 1000.0, 1500.0, 900.0); if (i == 3) return vec4(-5500.0, -800.0, 1300.0, 800.0);
+  if (i == 4) return vec4(-6008.0, -10050.0, 1100.0, 800.0); if (i == 5) return vec4(12798.0, -9319.0, 1200.0, 900.0); return vec4(-12000.0, -1500.0, 1200.0, 800.0); }
+float islE(vec2 p, vec2 l, int i){ vec4 I = isl(i); return (length((l - I.xy)/I.zw) - 1.0)*min(I.z, I.w) + 300.0*(fbm(p/650.0 + float(i)*3.1) - 0.5); }
+vec2 warpW(vec2 p){ return 14.0*(vec2(vnoise(p/70.0), vnoise(p/70.0 + 9.3)) - 0.5); }
+vec2 siteO(vec2 c){ ivec2 ic = ivec2(c); return 0.1 + 0.8*vec2(hf(ic + ivec2(17,3)), hf(ic + ivec2(5,29))); }
+float vor(vec2 x, out vec2 cid){
+  vec2 n = floor(x), f = x - n, mg = vec2(0.0), mr = vec2(0.0); float md = 8.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)); vec2 r = g + siteO(n + g) - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } }
+  md = 8.0;
+  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec2 g = mg + vec2(float(i), float(j)); vec2 r = g + siteO(n + g) - f; vec2 dd = r - mr;
+    if (dot(dd, dd) > 1e-5) md = min(md, dot(0.5*(mr + r), normalize(dd))); }
+  cid = n + mg; return md;
+}
+float gBd; float gWT; // border distance to the nearest field ditch (m); water type 1 still, 2 river, 3 sea
+// materials: 0 meadow 1 grain green 2 grain ripe 3 flax bloom 4 flax green 5 hay 6 dike grass 7 track 8 mud/water bed
+//            9 reed 10 salt marsh 11 rock 12 lush grass 13 alder carr 14 oak 15 beech 16 tussock/sedge 17 scrub
 float world(vec2 p, out float wl, out float m, out float crop, out float sid){
-  wl = -1e4; m = 0.0; crop = 0.0; sid = 0.0;
-  // range stand-in, far west (WORLD-15 builds the real one)
-  if (p.x < -36000.0) {
-    float t = clamp((-36000.0 - p.x) / 7000.0, 0.0, 1.0);
-    float r = 1.0 - abs(2.0*fbm(p/2600.0) - 1.0);
-    m = 11.0; return FIELD + 12.0*t + 1500.0*pow(t, 1.4)*(0.45 + 0.55*r);
-  }
-  // inland-sea shore stand-in, east: sea dike at x = 3000, marsh band outside it
-  if (p.x > 2960.0) {
-    float hd = FIELD + 5.5 - max(0.0, abs(p.x - 3000.0) - 2.0) / (p.x < 3000.0 ? 3.0 : 5.0);
-    float dd = p.x - 3000.0, g;
-    if (dd < 30.0) { g = FIELD; m = 0.0; }
+  wl = -1e4; m = 0.0; crop = 0.0; sid = 0.0; gBd = 1e4; gWT = 0.0;
+  float tR = max(clamp((-36000.0 - p.x)/7000.0, 0.0, 1.0), clamp((p.y - 40500.0)/7000.0, 0.0, 1.0));
+  if (tR > 0.0) { float r = 1.0 - abs(2.0*fbm(p/2600.0) - 1.0); m = 11.0; return FIELD + 12.0*tR + 1500.0*pow(tR, 1.4)*(0.45 + 0.55*r); }
+  if (p.x > 9000.0) { // natural inland-sea shore stand-in: low shore ridge, reeds, salt marsh, mudflat, sea (no sea dike)
+    float dd = p.x - 9000.0, g;
+    if (dd < 40.0) { g = FIELD + 0.3 + 1.2*(1.0 - abs(dd - 20.0)/20.0); m = 16.0; crop = 0.3; }
     else if (dd < 600.0) { g = 0.65 + 0.1*vnoise(p/30.0); m = 9.0; crop = 2.6;
-      if (vnoise(p/90.0) > 0.72) { crop = 0.0; g = 0.3; m = 8.0; wl = 0.5; } }
+      if (vnoise(p/90.0) > 0.72) { crop = 0.0; g = 0.3; m = 8.0; wl = 0.5; gWT = 1.0; } }
     else if (dd < 2500.0) { g = 0.6 + 0.08*vnoise(p/20.0); m = 10.0; crop = 0.06;
       float n = fbm(p/420.0 + vec2(0.0, dd/900.0)); float cw = 0.004 + 0.012*(dd/2500.0);
-      if (abs(n - 0.5) < cw) { g = -0.4; wl = 0.05; m = 8.0; crop = 0.0; } }
-    else if (dd < 2900.0) { g = 0.2 - (dd - 2500.0)/400.0*0.7; m = 8.0; wl = 0.0; }
-    else { g = -0.5 - (dd - 2900.0)*0.004; m = 8.0; wl = 0.0; }
-    if (hd > g) { m = abs(p.x - 3000.0) < 1.3 ? 7.0 : 6.0; crop = 0.0; if (hd > wl) wl = -1e4; return hd; }
+      if (abs(n - 0.5) < cw) { g = -0.4; wl = 0.05; m = 8.0; crop = 0.0; gWT = 3.0; } }
+    else if (dd < 2900.0) { g = 0.2 - (dd - 2500.0)/400.0*0.7; m = 8.0; wl = 0.0; gWT = 3.0; }
+    else { g = -0.5 - (dd - 2900.0)*0.004; m = 8.0; wl = 0.0; gWT = 3.0; }
     return g;
   }
-  // river stand-in, south of the showcase polder, between its own dikes, water above the fields
-  float zc = 23300.0 + 350.0*sin(p.x/900.0) + 150.0*sin(p.x/370.0 + 1.0);
-  float zd = 23300.0 + 120.0*sin(p.x/2500.0);
-  float dr = abs(p.y - zd);
-  float hRiv = FIELD + uDike + 2.0 - max(0.0, abs(dr - 520.0) - 2.0)/3.0;
-  if (dr < 545.0) {
-    float g = dr > 520.0 ? FIELD : FIELD + 1.4 + 0.15*vnoise(p/60.0); m = 12.0; crop = 0.2;
-    float dc = abs(p.y - zc);
-    if (dc < 45.0) { g = FIELD - 1.5 + 2.4*smoothstep(25.0, 45.0, dc); wl = FIELD + 1.0; m = 8.0; crop = 0.0; }
-    else if (dc < 60.0) { m = 9.0; crop = 2.4; }
-    if (hRiv > g) { m = abs(dr - 520.0) < 1.3 ? 7.0 : 6.0; crop = 0.0; return hRiv; }
-    return g;
+  vec2 l = toL(p);
+  float dc = l.y - rTc(l.x), adc = abs(dc);
+  float lev = 0.8*(1.0 - smoothstep(40.0, 300.0, adc));       // natural levee along R3
+  float e = 1e9; int ii = -1;
+  for (int i = 0; i < 7; i++) { vec4 I = isl(i); vec2 q = (l - I.xy)/I.zw; if (dot(q, q) < 2.6) { float ei = islE(p, l, i); if (ei < e) { e = ei; ii = i; } } }
+  float g;
+  if (e < 0.0) { // ---------------- farm island: small crooked fields, winding ditches
+    float Fi = FIELD + 0.3 + 0.5*lev;
+    g = Fi + 0.05*vnoise(p/40.0);
+    if (ii == 0 && length(p - vec2(-1500.0, 21300.0)) < 170.0) { m = 0.0; crop = 0.08; } // village site V1 placeholder (WORLD-18)
+    else {
+      vec2 cid; float bd = vor((p + warpW(p))/CELL, cid) * CELL; gBd = bd;
+      float h = hf(ivec2(cid) + ivec2(0, 7)), h2v = hf(ivec2(cid) + ivec2(13, 1)); sid = h;
+      if (h < 0.18) { m = 2.0; crop = 1.15; } else if (h < 0.36) { m = 1.0; crop = 1.0; } else if (h < 0.44) { m = 3.0; crop = 0.8; }
+      else if (h < 0.50) { m = 4.0; crop = 0.75; } else if (h < 0.85) { m = 0.0; crop = 0.15; } else { m = 5.0; crop = h2v < 0.5 ? 0.05 : 0.5; }
+      float fray = smoothstep(-380.0, -40.0, e);               // fields fray into rough grazing and scrub at the edge
+      if (h2v < fray*0.75) { m = 16.0; crop = 0.45; }
+      if (h2v < fray*0.3) { m = 17.0; crop = 2.8; }
+      if (bd < 1.3) { g = Fi - 1.0 + min(1.0, bd*0.85); wl = Fi - 0.5; m = 8.0; crop = 0.0; gWT = 1.0; }
+      else if (bd < 3.5) { crop = min(crop, 0.3); if (m != 17.0) m = 12.0; }
+    }
+  } else { // ---------------- the wild
+    float ridge = fbm(p/2600.0 + 11.0) + clamp((-p.x - 15000.0)/40000.0, 0.0, 0.3);
+    float wetv = fbm(p/900.0 + 3.0);
+    bool creekOn = l.y < rTc(l.x) - 60.0 && l.y > -14000.0;
+    float kd = creekOn ? abs(l.x - kSc(l.y)) : 1e4;
+    wetv += 0.12*(1.0 - smoothstep(0.0, 700.0, min(adc, kd)));
+    float fn = length((p - vec2(-5800.0, 16800.0))/vec2(6000.0, 5000.0)) + 0.3*(fbm(p/1500.0) - 0.5);
+    float inFN = 1.0 - smoothstep(0.85, 1.05, fn);            // open fen FN1, kept open for VP1
+    ridge -= 0.45*inFN; float carrT = 0.53 + 0.15*inFN;
+    if (length((l - vec2(7300.0, -1700.0))/vec2(1800.0, 700.0)) + 0.3*(fbm(p/500.0) - 0.5) < 1.0) ridge = 1.0;      // W1 oak-beech wood
+    if (length((l - vec2(1800.0, -1900.0))/vec2(1000.0, 900.0)) + 0.3*(fbm(p/450.0 + 2.0) - 0.5) < 1.0) { wetv = 0.75; ridge = 0.0; } // C1 alder carr
+    ridge += uForest;
+    g = FIELD - 0.2 + lev;
+    float mere = fbm(p/380.0 + 5.0);
+    if (ridge > 0.55) { m = vnoise(p/350.0) < 0.5 ? 14.0 : 15.0; g = FIELD + 0.5 + 2.5*smoothstep(0.55, 0.75, ridge) + lev;
+      crop = (22.0 + 6.0*vnoise(p/28.0) + 3.0*vnoise(p/9.0)) * smoothstep(0.55, 0.553, ridge); }
+    else if (wetv > carrT) { m = 13.0; g = FIELD - 0.3 + lev; crop = (13.0 + 4.0*vnoise(p/20.0) + 2.0*vnoise(p/7.0)) * smoothstep(carrT, carrT + 0.005, wetv);
+      if (vnoise(p/45.0) < 0.18) { crop = 0.0; g = FIELD - 0.6; wl = FIELD - 0.25; m = 8.0; gWT = 1.0; } }
+    else if (mere < 0.29 + 0.05*inFN && lev < 0.4) { g = FIELD - 0.9; wl = FIELD - 0.25; m = 8.0; gWT = 1.0; }
+    else if (vnoise(p/120.0) < 0.28 || lev > 0.5) { m = 16.0; crop = 0.5; }
+    else { m = 9.0; crop = 2.4 + 0.8*vnoise(p/13.0); }
+    float qM = length((p - vec2(-2980.0, 19430.0))/vec2(450.0, 260.0)) + 0.35*(fbm(p/160.0) - 0.5);
+    if (qM < 1.0) { g = FIELD - 1.0; wl = FIELD - 0.25; m = 8.0; crop = 0.0; gWT = 1.0; } // mere ME1
+    else if (qM < 1.6 && islE(p, l, 0) < 400.0) { m = 16.0; crop = 0.35; } // grazed margin between RD1 and ME1
+    if (creekOn && kd < 4.5) { g = FIELD - 1.2; wl = FIELD - 0.25; m = 8.0; crop = 0.0; gWT = 1.0; }
   }
-  // marsh tract stand-in
-  vec2 mc = (p - vec2(-2500.0, 14000.0)) / vec2(1.0, 0.7);
-  float q = length(mc) + 500.0*(fbm(p/700.0) - 0.5);
-  if (q < 2000.0) {
-    float g = FIELD - 0.4 + 0.4*vnoise(p/80.0); m = 9.0; crop = 2.7;
-    if (fbm(p/160.0) > 0.56) { wl = FIELD - 0.2; g = FIELD - 0.7; m = 8.0; crop = 0.0; }
-    else if (vnoise(p/35.0) < 0.22) { m = 0.0; crop = 0.3; }
-    return g;
-  }
-  // polders: east-west canal dikes every 4600 m, north-south dikes every 5000 m (offset per row)
-  float zr = (p.y - 11800.0) / 4600.0; float row = floor(zr);
-  float dz = p.y - (11800.0 + 4600.0*floor(zr + 0.5)); float d = abs(dz);
-  float off = row == 0.0 ? 0.0 : floor(hf(ivec2(int(row), 7)) * 5000.0);
-  float xr = (p.x + 15000.0 - off) / 5000.0; float col = floor(xr);
-  float dx = p.x - (-15000.0 + off + 5000.0*floor(xr + 0.5));
-  float H = uDike;
-  float hc = FIELD + H - max(0.0, abs(d - 22.0) - 2.0)/3.0;
-  float hx = FIELD + H - max(0.0, abs(dx) - 2.0)/3.0;
-  // field, ditches, main drain
-  float g = FIELD + 0.05*vnoise(p/40.0);
-  float uz = p.y - (11800.0 + 4600.0*row) - 40.0;
-  float s = mod(uz, uStrip);
-  float stripId = floor(uz / uStrip);
-  ivec2 sc = ivec2(int(stripId) + int(row)*1000, int(col) + 50);
-  sid = hf(sc);
-  float xm = -15000.0 + off + 5000.0*(col + 1.0) - 420.0;
-  bool ditch = s < 2.6 && uz > 0.0 && uz < 4520.0;
-  if (ditch) { float e = min(s, 2.6 - s); g = FIELD - 1.1 + min(1.1, e*0.9); wl = FIELD - 0.55; m = 8.0; }
-  else if (abs(p.x - xm) < 5.0) { g = FIELD - 1.6 + 0.3*smoothstep(3.0, 5.0, abs(p.x - xm)); wl = FIELD - 0.55; m = 8.0; }
-  else {
-    float t = sid;
-    bool byD2 = row == 0.0 && p.y > 12400.0 && p.y < 14000.0 && (col == 0.0 || col == 1.0);
-    if (byD2) t = col == 0.0 ? 0.05 + 0.3*t : 0.41 + 0.13*t;
-    if (t < 0.20)      { m = 2.0; crop = 1.15; }
-    else if (t < 0.40) { m = 1.0; crop = 1.0; }
-    else if (t < 0.48) { m = 3.0; crop = 0.8; }
-    else if (t < 0.55) { m = 4.0; crop = 0.75; }
-    else if (t < 0.90) { m = 0.0; crop = 0.15; }
-    else               { m = 5.0; crop = hf(sc + ivec2(3, 3)) < 0.5 ? 0.05 : 0.5; }
-    if (s < 3.6 || s > uStrip - 1.0) crop = min(crop, 0.25);
-  }
-  // reed patch RP1 plus random small reed patches beside the main drains
-  vec2 rc = (p - vec2(-12000.0, 14200.0)) / vec2(150.0, 90.0);
-  float e = length(rc) + 0.25*(vnoise(p/40.0) - 0.5);
-  float rh = hf(ivec2(int(col)*3 + 11, int(row)*5 + 3));
-  vec2 rc2 = (p - vec2(xm - 120.0, 11800.0 + 4600.0*row + 800.0 + rh*3000.0)) / vec2(110.0, 70.0);
-  float e2 = rh < 0.6 ? length(rc2) + 0.3*(vnoise(p/30.0) - 0.5) : 9.0;
-  float ee = min(e, e2);
-  if (ee < 1.0) { g = FIELD - 0.3; m = 9.0; crop = 2.6; if (ee < 0.45) { wl = FIELD - 0.1; g = FIELD - 0.6; m = 8.0; crop = 0.0; } }
-  float hd = max(hc, hx);
-  if (hd > g + 0.02) { g = hd; m = (abs(d - 22.0) < 1.3 && hc >= hx) || (abs(dx) < 1.3 && hx > hc) ? 7.0 : 6.0; crop = 0.0; wl = -1e4; }
-  if (d < 13.0) { g = FIELD - 1.5 + 0.8*smoothstep(10.0, 13.0, d); wl = FIELD + 1.2; m = 8.0; crop = 0.0; }
+  // ring dike RD1 on F1's low north-west and west side, crooked, following the island edge
+  { vec4 I = isl(0); float e0 = islE(p, l, 0);
+    float k = smoothstep(0.25, -0.05, (l.y - I.y)/I.w) * (1.0 - smoothstep(0.2, 0.4, (l.x - I.x)/I.z));
+    if (k > 0.3 && e0 > 0.0 && e0 < 45.0 && wl < g) { m = 16.0; crop = 0.35; }   // grazed foreland outside the ring dike
+    if (k > 0.0 && abs(e0) < 30.0) { float hd = FIELD + 0.3 + uDike*k - max(0.0, abs(e0) - 2.0)/3.0;
+      if (hd > g + 0.02) { g = hd; m = (abs(e0) < 1.3 && k > 0.6) ? 7.0 : 6.0; crop = 0.0; wl = -1e4; gWT = 0.0; } } }
+  // river R3: natural banks, inner-bend bars, reed fringe; no river dikes in the wild
+  float hw = clamp(30.0 + 0.0015*l.x, 25.0, 45.0);
+  float u = dc/hw * sign(rCurv(l.x));                          // +1 = inner bank, -1 = outer bank
+  if (adc < hw) { wl = FIELD - 0.2; float dep = 2.8*(1.0 - smoothstep(-0.2, 1.0, u)) * smoothstep(-1.0, -0.85, u) + 0.25*(1.0 - smoothstep(0.6, 1.0, u));
+    g = wl - max(dep, 0.05); m = 8.0; crop = 0.0; gWT = 2.0; }
+  else if (u > 0.0 && adc < hw*1.7) { g = FIELD - 0.15 + 0.2*(adc/hw - 1.0); m = 8.0; crop = 0.0; wl = -1e4; gWT = 0.0; }
+  else if (adc < hw*1.7 + 14.0 && e > -10.0 && m != 7.0 && m != 6.0) { m = 9.0; float b = min(adc - hw*(u > 0.0 ? 1.7 : 1.0), hw*1.7 + 14.0 - adc); crop = (2.6 + 0.6*vnoise(p/9.0)) * smoothstep(0.0, 6.0, b); }
   return g;
 }
 `;
 
-// ---------------------------------------------------------------- same world in JS (height + water only, for walking)
+// ---------------------------------------------------------------- same world in JS (ground, water, material; for walking, snapping, mills, willows)
 function h2(x, y) { let h = (Math.imul((x + 100000) | 0, 1664525) ^ Math.imul((y + 100000) | 0, 1013904223)) >>> 0;
   h ^= h >>> 16; h = Math.imul(h, 0x7feb352d) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x846ca68b) >>> 0; h ^= h >>> 16; return h >>> 0; }
 const hf = (x, y) => (h2(x, y) & 0xffffff) / 16777216;
@@ -145,54 +159,91 @@ function vnoise(x, y) { const ix = Math.floor(x), iy = Math.floor(y); let fx = x
   const a = hf(ix, iy), b = hf(ix+1, iy), c = hf(ix, iy+1), d = hf(ix+1, iy+1); return (a + (b-a)*fx) + ((c + (d-c)*fx) - (a + (b-a)*fx))*fy; }
 const fbm = (x, y) => 0.5*vnoise(x, y) + 0.25*vnoise(x*2.03+7.1, y*2.03+7.1) + 0.125*vnoise(x*4.1+3.3, y*4.1+3.3);
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
-const mod = (a, b) => a - b*Math.floor(a/b);
-function worldJS(x, z) { // returns [ground, water level]
-  if (x < -36000) { const t = Math.min(1, (-36000 - x)/7000); const r = 1 - Math.abs(2*fbm(x/2600, z/2600) - 1); return [FIELD + 12*t + 1500*Math.pow(t,1.4)*(0.45+0.55*r), -1e4]; }
-  if (x > 2960) { const hd = FIELD + 5.5 - Math.max(0, Math.abs(x-3000)-2)/(x < 3000 ? 3 : 5); const dd = x - 3000; let g, wl = -1e4;
-    if (dd < 30) g = FIELD; else if (dd < 600) { g = 0.65; } else if (dd < 2500) { g = 0.6; const n = fbm(x/420, z/420 + dd/900); if (Math.abs(n-0.5) < 0.004 + 0.012*dd/2500) { g = -0.4; wl = 0.05; } }
-    else if (dd < 2900) { g = 0.2 - (dd-2500)/400*0.7; wl = 0; } else { g = -0.5 - (dd-2900)*0.004; wl = 0; }
-    return hd > g ? [hd, -1e4] : [g, wl]; }
-  const zc = 23300 + 350*Math.sin(x/900) + 150*Math.sin(x/370+1), zd = 23300 + 120*Math.sin(x/2500), dr = Math.abs(z - zd);
-  const hRiv = FIELD + S.dike + 2 - Math.max(0, Math.abs(dr-520)-2)/3;
-  if (dr < 545) { let g = dr > 520 ? FIELD : FIELD + 1.4, wl = -1e4; const dc = Math.abs(z - zc); if (dc < 45) { g = FIELD - 1.5 + 2.4*smooth(25, 45, dc); wl = FIELD + 1; } return hRiv > g ? [hRiv, -1e4] : [g, wl]; }
-  const q = Math.hypot(x + 2500, (z - 14000)/0.7) + 500*(fbm(x/700, z/700) - 0.5);
-  if (q < 2000) { if (fbm(x/160, z/160) > 0.56) return [FIELD - 0.7, FIELD - 0.2]; return [FIELD - 0.4 + 0.4*vnoise(x/80, z/80), -1e4]; }
-  const zr = (z - 11800)/4600, row = Math.floor(zr), d = Math.abs(z - (11800 + 4600*Math.floor(zr + 0.5)));
-  const off = row === 0 ? 0 : Math.floor(hf(row, 7)*5000); const xr = (x + 15000 - off)/5000, col = Math.floor(xr);
-  const dx = x - (-15000 + off + 5000*Math.floor(xr + 0.5)); const H = S.dike;
-  const hc = FIELD + H - Math.max(0, Math.abs(d-22)-2)/3, hx = FIELD + H - Math.max(0, Math.abs(dx)-2)/3;
-  let g = FIELD, wl = -1e4; const uz = z - (11800 + 4600*row) - 40, s = mod(uz, S.strip), xm = -15000 + off + 5000*(col+1) - 420;
-  if (s < 2.6 && uz > 0 && uz < 4520) { const e = Math.min(s, 2.6 - s); g = FIELD - 1.1 + Math.min(1.1, e*0.9); wl = FIELD - 0.55; }
-  else if (Math.abs(x - xm) < 5) { g = FIELD - 1.6; wl = FIELD - 0.55; }
-  const e = Math.hypot((x+12000)/150, (z-14200)/90); if (e < 0.45) { g = FIELD - 0.6; wl = FIELD - 0.1; } else if (e < 1) g = FIELD - 0.3;
-  const hd = Math.max(hc, hx); if (hd > g + 0.02) { g = hd; wl = -1e4; }
-  if (d < 13) { g = FIELD - 1.5 + 0.8*smooth(10, 13, d); wl = FIELD + 1.2; }
-  return [g, wl];
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const RO = [-4320, 24480], RU = [0.745, -0.667], RN = [0.667, 0.745];
+const toL = (x, z) => { const dx = x - RO[0], dz = z - RO[1]; return [dx*RU[0] + dz*RU[1], dx*RN[0] + dz*RN[1]]; };
+const fromL = (s, t) => [RO[0] + s*RU[0] + t*RN[0], RO[1] + s*RU[1] + t*RN[1]];
+const rTc = s => 260*Math.sin(s/650) + 90*Math.sin(s/240 + 1.3);
+const kSc = t => 2500 + 140*Math.sin(t/190) + 60*Math.sin(t/70 + 2);
+const rCurv = s => -(260/422500)*Math.sin(s/650) - (90/57600)*Math.sin(s/240 + 1.3);
+const ISL = [[4383, -1418, 1700, 1000], [3837, -11302, 900, 700], [11500, 1000, 1500, 900], [-5500, -800, 1300, 800], [-6008, -10050, 1100, 800], [12798, -9319, 1200, 900], [-12000, -1500, 1200, 800]];
+const islE = (x, z, l, i) => { const I = ISL[i]; return (Math.hypot((l[0]-I[0])/I[2], (l[1]-I[1])/I[3]) - 1)*Math.min(I[2], I[3]) + 300*(fbm(x/650 + i*3.1, z/650 + i*3.1) - 0.5); };
+const warpW = (x, z) => [14*(vnoise(x/70, z/70) - 0.5), 14*(vnoise(x/70 + 9.3, z/70 + 9.3) - 0.5)];
+const siteO = (cx, cy) => [0.1 + 0.8*hf(cx + 17, cy + 3), 0.1 + 0.8*hf(cx + 5, cy + 29)];
+function vor(xx, xy) { // returns [border distance (cell units), cell x, cell y]
+  const nx = Math.floor(xx), ny = Math.floor(xy), fx = xx - nx, fy = xy - ny; let md = 8, mr = [0, 0], mg = [0, 0];
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const o = siteO(nx + i, ny + j); const r = [i + o[0] - fx, j + o[1] - fy]; const d = r[0]*r[0] + r[1]*r[1]; if (d < md) { md = d; mr = r; mg = [i, j]; } }
+  md = 8;
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const g = [mg[0] + i, mg[1] + j]; const o = siteO(nx + g[0], ny + g[1]); const r = [g[0] + o[0] - fx, g[1] + o[1] - fy];
+    const dd = [r[0] - mr[0], r[1] - mr[1]], L = Math.hypot(dd[0], dd[1]); if (L*L > 1e-5) md = Math.min(md, (0.5*(mr[0] + r[0])*dd[0] + 0.5*(mr[1] + r[1])*dd[1])/L); }
+  return [md, nx + mg[0], ny + mg[1]];
+}
+let FOREST = S.forest, DIKE = S.dike;
+function worldJS(x, z) { // returns [ground, water level, material, island edge distance]
+  const tR = Math.max(clamp((-36000 - x)/7000, 0, 1), clamp((z - 40500)/7000, 0, 1));
+  if (tR > 0) { const r = 1 - Math.abs(2*fbm(x/2600, z/2600) - 1); return [FIELD + 12*tR + 1500*Math.pow(tR, 1.4)*(0.45 + 0.55*r), -1e4, 11, 1e9]; }
+  if (x > 9000) { const dd = x - 9000; let g, wl = -1e4, m = 10;
+    if (dd < 40) { g = FIELD + 0.3 + 1.2*(1 - Math.abs(dd - 20)/20); m = 16; }
+    else if (dd < 600) { g = 0.65; m = 9; if (vnoise(x/90, z/90) > 0.72) { g = 0.3; wl = 0.5; m = 8; } }
+    else if (dd < 2500) { g = 0.6; const n = fbm(x/420, z/420 + dd/900); if (Math.abs(n - 0.5) < 0.004 + 0.012*dd/2500) { g = -0.4; wl = 0.05; m = 8; } }
+    else if (dd < 2900) { g = 0.2 - (dd - 2500)/400*0.7; wl = 0; m = 8; } else { g = -0.5 - (dd - 2900)*0.004; wl = 0; m = 8; }
+    return [g, wl, m, 1e9]; }
+  const l = toL(x, z), dc = l[1] - rTc(l[0]), adc = Math.abs(dc), lev = 0.8*(1 - smooth(40, 300, adc));
+  let e = 1e9, ii = -1;
+  for (let i = 0; i < 7; i++) { const I = ISL[i]; const qx = (l[0]-I[0])/I[2], qy = (l[1]-I[1])/I[3]; if (qx*qx + qy*qy < 2.6) { const ei = islE(x, z, l, i); if (ei < e) { e = ei; ii = i; } } }
+  let g, wl = -1e4, m = 0;
+  if (e < 0) { const Fi = FIELD + 0.3 + 0.5*lev; g = Fi;
+    if (!(ii === 0 && Math.hypot(x + 1500, z - 21300) < 170)) { const w = warpW(x, z); const v = vor((x + w[0])/CELL, (z + w[1])/CELL); const bd = v[0]*CELL;
+      if (bd < 1.3) { g = Fi - 1 + Math.min(1, bd*0.85); wl = Fi - 0.5; m = 8; } }
+  } else {
+    let ridge = fbm(x/2600 + 11, z/2600 + 11) + clamp((-x - 15000)/40000, 0, 0.3), wetv = fbm(x/900 + 3, z/900 + 3);
+    const creekOn = l[1] < rTc(l[0]) - 60 && l[1] > -14000, kd = creekOn ? Math.abs(l[0] - kSc(l[1])) : 1e4;
+    wetv += 0.12*(1 - smooth(0, 700, Math.min(adc, kd)));
+    const fn = Math.hypot((x + 5800)/6000, (z - 16800)/5000) + 0.3*(fbm(x/1500, z/1500) - 0.5), inFN = 1 - smooth(0.85, 1.05, fn);
+    ridge -= 0.45*inFN; const carrT = 0.53 + 0.15*inFN; const mere = fbm(x/380 + 5, z/380 + 5);
+    if (Math.hypot((l[0] - 7300)/1800, (l[1] + 1700)/700) + 0.3*(fbm(x/500, z/500) - 0.5) < 1) ridge = 1;
+    if (Math.hypot((l[0] - 1800)/1000, (l[1] + 1900)/900) + 0.3*(fbm(x/450 + 2, z/450 + 2) - 0.5) < 1) { wetv = 0.75; ridge = 0; }
+    ridge += FOREST; g = FIELD - 0.2 + lev; m = 9;
+    if (ridge > 0.55) { g = FIELD + 0.5 + 2.5*smooth(0.55, 0.75, ridge) + lev; m = 14; }
+    else if (wetv > carrT) { g = FIELD - 0.3 + lev; m = 13; if (vnoise(x/45, z/45) < 0.18) { g = FIELD - 0.6; wl = FIELD - 0.25; m = 8; } }
+    else if (mere < 0.29 + 0.05*inFN && lev < 0.4) { g = FIELD - 0.9; wl = FIELD - 0.25; m = 8; }
+    const qM = Math.hypot((x + 2980)/450, (z - 19430)/260) + 0.35*(fbm(x/160, z/160) - 0.5);
+    if (qM < 1) { g = FIELD - 1.0; wl = FIELD - 0.25; m = 8; } else if (qM < 1.6 && islE(x, z, l, 0) < 400) m = 16;
+    if (creekOn && kd < 4.5) { g = FIELD - 1.2; wl = FIELD - 0.25; m = 8; }
+  }
+  { const I = ISL[0], e0 = islE(x, z, l, 0); const k = smooth(0.25, -0.05, (l[1] - I[1])/I[3]) * (1 - smooth(0.2, 0.4, (l[0] - I[0])/I[2]));
+    if (k > 0.3 && e0 > 0 && e0 < 45 && wl < g) m = 16;
+    if (k > 0 && Math.abs(e0) < 30) { const hd = FIELD + 0.3 + DIKE*k - Math.max(0, Math.abs(e0) - 2)/3; if (hd > g + 0.02) { g = hd; wl = -1e4; m = (Math.abs(e0) < 1.3 && k > 0.6) ? 7 : 6; } } }
+  const hw = clamp(30 + 0.0015*l[0], 25, 45), u = dc/hw*Math.sign(rCurv(l[0]));
+  if (adc < hw) { wl = FIELD - 0.2; const dep = 2.8*(1 - smooth(-0.2, 1, u))*smooth(-1, -0.85, u) + 0.25*(1 - smooth(0.6, 1, u)); g = wl - Math.max(dep, 0.05); m = 8; }
+  else if (u > 0 && adc < hw*1.7) { g = FIELD - 0.15 + 0.2*(adc/hw - 1); wl = -1e4; m = 8; }
+  return [g, wl, m, e];
 }
 
 // ---------------------------------------------------------------- moods (design reference values from world/regions/flauma.md)
 const hex = (h) => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i+2), 16)/255, 2.2));
 const sunDir = (az, alt) => { az *= Math.PI/180; alt *= Math.PI/180; return [Math.sin(az)*Math.cos(alt), Math.sin(alt), -Math.cos(az)*Math.cos(alt)]; };
 const MOODS = {
-  golden: { name: 'golden afternoon (clear spell)', sun: sunDir(250, 14), sunCol: hex('#FFD9A0').map(v=>v*3.2), amb: 0.55,
+  golden: { name: 'golden afternoon (clear spell)', sun: [285, 17.5], sunCol: hex('#FFD9A0').map(v=>v*3.2), amb: 0.55,
             zen: hex('#6F93BE'), hor: hex('#C9CFD0'), vis: 10000, mist: 0, cloud: 0.15, exp: 1.0, wind: 270, windSpeed: 6 },
-  grey:   { name: 'grey day (low cloud, base ~450 m)', sun: sunDir(200, 35), sunCol: [0.25, 0.25, 0.25], amb: 1.25,
+  grey:   { name: 'grey day (low cloud, base ~450 m)', sun: [200, 35], sunCol: [0.25, 0.25, 0.25], amb: 1.25,
             zen: hex('#9DA3A6'), hor: hex('#A9AEB0'), vis: 2500, mist: 0, cloud: 1.0, exp: 1.05, wind: 225, windSpeed: 7 },
-  mist:   { name: 'misty morning (radiation mist, sun ENE)', sun: sunDir(65, 6), sunCol: hex('#F2D7B0').map(v=>v*2.4), amb: 0.8,
+  mist:   { name: 'misty morning (radiation mist, sun ENE)', sun: [58, 4], sunCol: hex('#F2D7B0').map(v=>v*2.4), amb: 0.8,
             zen: hex('#8FA9C4'), hor: hex('#D9D6CC'), vis: 8000, mist: 1, cloud: 0.05, exp: 1.0, wind: 90, windSpeed: 1 },
-  bright: { name: 'bright overcast with breaks', sun: sunDir(215, 40), sunCol: hex('#FFF1DC').map(v=>v*1.4), amb: 0.95,
-            zen: hex('#8FA4B8'), hor: hex('#B9BEBF'), vis: 5000, mist: 0, cloud: 0.6, exp: 1.0, wind: 250, windSpeed: 5 },
+  bright: { name: 'bright overcast with breaks', sun: [215, 40], sunCol: hex('#FFF1DC').map(v=>v*1.4), amb: 0.95,
+            zen: hex('#8FA4B8'), hor: hex('#B9BEBF'), vis: 12000, mist: 0, cloud: 0.6, exp: 1.0, wind: 250, windSpeed: 5 },
 };
 const MOOD_KEYS = Object.keys(MOODS);
-// ---------------------------------------------------------------- viewpoints (prototype metres; see the build spec for the real sites)
-// heading: degrees clockwise from north (-z); pitch: degrees up
+// ---------------------------------------------------------------- viewpoints (build spec section G; VP5 is a stand-in site)
+// heading: degrees clockwise from north (-z); pitch: degrees up; snap: dike | shallow | dry | none
 const VPS = {
-  1: { name: 'VP1 Dike to the horizon (D1, looking east)', p: [-13800, 11822], head: 90, pitch: 4, mood: 'golden' },
-  2: { name: 'VP2 Mill walk on D2 (grain left, flax right)', p: [-10001, 13200], head: 0, pitch: 3, mood: 'grey' },
-  3: { name: 'VP3 Misty morning from D3 (looking ENE)', p: [-11000, 16378], head: 65, pitch: 1, mood: 'mist' },
-  4: { name: 'VP4 Ditch into the marsh tract (STAND-IN site)', p: [-4545, 13991], head: 85, pitch: -9, mood: 'grey', eye: 1.7 },
-  5: { name: 'VP5 Sea dike over the salt marsh (STAND-IN site)', p: [3000, 13000], head: 95, pitch: 1, mood: 'golden' },
-  6: { name: 'VP6 Wading at the river edge, looking upstream to the range (STAND-IN site)', p: [-29450, 22932], head: 262, pitch: 1, mood: 'bright' },
+  0: { name: 'Overview from 2.5 km up (not a build viewpoint)', p: [-2600, 27500], head: 5, pitch: -38, mood: 'bright', alt: 2500, snap: 'none' },
+  1: { name: 'VP1 Over the wild fen (RD1, looking NW)', p: [-2670, 19760], head: 315, pitch: 3, mood: 'golden', sun: [285, 17.5], snap: 'dike' },
+  2: { name: 'VP2 The farm island and its mill (looking NW to M1)', p: [-1994, 20245], head: 320, pitch: 2, mood: 'grey', snap: 'field' },
+  3: { name: 'VP3 Misty morning on the ring dike (RD1, looking NNE to M2)', p: [-3200, 20390], head: 30, pitch: 1, mood: 'mist', sun: [58, 4], snap: 'dike' },
+  4: { name: 'VP4 The forest edge (W1 against the fields)', p: [-760, 19460], head: 325, pitch: 4, mood: 'bright', sun: [255, 41], snap: 'field' },
+  5: { name: 'VP5 Salt marsh from the shore ridge (STAND-IN site)', p: [9020, 15000], head: 95, pitch: 1, mood: 'golden', sun: [296, 9], snap: 'none' },
+  6: { name: 'VP6 Wading in R3, looking upstream into the wild', p: [-3800, 24000], head: 228, pitch: 1, mood: 'bright', sun: [152, 60], snap: 'shallow' },
 };
 
 // ---------------------------------------------------------------- GL setup
@@ -201,7 +252,7 @@ const gl = cv.getContext('webgl2', { antialias: true, preserveDrawingBuffer: tru
 if (!gl) { document.getElementById('hud').textContent = 'WebGL2 not available'; throw new Error('no webgl2'); }
 gl.getExtension('OES_element_index_uint');
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { const l = gl.getShaderInfoLog(s); document.getElementById('hud').textContent = l; throw new Error(l); } return s; }
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { const l = gl.getShaderInfoLog(s); document.getElementById('hud').textContent = l; console.log(l); throw new Error(l); } return s; }
 function prog(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
 
@@ -217,8 +268,8 @@ vec3 skyCol(vec3 d){
 }
 vec3 mistOnly(vec3 col, vec3 rel, float camY){
   float dist = length(rel); vec3 d = rel / max(dist, 1e-3);
-  if (uMist > 0.0) { // exponential height mist above FIELD level, scale height 3.5 m
-    float H = 1.6, rho = 1.0/22.0, y0 = camY - FIELD, dy = rel.y;
+  if (uMist > 0.0) { // exponential height mist above field level
+    float H = 1.6, rho = 1.0/22.0, y0 = camY - 1.0, dy = rel.y;
     float k = abs(dy) < 1e-3 ? 1.0 : (1.0 - exp(-dy/H)) / (dy/H);
     float tau = rho * dist * exp(-y0/H) * k;
     float sd = max(dot(d, uSun), 0.0);
@@ -236,7 +287,7 @@ vec3 atmos(vec3 col, vec3 rel, float camY){
 vec3 tone(vec3 c){ c *= uExp; c = (c*(2.51*c + 0.03)) / (c*(2.43*c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0/2.2)); }
 `;
 
-// terrain: camera-centred exponential polar grid
+// terrain: camera-centred exponential polar grid; plants and forest canopy are a height offset
 const TVS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec2 aPolar; // r, theta
@@ -248,7 +299,8 @@ void main(){
   vec2 p = uGridC + l;
   float wl, m, crop, sid; float h = world(p, wl, m, crop, sid);
   vec2 rel = p - uCamXZ; float dist = length(rel);
-  float y = h + crop * (1.0 - smoothstep(180.0, 320.0, dist));
+  bool keep = crop > 4.0 || m == 9.0 || m == 17.0;           // trees, reeds and scrub keep their height at all distances
+  float y = h + crop * (keep ? 1.0 : 1.0 - smoothstep(180.0, 320.0, dist)) * (crop > 4.0 ? 1.0 : smoothstep(2.0, 14.0, dist)); // greybox: no plant spikes at the lens
   float water = 0.0; if (wl > h + 0.01) { y = wl; water = 1.0; }
   vY = y;
   float drop = dot(rel, rel) / (2.0 * ${R_EARTH.toFixed(1)});
@@ -263,51 +315,45 @@ ${ATMOS}
 in vec3 vRel; in vec2 vP; in float vWater; in float vY; out vec4 o;
 vec3 C(int i){
   // reference albedos (sRGB hex from the region spec), linearised
-  vec3 t[13] = vec3[13](vec3(0x6E,0x7B,0x45), vec3(0x8A,0x9A,0x4E), vec3(0xC9,0xA8,0x5A), vec3(0x8F,0xA3,0xC8), vec3(0x6F,0x8C,0x5A),
+  vec3 t[18] = vec3[18](vec3(0x6E,0x7B,0x45), vec3(0x8A,0x9A,0x4E), vec3(0xC9,0xA8,0x5A), vec3(0x8F,0xA3,0xC8), vec3(0x6F,0x8C,0x5A),
     vec3(0xB9,0xA4,0x7A), vec3(0x7A,0x80,0x50), vec3(0x7A,0x6A,0x55), vec3(0x5A,0x50,0x45), vec3(0x7C,0x8A,0x4C), vec3(0x6D,0x7A,0x4F),
-    vec3(0x6C,0x6A,0x66), vec3(0x5E,0x70,0x38));
+    vec3(0x6C,0x6A,0x66), vec3(0x5E,0x70,0x38), vec3(0x4F,0x5E,0x36), vec3(0x4A,0x5A,0x2E), vec3(0x5A,0x6B,0x32), vec3(0x6B,0x74,0x40), vec3(0x4E,0x5A,0x34));
   return pow(t[i]/255.0, vec3(2.2));
 }
 void main(){
   float wl, m, crop, sid; float h = world(vP, wl, m, crop, sid);
+  float bd = gBd, wt = gWT;
   vec3 n = normalize(cross(dFdx(vRel), dFdy(vRel))); if (n.y < 0.0) n = -n;
-  vec2 fw = fwidth(vP); float fwz = max(fw.y, 1e-3);
+  vec2 fw = fwidth(vP); float fwz = max(max(fw.x, fw.y), 1e-3);
   float dist = length(vRel); vec3 v = vRel / dist;
-  vec3 col;
-  bool isWater = vWater > 0.5 || (wl > h + 0.01);
-  vec3 base = C(int(m));
-  if (int(m) == 3) base = mix(base, C(4), 0.55); // flax blue is a haze over green stems
-  base *= 0.9 + 0.2*vnoise(vP/7.0);
-  // far field: strips average toward the mean field colour, ditch lines by box-filtered coverage
-  float W = uStrip; float far = smoothstep(0.25*W, 1.2*W, fwz);
-  bool fieldy = int(m) <= 5;
-  if (fieldy) base = mix(base, 0.45*C(0) + 0.15*C(1) + 0.12*C(2) + 0.08*C(3) + 0.2*C(5), far);
+  bool isWater = wl > h + 0.01;                               // per fragment: vertex flags smear ditches over fields
+  int mi = int(m);
+  vec3 base = C(mi);
+  if (mi == 3) base = mix(base, C(4), 0.55);                  // flax blue is a haze over green stems
+  if (mi == 9) base = mix(base, pow(vec3(0x7A,0x5E,0x4E)/255.0, vec3(2.2)), 0.25*vnoise(vP/6.0)); // reed plumes
+  if (mi >= 13 && mi <= 15) base *= 0.65 + 0.6*vnoise(vP/(mi == 13 ? 6.0 : 9.0));                    // tree crowns
+  else base *= 0.9 + 0.2*vnoise(vP/7.0);
+  bool fieldy = mi <= 5 || mi == 12 || mi == 16;
+  if (fieldy && bd < 1e3) base = mix(base, 0.45*C(0) + 0.15*C(1) + 0.12*C(2) + 0.08*C(3) + 0.2*C(5), smoothstep(25.0, 90.0, fwz));
   float cov = 0.0;
-  if (fieldy && !isWater) {
-    float uz = vP.y - (11800.0 + 4600.0*floor((vP.y - 11800.0)/4600.0)) - 40.0;
-    float a = uz - fwz*0.5, b = uz + fwz*0.5;
-    float Fa = floor(a/W)*2.6 + min(mod(a, W), 2.6), Fb = floor(b/W)*2.6 + min(mod(b, W), 2.6);
-    cov = clamp((Fb - Fa)/fwz, 0.0, 1.0) * smoothstep(1.5, 4.0, fwz);
-  }
+  if (bd < 1e3 && !isWater) { float aa = max(fwz, 0.4); cov = clamp((1.3 + 0.5*aa - bd)/aa, 0.0, 1.0) * min(1.0, 2.6/aa) * smoothstep(1.0, 3.0, fwz); }
   float sunL = max(dot(n, uSun), 0.0);
   vec3 lit = base * (uSunCol * sunL + uAmb * mix(uHor, uZen, 0.5*n.y + 0.5) * 1.3);
+  if (crop > 4.0) lit *= 0.55 + 0.45*clamp(n.y, 0.0, 1.0);    // crude self-shadowing of canopy sides
   if (isWater || cov > 0.0) {
     vec3 rd = reflect(v, vec3(0, 1, 0));
     float fr = 0.03 + 0.97*pow(1.0 - max(-v.y, 0.0), 5.0);
-    vec3 deep = (int(m) == 8 && wl > FIELD + 0.5) ? pow(vec3(0x79,0x74,0x5F)/255.0, vec3(2.2)) : pow(vec3(0x4F,0x5A,0x58)/255.0, vec3(2.2));
-    if (wl < 0.6 && wl > -1.0 && vP.x > 2900.0) deep = pow(vec3(0x5D,0x6E,0x72)/255.0, vec3(2.2));
+    vec3 deep = wt > 1.5 && wt < 2.5 ? pow(vec3(0x79,0x74,0x5F)/255.0, vec3(2.2)) : wt > 2.5 ? pow(vec3(0x5D,0x6E,0x72)/255.0, vec3(2.2)) : pow(vec3(0x3B,0x3A,0x30)/255.0, vec3(2.2));
     vec3 wc = mix(deep * uAmb * 0.8, skyCol(rd), fr) + uSunCol * pow(max(dot(rd, uSun), 0.0), 300.0) * 2.0;
     lit = isWater ? wc : mix(lit, wc, cov);
   }
-  col = atmos(lit, vRel, uCamY);
-  o = vec4(tone(col), 1.0);
+  o = vec4(tone(atmos(lit, vRel, uCamY)), 1.0);
 }`;
 // sky: full-screen triangle
 const SVS = `#version 300 es
 precision highp float; out vec2 vN; void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2)*2.0-1.0; vN = p; gl_Position = vec4(p, 1.0, 1.0); }`;
 const SFS = `#version 300 es
 precision highp float; precision highp int;
-const float FIELD = 1.0;
 uint h2(ivec2 c){ uint x = uint(c.x + 100000) * 1664525u ^ uint(c.y + 100000) * 1013904223u;
   x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
 float hf(ivec2 c){ return float(h2(c) & 0xffffffu) / 16777216.0; }
@@ -319,7 +365,7 @@ uniform mat4 uInvVP; in vec2 vN; out vec4 o;
 void main(){
   vec4 w = uInvVP * vec4(vN, 1.0, 1.0); vec3 d = normalize(w.xyz / w.w);
   vec3 c = skyCol(d);
-  if (d.y > 0.0) { // cloud deck at 450 m (grey) or high thin cloud
+  if (d.y > 0.0) {
     float hgt = uCloud > 0.5 ? 450.0 : 6000.0;
     vec2 cp = d.xz / d.y * hgt;
     float n = fbm(cp / (uCloud > 0.5 ? 900.0 : 2500.0));
@@ -330,7 +376,7 @@ void main(){
   c = mistOnly(c, d * 20000.0, uCamY);
   o = vec4(tone(c), 1.0);
 }`;
-// mills: instanced unit boxes
+// mills and willows: instanced unit boxes
 const MVS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
@@ -347,7 +393,6 @@ void main(){
 }`;
 const MFS = `#version 300 es
 precision highp float;
-const float FIELD = 1.0;
 ${ATMOS}
 in vec3 vRel; in vec3 vN; in vec3 vCol; out vec4 o;
 void main(){
@@ -360,7 +405,7 @@ void main(){
 const pT = prog(TVS, TFS), pS = prog(SVS, SFS), pM = prog(MVS, MFS);
 
 // polar grid: exponential rings (constant aspect cells), 512 segments
-const SEG = 512, K = 2*Math.PI/SEG; const RINGS = Math.ceil(Math.log(48000/0.4)/K);
+const SEG = +(Q.get('seg') || 1024), K = 2*Math.PI/SEG; const RINGS = Math.ceil(Math.log(48000/0.4)/K);
 const polar = new Float32Array((RINGS+1)*SEG*2);
 for (let i = 0; i <= RINGS; i++) for (let j = 0; j < SEG; j++) { const o = (i*SEG + j)*2; polar[o] = 0.4*(Math.exp(K*i) - 1); polar[o+1] = j*K; }
 const idx = new Uint32Array(RINGS*SEG*6); let q = 0;
@@ -371,57 +416,94 @@ gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 
 buf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
 const NIDX = idx.length;
 
-// unit cube for mills
+// unit cube
 const cubeV = [], cubeI = [];
 [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach((n, f) => {
   const u = n[0] ? [0,1,0] : [1,0,0]; const w = [n[1]*u[2]-n[2]*u[1], n[2]*u[0]-n[0]*u[2], n[0]*u[1]-n[1]*u[0]]; const b = cubeV.length/6;
   for (const [s, t] of [[-1,-1],[1,-1],[1,1],[-1,1]]) cubeV.push(n[0]*.5+u[0]*s*.5+w[0]*t*.5, n[1]*.5+u[1]*s*.5+w[1]*t*.5, n[2]*.5+u[2]*s*.5+w[2]*t*.5, ...n);
-  cubeI.push(b, b+1, b+2, b, b+2, b+3, b, b+2, b+1, b, b+3, b+2); // both windings (greybox, no culling)
+  cubeI.push(b, b+1, b+2, b, b+2, b+3, b, b+2, b+1, b, b+3, b+2);
 });
 const vaoM = gl.createVertexArray(); gl.bindVertexArray(vaoM);
 buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cubeV), gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
 gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
 buf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(cubeI), gl.STATIC_DRAW);
-const MAXBOX = 4000, inst = new Float32Array(MAXBOX*15); const instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+const MAXBOX = 12000, inst = new Float32Array(MAXBOX*15); const instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
 gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW);
 for (let k = 0; k < 4; k++) { gl.enableVertexAttribArray(2+k); gl.vertexAttribPointer(2+k, k < 3 ? 4 : 3, gl.FLOAT, false, 60, k*16); gl.vertexAttribDivisor(2+k, 1); }
 
-// ---------------------------------------------------------------- mills
-// post mill (P), drainage mill (D). Fixed showcase mills M1-M5 plus generated ones on the dike grid.
+// ---------------------------------------------------------------- snapping helpers
+const SNAP_OFFS = []; for (let dz = -300; dz <= 300; dz += 3) for (let dx = -300; dx <= 300; dx += 3) { const d = Math.hypot(dx, dz); if (d <= 300) SNAP_OFFS.push([dx, dz, d]); }
+SNAP_OFFS.sort((a, b) => a[2] - b[2]);
+function snap(x, z, kind) {
+  if (kind === 'none') return [x, z];
+  let best = null, bd = 1e9;
+  for (const [dx, dz, d] of SNAP_OFFS) { if (best) break;
+    const [g, wl, m] = worldJS(x + dx, z + dz);
+    const e = worldJS(x + dx, z + dz)[3];
+    let ok = kind === 'dike' ? m === 7 : kind === 'shallow' ? (wl - g > 0.4 && wl - g < 0.6) : kind === 'field' ? (m !== 8 && wl < g && e < -30) : (m !== 8 && wl < g);
+    if (ok && WILLOWS.some(w => Math.abs(w.x - x - dx) < 6 && Math.abs(w.z - z - dz) < 6)) ok = false;
+    if (ok && kind === 'shallow') for (let a = 0; a < 8 && ok; a++) { const r = worldJS(x + dx + 9*Math.cos(a*0.785), z + dz + 9*Math.sin(a*0.785)); if (r[1] < r[0] && r[2] !== 8) ok = false; }
+    if (ok) { bd = d; best = [x + dx, z + dz]; }
+  }
+  return best || [x, z];
+}
+// ---------------------------------------------------------------- mills (P14-3 accepted: post mills and drainage mills)
 let MILLS = [];
 function buildMills() {
+  const m2 = snap(-3050, 20150, 'dike');
   MILLS = [
-    { t: 'P', x: -13250, z: 11830, name: 'M1' }, { t: 'P', x: -11900, z: 11830, name: 'M2' }, { t: 'D', x: -10420, z: 11830, name: 'M3' },
-    { t: 'P', x: -9992, z: 13080, name: 'M4' }, { t: 'P', x: -10150, z: 16370, name: 'M5' },
+    { t: 'P', x: -2200, z: 20000, name: 'M1' }, { t: 'D', x: m2[0], z: m2[1], name: 'M2' }, { t: 'P', x: -1900, z: 21050, name: 'M3' },
   ];
-  const dens = S.mills;
-  for (let row = -3; row <= 3; row++) {
-    const zl = 11800 + 4600*row, off = row === 0 ? 0 : Math.floor(hf(row, 7)*5000);
-    for (let col = -6; col <= 4; col++) {
-      const x0 = -15000 + off + 5000*col;
-      const cand = [];
-      cand.push({ t: 'D', x: x0 + 5000 - 300, z: zl + 4600 + 12 });           // outlet of unit (col,row) on its south dike
-      for (let k = 0; k < 3; k++) cand.push({ t: 'P', x: x0 + 700 + hf(col*13 + k, row*7 + 1)*3600, z: zl + 12 });
-      cand.push({ t: 'P', x: x0 + 8, z: zl + 600 + hf(col, row + 40)*3400 });  // on the north-south dike
-      for (const c of cand) {
-        if (c.x < -34000 || c.x > 2500) continue;
-        if (Math.abs(c.z - 23300) < 900) continue;
-        if (Math.hypot(c.x + 2500, (c.z - 14000)/0.7) < 2600) continue;
-        if (hf(Math.floor(c.x), Math.floor(c.z)) > 0.45*dens + (c.t === 'D' ? 0.4 : 0)) continue;
-        if (MILLS.some(m => Math.hypot(m.x - c.x, m.z - c.z) < 300)) continue;
-        MILLS.push(c);
+  for (let i = 1; i < 7; i++) { const I = ISL[i]; const c = fromL(I[0] + 0.15*I[2], I[1]); MILLS.push({ t: 'P', x: c[0], z: c[1], name: 'F' + (i + 1) }); }
+  MILLS.forEach((m, i) => { m.ground = worldJS(m.x, m.z)[0]; m.still = false; m.phase = hf(i, 5)*6.28; m.rpm = 9 + hf(i, 6)*4; });
+}
+// ---------------------------------------------------------------- pollard willows along about one ditch in four (P14-10 accepted)
+let WILLOWS = [];
+function buildWillows() {
+  WILLOWS = [];
+  const islands = [[0, [-4300, 18400, 300, 22800]], [1, [-10200, 12300, -7800, 14700]]];
+  for (const [ii, [x0, z0, x1, z1]] of islands) {
+    for (let cy = Math.floor(z0/CELL); cy <= Math.ceil(z1/CELL); cy++) for (let cx = Math.floor(x0/CELL); cx <= Math.ceil(x1/CELL); cx++) {
+      const oa = siteO(cx, cy), A = [cx + oa[0], cy + oa[1]];
+      for (const [nx, ny] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+        const bx = cx + nx, by = cy + ny; const pairH = hf(cx*7 + bx*13 + 500, cy*11 + by*3 + 900);
+        if (pairH > 0.25) continue;
+        const ob = siteO(bx, by), B = [bx + ob[0], by + ob[1]];
+        const mid = [(A[0] + B[0])/2, (A[1] + B[1])/2], L = Math.hypot(B[0] - A[0], B[1] - A[1]), dir = [-(B[1] - A[1])/L, (B[0] - A[0])/L];
+        const side = pairH < 0.125 ? A : B, step = 8.5/CELL;
+        for (let k = -14; k <= 14; k++) {
+          const q = [mid[0] + dir[0]*k*step, mid[1] + dir[1]*k*step];
+          const v = vor(q[0], q[1]); const c1 = v[1] === cx && v[2] === cy, c2 = v[1] === bx && v[2] === by; if (!(c1 || c2) || v[0] > 0.02) continue;
+          const sd = Math.hypot(side[0] - q[0], side[1] - q[1]); const qq = [q[0] + (side[0] - q[0])/sd*4/CELL, q[1] + (side[1] - q[1])/sd*4/CELL];
+          let px = qq[0]*CELL, pz = qq[1]*CELL; const w = warpW(px, pz); px -= w[0]; pz -= w[1];
+          if (hf(Math.floor(px), Math.floor(pz)) > 0.85) continue;
+          const [g, wl, m, e] = worldJS(px, pz); if (m === 8 || e > -40 || (ii === 0 && Math.hypot(px + 1500, pz - 21300) < 180)) continue;
+          WILLOWS.push({ x: px, z: pz, g, s: 0.85 + 0.3*hf(Math.floor(px*3), Math.floor(pz*3)), r: hf(Math.floor(pz), Math.floor(px))*6.28 });
+        }
       }
     }
   }
-  MILLS.forEach((m, i) => { m.ground = worldJS(m.x, m.z)[0]; m.still = m.name ? false : hf(i, 99) < 0.25; m.phase = hf(i, 5)*6.28; m.rpm = 9 + hf(i, 6)*4; });
 }
-buildMills();
+// ---------------------------------------------------------------- land-cover share around F1 (24 x 24 km), printed in the panel
+let SHARE = '';
+function landShare() {
+  const c = { farm: 0, forest: 0, carr: 0, open: 0, water: 0, other: 0 }; let n = 0;
+  for (let j = 0; j < 97; j++) for (let i = 0; i < 97; i++) {
+    const x = -14000 + i*250, z = 8500 + j*250; if (x > 9000 || x < -36000) continue; n++;
+    const [g, wl, m, e] = worldJS(x, z);
+    if (e < 0) c.farm++; else if (m === 14) c.forest++; else if (m === 13) c.carr++; else if (wl > g) c.water++; else if (m === 9 || m === 16) c.open++; else c.other++;
+  }
+  const P = k => Math.round(100*c[k]/n);
+  SHARE = `24 x 24 km around F1: farm ${P('farm')}%, oak/beech ${P('forest')}%, alder carr ${P('carr')}%, open fen/reed ${P('open')}%, open water ${P('water')}%, dikes/banks ${P('other')}%`;
+}
+function rebuild() { buildMills(); buildWillows(); landShare(); }
+rebuild();
+
 let nBox = 0;
-function box(cx, cy, cz, sx, sy, sz, rotX, rotY, col) { // rotation about x (sails) then about y
+function box(cx, cy, cz, sx, sy, sz, rotX, rotY, col) {
   if (nBox >= MAXBOX) return; const o = nBox++*15;
   const cxr = Math.cos(rotX), sxr = Math.sin(rotX), cyr = Math.cos(rotY), syr = Math.sin(rotY);
-  // M = Ry * Rx * S ; columns
   const c0 = [sx*cyr, 0, -sx*syr], c1 = [sy*(syr*sxr), sy*cxr, sy*(cyr*sxr)], c2 = [sz*(syr*cxr), -sz*sxr, sz*(cyr*cxr)];
   inst[o] = c0[0]; inst[o+1] = c0[1]; inst[o+2] = c0[2]; inst[o+3] = cx;
   inst[o+4] = c1[0]; inst[o+5] = c1[1]; inst[o+6] = c1[2]; inst[o+7] = cy;
@@ -429,56 +511,65 @@ function box(cx, cy, cz, sx, sy, sz, rotX, rotY, col) { // rotation about x (sai
   inst[o+12] = col[0]; inst[o+13] = col[1]; inst[o+14] = col[2];
 }
 const TIM = [0x5E/255, 0x52/255, 0x48/255], DARK = [0x4A/255, 0x3B/255, 0x2E/255], CLOTH = [0xC9/255, 0xBE/255, 0xA4/255], THATCH = [0x6B/255, 0x5E/255, 0x4C/255];
+const WIL = [0x8A/255, 0x96/255, 0x70/255], EARTH = [0x6A/255, 0x70/255, 0x48/255];
 function buildBoxes(cam, t) {
   nBox = 0;
   const M = MOODS[S.mood] || MOODS.golden, az = M.wind*Math.PI/180;
-  const th = Math.atan2(-Math.cos(az), -Math.sin(az)), ct = Math.cos(th), st = Math.sin(th); // mills turn into the wind
+  const th = Math.atan2(-Math.cos(az), -Math.sin(az)), ct = Math.cos(th), st = Math.sin(th);
+  for (const w of WILLOWS) {
+    const rx = w.x - cam[0], rz = w.z - cam[2]; if (rx*rx + rz*rz > 2500*2500) continue; const y0 = w.g - cam[1];
+    box(rx, y0 + 1.25*w.s, rz, 0.55, 2.5*w.s, 0.55, 0, w.r, DARK);
+    box(rx, y0 + (2.5 + 1.6)*w.s, rz, 3.6*w.s, 3.2*w.s, 3.6*w.s, 0, w.r, WIL);
+  }
   for (const m of MILLS) {
     const rx = m.x - cam[0], rz = m.z - cam[2], d = Math.hypot(rx, rz); if (d > 16000) continue;
     const y0 = m.ground - cam[1];
     const calm = M.windSpeed < 3, still = m.still || calm;
-    const a = still ? Math.PI/4 : m.phase + t*m.rpm*(M.windSpeed/7)/60*2*Math.PI; // sail angle
+    const a = still ? Math.PI/4 : m.phase + t*m.rpm*(M.windSpeed/7)/60*2*Math.PI;
     const B = (lx, ly, lz, sx, sy, sz, rotX, yawExtra, col) => box(rx + lx*ct + lz*st, y0 + ly, rz - lx*st + lz*ct, sx, sy, sz, rotX, th + (yawExtra || 0), col);
     if (m.t === 'P') {
-      B(0, 1.5, 0, 2.2, 3.0, 2.2, 0, 0, DARK);              // trestle and piers
-      B(0, 7.5, 0, 6.5, 9.0, 4.6, 0, 0, TIM);               // body, long axis along the wind
-      B(0, 12.6, 0, 6.7, 1.2, 3.2, 0, 0, THATCH);           // roof stand-in
-      B(5.5, 4.5, 0, 7.0, 0.3, 0.3, 0, 0, DARK);            // tail pole, leeward
+      box(rx, y0 + 0.6, rz, 16, 1.2, 16, 0, 0.3, EARTH);       // mound
+      B(0, 2.7, 0, 2.2, 3.0, 2.2, 0, 0, DARK);
+      B(0, 8.7, 0, 6.5, 9.0, 4.6, 0, 0, TIM);
+      B(0, 13.8, 0, 6.7, 1.2, 3.2, 0, 0, THATCH);
+      B(5.5, 5.7, 0, 7.0, 0.3, 0.3, 0, 0, DARK);
       const L = 11.5;
       for (let k = 0; k < 4; k++) { const ang = a + k*Math.PI/2;
-        B(-3.6, 10.5 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.35, L, 0.35, ang, 0, DARK);
-        B(-3.8, 10.5 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, still ? 1.8 : 2.0, ang, 0, still ? DARK : CLOTH); }
+        B(-3.6, 11.7 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.35, L, 0.35, ang, 0, DARK);
+        B(-3.8, 11.7 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, still ? 1.8 : 2.0, ang, 0, still ? DARK : CLOTH); }
     } else {
-      B(0, 3.0, 0, 5.5, 6.0, 5.5, 0, Math.PI/4 - th, THATCH); // pyramid base stand-in (fixed, does not turn)
-      B(0, 7.5, 0, 3.2, 3.2, 2.6, 0, 0, TIM);               // top body
+      B(0, 3.0, 0, 5.5, 6.0, 5.5, 0, Math.PI/4 - th, THATCH);
+      B(0, 7.5, 0, 3.2, 3.2, 2.6, 0, 0, TIM);
       const L = 8.5;
       for (let k = 0; k < 4; k++) { const ang = a + k*Math.PI/2;
         B(-1.8, 8.2 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.3, L, 0.3, ang, 0, DARK);
         if (!still) B(-2.0, 8.2 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, 1.6, ang, 0, CLOTH); }
-      box(rx + 4.0, y0 + 0.8, rz + 3.0, 1.2, 2.4, 3.5, 0, 0, DARK); // scoop wheel race
+      box(rx + 4.0, y0 + 0.8, rz + 3.0, 1.2, 2.4, 3.5, 0, 0, DARK);
     }
   }
 }
 
 // ---------------------------------------------------------------- camera and controls
-const cam = { p: [0, 0, 0], yaw: 0, pitch: 0, vy: 0 };
+const cam = { p: [0, 0, 0], yaw: 0, pitch: 0 };
+let SUN = MOODS.golden.sun;
 function gotoVP(n) {
   const v = VPS[n]; if (!v) return; S.vp = n;
-  let [x, z] = v.p;
-  if (v.riverDike) { // snap to the crown of the north river dike at this x
-    z = 23300 + 120*Math.sin(x/2500) - 520; }
+  const [x, z] = snap(v.p[0], v.p[1], v.snap);
   cam.p = [x, 0, z]; cam.yaw = v.head*Math.PI/180; cam.pitch = v.pitch*Math.PI/180;
-  const [g, wl] = worldJS(x, z); cam.p[1] = Math.max(g, wl) + (v.eye || 1.7);
+  const [g] = worldJS(x, z); cam.p[1] = v.alt || g + 1.7; // eye 1.7 m above the ground (or the river bed when wading)
+  S.fly = !!v.alt;
   if (!S.moodLocked) S.mood = v.mood;
+  SUN = v.sun || (MOODS[S.mood] || MOODS.golden).sun;
 }
-gotoVP(S.vp); if (Q.get('mood')) { S.mood = Q.get('mood'); S.moodLocked = true; }
+if (Q.get('mood')) { S.mood = Q.get('mood'); S.moodLocked = true; }
+gotoVP(S.vp);
+if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); cam.p = [c[0], c[2], c[1]]; cam.yaw = c[3]*Math.PI/180; cam.pitch = c[4]*Math.PI/180; S.fly = true; } // debug: ?cam=x,z,y,heading,pitch
 const keys = {};
 addEventListener('keydown', e => { keys[e.code] = true;
   if (e.code.startsWith('Digit')) { const n = +e.code.slice(5); if (VPS[n]) gotoVP(n); }
-  if (e.code === 'KeyT') { S.mood = MOOD_KEYS[(MOOD_KEYS.indexOf(S.mood) + 1) % MOOD_KEYS.length]; S.moodLocked = true; }
-  if (e.code === 'KeyG') { const w = [40, 55, 80]; S.strip = w[(w.indexOf(S.strip) + 1) % 3]; }
-  if (e.code === 'KeyK') { const w = [2.5, 3.5, 5]; S.dike = w[(w.indexOf(S.dike) + 1) % 3]; buildMills(); gotoVP(S.vp); }
-  if (e.code === 'KeyN') { const w = [0.5, 1, 2]; S.mills = w[(w.indexOf(S.mills) + 1) % 3]; buildMills(); }
+  if (e.code === 'KeyT') { S.mood = MOOD_KEYS[(MOOD_KEYS.indexOf(S.mood) + 1) % MOOD_KEYS.length]; S.moodLocked = true; SUN = MOODS[S.mood].sun; }
+  if (e.code === 'KeyG') { const w = [-0.08, 0, 0.08]; S.forest = w[(w.indexOf(S.forest) + 1) % 3]; FOREST = S.forest; rebuild(); }
+  if (e.code === 'KeyK') { const w = [1.5, 2.2, 3]; S.dike = w[(w.indexOf(S.dike) + 1) % 3]; DIKE = S.dike; rebuild(); gotoVP(S.vp); }
   if (e.code === 'KeyF') S.fly = !S.fly;
   if (e.code === 'KeyH') document.getElementById('hud').style.display = document.getElementById('hud').style.display === 'none' ? '' : 'none';
 });
@@ -506,24 +597,23 @@ function viewProj(aspect) {
 let last = performance.now(), t0 = last, frames = 0;
 function U(p, n) { return gl.getUniformLocation(p, n); }
 function setAtmos(p, M) {
-  gl.uniform3fv(U(p, 'uSun'), M.sun); gl.uniform3fv(U(p, 'uSunCol'), M.sunCol); gl.uniform3fv(U(p, 'uZen'), M.zen); gl.uniform3fv(U(p, 'uHor'), M.hor);
+  gl.uniform3fv(U(p, 'uSun'), sunDir(SUN[0], SUN[1])); gl.uniform3fv(U(p, 'uSunCol'), M.sunCol); gl.uniform3fv(U(p, 'uZen'), M.zen); gl.uniform3fv(U(p, 'uHor'), M.hor);
   gl.uniform1f(U(p, 'uAmb'), M.amb); gl.uniform1f(U(p, 'uVis'), M.vis); gl.uniform1f(U(p, 'uMist'), M.mist); gl.uniform1f(U(p, 'uCloud'), M.cloud);
   gl.uniform1f(U(p, 'uExp'), M.exp); gl.uniform1f(U(p, 'uCamY'), cam.p[1]);
 }
+const MAT = ['meadow', 'green grain', 'ripe grain', 'flax in bloom', 'flax', 'hay', 'dike grass', 'dike track', 'mud / water', 'reed', 'salt marsh', 'rock', 'ditch margin', 'alder carr', 'oak/beech wood', 'oak/beech wood', 'tussock sedge', 'scrub'];
 function frame(now) {
   const dt = Math.min(0.1, (now - last)/1000); last = now; frames++;
-  // movement
   const sp = S.fly ? (keys.ShiftLeft ? 150 : 60) : (keys.ShiftLeft ? 5 : 1.4);
   const fx = Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
   let mx = 0, mz = 0; if (keys.KeyW) { mx += fx; mz += fz; } if (keys.KeyS) { mx -= fx; mz -= fz; } if (keys.KeyD) { mx -= fz; mz += fx; } if (keys.KeyA) { mx += fz; mz -= fx; }
   const [g0, wl0] = worldJS(cam.p[0], cam.p[2]); const depth = wl0 - g0;
-  const wade = !S.fly && depth > 0.2 ? (depth > 1.4 ? 0.8/1.4 : 0.5) : 1; // swim 0.8 m/s, wade at half speed
+  const wade = !S.fly && depth > 0.2 ? (depth > 1.2 ? 0.8/1.4 : 0.5) : 1;
   cam.p[0] += mx*sp*dt*wade; cam.p[2] += mz*sp*dt*wade;
   if (S.fly) { if (keys.KeyE) cam.p[1] += sp*dt; if (keys.KeyQ) cam.p[1] -= sp*dt; }
-  const [g, wl] = worldJS(cam.p[0], cam.p[2]);
-  if (!S.fly) { const swim = wl - g > 1.4; cam.p[1] = swim ? wl + 0.3 : g + (VPS[S.vp].eye || 1.7); }
+  const [g, wl, mat] = worldJS(cam.p[0], cam.p[2]);
+  if (!S.fly) { const swim = wl - g > 1.2; cam.p[1] = swim ? wl + 0.3 : g + 1.7; }
   else cam.p[1] = Math.max(cam.p[1], Math.max(g, wl) + 0.5);
-  // resize
   const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.floor(cv.clientWidth*dpr), H = Math.floor(cv.clientHeight*dpr);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   gl.viewport(0, 0, W, H);
@@ -532,28 +622,25 @@ function frame(now) {
   gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.useProgram(pT); setAtmos(pT, M); gl.uniformMatrix4fv(U(pT, 'uVP'), false, VP);
   gl.uniform2f(U(pT, 'uCamXZ'), cam.p[0], cam.p[2]); gl.uniform2f(U(pT, 'uGridC'), Math.round(cam.p[0]*2)/2, Math.round(cam.p[2]*2)/2);
-  gl.uniform1f(U(pT, 'uCamYv'), cam.p[1]); gl.uniform1f(U(pT, 'uStrip'), S.strip); gl.uniform1f(U(pT, 'uDike'), S.dike);
+  gl.uniform1f(U(pT, 'uCamYv'), cam.p[1]); gl.uniform1f(U(pT, 'uDike'), S.dike); gl.uniform1f(U(pT, 'uForest'), S.forest);
   gl.bindVertexArray(vaoT); gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_INT, 0);
   buildBoxes(cam.p, (now - t0)/1000);
   gl.useProgram(pM); setAtmos(pM, M); gl.uniformMatrix4fv(U(pM, 'uVP'), false, VP);
   gl.bindVertexArray(vaoM); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst, 0, nBox*15);
   gl.drawElementsInstanced(gl.TRIANGLES, cubeI.length, gl.UNSIGNED_SHORT, 0, nBox);
-  // state panel
-  const dip = Math.sqrt(2*(cam.p[1] - FIELD)/R_EARTH); // horizon dip below level, radians
-  const horizonY = 0.5 + 0.5*Math.tan(-cam.pitch - dip)/ty; // fraction from the bottom... of the frame centre line
+  const dip = Math.sqrt(2*Math.max(0.1, cam.p[1] - FIELD)/R_EARTH);
   const sky = Math.round(Math.min(1, Math.max(0, 1 - (0.5 + 0.5*Math.tan(dip + cam.pitch)/ty)))*100);
-  const horizKm = (Math.sqrt(2*R_EARTH*Math.max(0.1, cam.p[1] - FIELD))/1000).toFixed(1);
-  const vis = MILLS.filter(m => Math.hypot(m.x - cam.p[0], m.z - cam.p[2]) < 9000).length;
+  const near = MILLS.map(m => [m.name, Math.round(Math.hypot(m.x - cam.p[0], m.z - cam.p[2]))]).filter(a => a[1] < 9000).map(a => a[0] + ' ' + a[1] + ' m').join(', ');
   document.getElementById('hud').innerHTML =
-`<b>PROTOTYPE, throwaway</b>  Flauma polders greybox (WORLD-14)
+`<b>PROTOTYPE, throwaway</b>  Flauma wild lowland + farm islands (WORLD-14, rev. 2)
 ${VPS[S.vp].name}
-mood: <b>${M.name}</b>   [T]
-strip width: <b>${S.strip} m</b> [G]   dike height: <b>${S.dike} m</b> [K]   mills: <b>x${S.mills}</b> [N]
-eye ${(cam.p[1] - FIELD).toFixed(1)} m above fields, horizon ~${horizKm} km, sky ~${sky}% of frame
-mills within 9 km: ${vis}   ${S.fly ? 'FLYING [F]' : (wl - g > 1.4 ? 'swimming' : wl - g > 0.2 ? 'wading' : 'walking')}
-pos x ${cam.p[0].toFixed(0)}  z ${cam.p[2].toFixed(0)}  heading ${((cam.yaw*180/Math.PI) % 360 + 360).toFixed(0) % 360}°
-1-6 viewpoints, WASD, mouse (click), Shift run, F fly (Q/E), H hide`;
-  if (S.shot && frames === 3) document.title = 'READY';
+mood: <b>${M.name}</b> [T]   forest: <b>${S.forest > 0 ? 'more' : S.forest < 0 ? 'less' : 'spec'}</b> [G]   ring dike: <b>${S.dike} m</b> [K]
+${SHARE}
+underfoot: ${MAT[mat] || '?'}   eye ${(cam.p[1] - g).toFixed(1)} m   sky ~${sky}% (flat-ground estimate)
+mills within 9 km: ${near || 'none'}   willows: ${WILLOWS.length}
+${S.fly ? 'FLYING [F]' : (wl - g > 1.2 ? 'swimming' : wl - g > 0.2 ? 'wading' : 'walking')}   pos x ${cam.p[0].toFixed(0)}  z ${cam.p[2].toFixed(0)}  heading ${(((cam.yaw*180/Math.PI) % 360 + 360) % 360).toFixed(0)}°
+1-6 viewpoints, 0 overview, WASD, mouse (click), Shift run, F fly (Q/E), H hide`;
+  if (S.shot && frames === 3) { document.title = 'READY'; window.__state = { pos: cam.p.map(Math.round), mills: MILLS.map(m => [m.name, Math.round(m.x), Math.round(m.z)]), share: SHARE, willows: WILLOWS.length }; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

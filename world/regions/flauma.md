@@ -1,5 +1,7 @@
 # Flauma
-> A vast, misty lowland of polders, canals and quarrelling free cities under a low grey sky, closed in the west by a rugged range full of old, empty dwarven halls.
+> A vast, misty, mostly wild lowland of reed, marsh and dense wet forest under a low grey sky, where quarrelling free cities and their crooked farmland lie like islands, closed in the west by a rugged range full of old, empty dwarven halls.
+
+(~~A vast, misty lowland of polders, canals and quarrelling free cities under a low grey sky, closed in the west by a rugged range full of old, empty dwarven halls.~~ superseded 2026-12-10 after the user's decision that the land is mostly wild.)
 
 Status: lore agreed with the user 2026-12-09 (requirements interview, `world/requirements/flauma.md`). Jira epic **WORLD-13**. The user's words are canon; anything marked **proposal** is not canon until the user accepts it. Detailed layout, viewpoints and build specs are added per story by `world-designer`.
 
@@ -25,78 +27,107 @@ Modelled on **medieval Flanders**, not a copy of it: Flanders has no mountains, 
 
 ## Terrain and geology
 - **The basin:** flat, low, swampy because it lies low (poor drainage, high water table, little evaporation), not because of heavy rain. Slow rivers from the mountains spread out and silt up as they cross it.
-- **Polders:** most of the basin is reclaimed land: flat fields cut by straight ditches and canals, held behind **dikes**, with many waterways.
-- **Wild marsh:** reed beds and marsh remain in patches among the polders and in a wide band along the inland sea shore, where it is salt marsh grazed by sheep.
+- ~~**Polders:** most of the basin is reclaimed land: flat fields cut by straight ditches and canals, held behind **dikes**, with many waterways.~~ superseded 2026-12-10 by the user:
+- **Mostly wild** (user, 2026-12-10): most of the basin is untouched land: swamp, marsh, reed, wet woodland and **dense forest**, "not touched by human presence", with "lots of open untouched space".
+- **Farm islands** (user, 2026-12-10): farmland is clusters of small, irregular, **crooked** fields with winding ditches, around the cities, villages and dikes, as islands of cultivation; never a grid to the horizon, **no long straight strips anywhere**. Dikes and canals are local and irregular.
+- **Wild marsh:** reed beds and marsh throughout the wild, and in a wide band along the inland sea shore, where it is salt marsh grazed by sheep (canon, R-3).
 - **Coastal range:** rugged, rising sharply out of the flat basin; passes cross it; the sea lies on its far side. Height and snow line: *decide later*. Real-world geology (DL2.1).
 - **Proposal:** the seaward coast beyond the range is steep and storm-beaten; *decide later*.
 
-### Polder lowland (WORLD-14)
-> Mood: a flat, drained land ruled by straight lines of water, where the dikes are the only high ground and the sky takes most of the view.
+### Wild lowland and farm islands (WORLD-14)
+> Mood: a wide, wet, untouched land of reed, water and dark wood under a big grey sky, where people hold only small, crooked islands of fields, each with its willows and its mill.
 
-What is canon (user): reclaimed swamp, polders behind dikes, many waterways, windmills on the dikes, fields of grain and flax, wild marsh in patches and in a wide band along the inland sea, salt marsh grazed by sheep, slow silting rivers from the range, misty mornings, canals freezing in winter, the player wades, swims and walks on ice. Everything else in this subsection is the designer's layout, and anything that adds to the world's lore is marked **PROPOSAL** with an id (P14-n) so the user can accept or reject it.
+(Revised 2026-12-10 after the user's decisions; the 2026-12-09 polder-grid design is struck through below where it stood, or replaced. This section was titled *Polder lowland (WORLD-14)*.)
+
+What is canon (user): the lowland is **mostly wild**: swamp, marsh, reed, wet woodland and **dense forest**, untouched by people, with lots of open untouched space (2026-12-10); **farmland** is clusters of small, irregular, **crooked** fields with winding ditches, around the cities, villages and dikes as **islands of cultivation**, never a grid to the horizon and **no long straight strips anywhere** (2026-12-10); dikes and canals are **local and irregular** (2026-12-10); windmills, both **post mills and drainage mills** (P14-3 accepted 2026-12-10); **pollard willows, poplars and alders**, plus **wet alder carr** and woods on the higher ground (P14-10 accepted and extended 2026-12-10); a **very small tide** on the inland sea (Q14-1 accepted 2026-12-10); and from 2026-12-09: dikes, many waterways, fields of grain and flax, wild marsh and a wide band along the inland sea with salt marsh grazed by sheep, slow silting rivers from the range, misty mornings, canals freezing in winter, the player wades, swims and walks on ice. Everything else in this subsection is the designer's layout, and anything that adds to the world's lore is marked **PROPOSAL** with an id (P14-n) so the user can accept or reject it.
+
+**How much is wild (reconciling the brief and Codex P5.1a).** The brief asked for "a lot of farmland" and Codex P5.1a makes Flauma the densely settled trade heartland. The user's decision of 2026-12-10 keeps the cities and their farmland; the wild dominates **between** them.
+- **PROPOSAL P14-11 Land cover of the lowland** (outside the range): about **15–20 % cultivated** (each free city of ~30,000 sits in a farm ring 5–10 km across; each village in a farm island 1.5–4 km across, one every 5–10 km along the rivers, canals and on sandy rises), about **75–80 % wild**, the rest towns and open water. Of the wild: open fen and reed about 40 %, alder carr and wet woodland about 25 %, woods on the higher ground about 20 %, meres and open water about 10 %, wet meadow and sedge about 5 %. Seven cities in a farm ring of ~150–300 km² each, plus the villages, still make a lot of farmland in absolute terms (some 3,000–4,500 km²), while from most of the lowland no field is in sight. In the greybox, a 24 × 24 km window around one village island came out at 4 % farm, 16 % oak/beech, 18 % alder carr, 52 % open fen and reed, 10 % open water: what a stretch between cities should feel like. Flag for `loremaster`: P5.1a's "quiet polder stretches" should read "wild marsh and forest between the cities".
 
 **Heights and water levels.** The engine's datum is the open sea (ADR 0002).
-- **PROPOSAL P14-1** The inland sea's mean level is 0 m. Polder fields lie at +0.5 to +2 m near the inland sea and rise very slowly westward to about +12 m at the foot of the range (a slope of about 1 : 10,000, which reads as dead flat). Canals and rivers are held **above** the fields between their dikes: canal water 1–1.5 m above the neighbouring fields, river water up to 3 m above them in the lower basin, because the rivers silt up their own beds (as the Po does). Ditch water stands 0.5–0.7 m below the field.
-- The flatness is the point: from a dike crown (eye about 5.5 m above the fields) the horizon is about 8–9 km away, and nothing natural rises above it in the basin.
+- ~~**PROPOSAL P14-1** The inland sea's mean level is 0 m. Polder fields lie at +0.5 to +2 m near the inland sea and rise very slowly westward to about +12 m at the foot of the range (a slope of about 1 : 10,000, which reads as dead flat). Canals and rivers are held **above** the fields between their dikes: canal water 1–1.5 m above the neighbouring fields, river water up to 3 m above them in the lower basin, because the rivers silt up their own beds (as the Po does). Ditch water stands 0.5–0.7 m below the field.~~ revised 2026-12-10 (the user wants local, irregular dikes):
+- **PROPOSAL P14-1 (revised)** The inland sea's mean level is 0 m. The **natural ground** of the wild lowland lies at +0.5 to +2 m near the inland sea and rises very slowly westward to about +12 m at the foot of the range (about 1 : 10,000, dead flat to the eye). It is not a plane: **backswamps** lie 0.3–1 m lower than the ground around them and hold meres and carr; **natural levees** along the rivers stand 0.5–1.5 m higher for 100–300 m on each side; **sandy rises** (low ridges and domes of wind-blown sand, 1–5 m above the marsh, 0.3–3 km across) carry the woods of the higher ground and many of the villages. The water table stands at or just below the surface in the wild, so the ground is wet underfoot almost everywhere. Rivers run **at natural level** between their levees (no river held above the land by dikes). Farm islands sit on the higher ground (levees and rises); where an island pushes into wet ground its fields are drained by ditches 0.5–0.7 m below the field and held behind a **local ring dike**, and a drainage mill lifts the ditch water over the dike into the fen or a creek.
+- From a ring dike (eye about 4 m above the fen) the horizon is about 7 km away; reed tops stand only 1–2 m below eye height, so the wild reads as a wide plain of reed with open water glinting in it, dark lines of carr and wood, and the sky over all of it.
 
-**Polder units.**
-- Land is divided into **polder units** of 2–6 km across, each ringed by a **dike** and drained to one outlet. Neighbouring units share dikes; some dikes carry a canal between two dike banks.
-- **PROPOSAL P14-2** Two field patterns, showing the order of reclamation: in the **west** of the basin (older, higher land nearer the range) the units are irregular, with blocky fields of 100–250 m and slightly crooked ditches; in the **centre and east** (reclaimed later, toward the inland sea) the units are long rectangles with **straight strip fields**. This is a story about how the swamp was won, west to east; reject it and every unit uses straight strips.
-- **Strip fields** (centre and east): 40–70 m wide (mean 55 m), 400–900 m long, all strips in a unit parallel, mostly running east–west (draining toward the inland sea).
-- **Ditches** between every pair of strips: 2–3 m wide at the top, banks 1 m high above the water, water 0.4–0.8 m deep (wadeable).
-- **Main drain** in each unit, across the strips: 6–10 m wide, water 1.0–1.3 m deep (wade at the edges, swim in the middle), running to the outlet.
-- **Outlet**: a timber **sluice** through the dike, and (**PROPOSAL P14-3**, see *Windmills*) a drainage mill lifting the water into the canal.
-- **Dikes**: polder dikes 3–4 m above the fields, crown 4 m wide, grass slopes of about 1 : 3, base 22–28 m; river dikes 5–7 m; the sea dike on the inland sea 6–7 m with a gentler seaward slope (1 : 5). Dike crowns are worn, slightly uneven, never ruler-straight in height.
-- **PROPOSAL P14-4** The dikes are the roads: an unpaved, rutted cart track (2.5 m, two wheel ruts, a grassy middle strip, puddles after rain) runs along the crown of most dikes; a few lanes run along field ends at field level.
-- **Canals**: 15–30 m wide, water 2–3 m deep (swim), held between two dikes, straight for 2–8 km then bending at a shallow angle; banks reinforced in places with old timber piling, black and rotten at the waterline. Canals follow the main lines of the control map (ADR 0002) and the barge network (ADR 0003; barges come with WORLD-20).
-- Every unit looks used and old (P2.1–2.2): slumped ditch banks, patched dike slopes, old piling, silted corners where reeds have crept back.
+**The wild (WORLD-14).** Canon: swamp, marsh, reed, wet woodland, dense forest, untouched (user, 2026-12-10). Kinds of wild land and where they lie (layout, real lowland ecology; the species beyond reed, willow, poplar and alder are **PROPOSAL P14-12**, see *Ground cover*):
+- **Open fen and reed beds**: common reed 2–3.5 m in wide beds, sedge and rush in the wetter hollows, scattered single alders and willow scrub; on the lowest, wettest ground everywhere between the islands.
+- **Meres**: open shallow lakes 0.3–1.5 m deep, 50 m to 2 km across, ringed by reed; dark, peat-stained water that mirrors the sky.
+- **Alder carr** (wet woodland): alders 12–20 m tall standing in black water and on tussocks, a few willows and birches, tussock sedge and ferns below; dense, dim, impassable except by wading; in the backswamps and along creeks and rivers.
+- **Woods on the higher ground**: dense, old, tall woods 22–32 m on the sandy rises and on the western rise toward the range (more forest toward the range, more fen toward the inland sea); oak and beech (**proposal P14-12**); a dense edge (mantle) of hazel, hawthorn, blackthorn and bramble 2–6 m where they meet open ground; primeval in feel (Codex P2.4).
+- **Wet meadow and sedge** in clearings and on the levees, grazed in places by sheep from the islands (canon: sheep everywhere in the countryside).
+- **Creeks**: winding natural channels 3–15 m wide, 0.5–1.5 m deep, draining the fen and carr to the rivers.
+- Edges between these are never clean lines: reed gives way to carr through willow scrub and single alders; wood edges are ragged with bays and outliers.
 
-**Rivers (WORLD-14).** The user: slow rivers from the mountains spread out and silt up as they cross the basin (canon). Which lines on the map are rivers: **PROPOSAL P14-5** (replaces "two lines" above): the four thin lines on sketch v9 are Flauma's main rivers, all flowing from the range east to the inland sea:
+**Farm islands (WORLD-14).** Canon: small, irregular, crooked fields with winding ditches, around cities, villages and dikes; no straight strips (user, 2026-12-10).
+- ~~Land is divided into **polder units** of 2–6 km across, each ringed by a **dike** and drained to one outlet. Neighbouring units share dikes; some dikes carry a canal between two dike banks.~~ superseded 2026-12-10 (user: local, irregular dikes; islands of cultivation).
+- ~~**PROPOSAL P14-2** Two field patterns, showing the order of reclamation: in the **west** of the basin (older, higher land nearer the range) the units are irregular, with blocky fields of 100–250 m and slightly crooked ditches; in the **centre and east** (reclaimed later, toward the inland sea) the units are long rectangles with **straight strip fields**. This is a story about how the swamp was won, west to east; reject it and every unit uses straight strips.~~ **rejected by the user 2026-12-10**: no straight strips anywhere.
+- ~~**Strip fields** (centre and east): 40–70 m wide (mean 55 m), 400–900 m long, all strips in a unit parallel, mostly running east–west (draining toward the inland sea).~~ superseded 2026-12-10.
+- **A farm island** is one irregular patch of fields: around a **village** 1.5–4 km across (3–10 km²), around a **city** a ring 5–10 km across that thins out into the wild. Islands sit on levees, sandy rises and along the rivers and canals; their outline is lobed and ragged, never a circle or a polygon. Between villages lie 5–10 km of wild land.
+- **Fields**: small, crooked polygons of **0.3–3 ha** (sides 40–200 m, mean about 1.2 ha), no two alike, with bent and kinked sides and no edge running straight for more than about 150 m. Neighbouring fields differ in crop, so an island reads as a patchwork, not stripes.
+- **Ditches**: around most fields, winding with the field edges: 2–3 m wide at the top, banks about 1 m, water 0.4–0.8 m deep (wadeable), slumped and uneven; a 1–3 m grass margin on each side; about one ditch in four lined with **pollard willows**.
+- **Edge of an island**: the fields fray into the wild over 100–350 m: rough grazing with rushes, then scrub and single trees, then reed, carr or wood. Where the island meets a wood, the fields run up to the wood's mantle.
+- **Lanes**: unpaved, rutted lanes 2.5–3 m wide wander between the fields, often along a ditch or a willow row, and link the village, the mills and the fields.
+- Every island looks used and old (P2.1–2.2): slumped ditch banks, patched dike slopes, old willow pollards, silted corners where reeds have crept back.
+
+**Dikes and canals (local, irregular).** Canon: dikes and many waterways; local and irregular (user, 2026-12-10).
+- **Ring dikes** only where a farm island pushes into wet ground: 1.5–3 m above the fields, crown 3–4 m wide, grass slopes about 1 : 3, following the island's lobed edge (crooked in plan, never ruler-straight), with a lane on the crown. Outside the dike, a grazed **foreland** 30–80 m wide (sheep keep the reeds down), so from the crown the fen and its open water are in view.
+- **Short dikes** along a river or creek where it passes a farm island or a town; **harbour dikes** at the ports. No continuous river dikes, canal dikes or sea dike.
+- **Canals**: few, and only where people need them: short cuts that link a city or village to its river or the inland sea, and the barge routes between the cities (ADR 0003), mostly following old river arms and creeks; 10–25 m wide, 1.5–2.5 m deep, winding with the land, banks of old timber piling at the villages; outside the farm islands they run through the wild with reed on both banks.
+- ~~**PROPOSAL P14-4** The dikes are the roads: an unpaved, rutted cart track (2.5 m, two wheel ruts, a grassy middle strip, puddles after rain) runs along the crown of most dikes; a few lanes run along field ends at field level.~~ revised 2026-12-10:
+- **PROPOSAL P14-4 (revised)** Tracks and causeways: an unpaved, rutted cart track (2.5 m, two wheel ruts, a grassy middle strip, puddles) runs along each ring dike and between the fields; between farm islands the roads follow the **levees** and **sandy rises**, and where they must cross the fen they run on a low **causeway** of earth and brushwood 1–1.5 m above the marsh. Most travel between cities is by barge (canon: barges on the canals).
+
+**Rivers (WORLD-14).** The user: slow rivers from the mountains spread out and silt up as they cross the basin (canon). Which lines on the map are rivers: **PROPOSAL P14-5** (replaces "two lines" above; not decided yet): the four thin lines on sketch v9 are Flauma's main rivers, all flowing from the range east to the inland sea:
 
 | River (no names yet) | From → to (sketch v9 points, metres) | Notes |
 |---|---|---|
 | R1 | range foothills north-east of Duergate (−31,920, −55,200) → (−16,320, −43,920) → past Gwandul (480, −35,040) → (12,480, −39,600) → (38,880, −42,240) → (65,280, −41,520) → mouth beside Danverp (~(101,000, −37,900)) | Danverp at its mouth (user: Danverp at a river mouth) |
 | R2 | foothills (−49,200, −9,120) → (−35,520, −12,480) → (−9,120, −18,720) → (18,000, −28,320) → (38,880, −29,520) → (64,560, −23,520) → mouth (74,160, −18,720) | passes north of Macalin |
-| R3 | southern range (−14,640, 40,560) → (−4,320, 24,480) → (11,760, 10,080) → (22,800, −4,320) → (35,760, −11,520) → (46,800, −9,840) → mouth (62,880, −1,200) | |
+| R3 | southern range (−14,640, 40,560) → (−4,320, 24,480) → (11,760, 10,080) → (22,800, −4,320) → (35,760, −11,520) → (46,800, −9,840) → mouth (62,880, −1,200) | the showcase farm island F1 lies on it |
 | R4 | southern range near the great tunnel (45,360, 61,200) → (64,560, 56,400) → (78,960, 50,160) → (93,360, 40,560) → (102,960, 37,200) → mouth (123,600, 38,880) | ends in the southern marsh bay |
 
 - Each river **meanders** around the map line (sinuosity 1.3–1.8; meander wavelength about 10–14 times the channel width), 40 m wide near the range, widening to 80–120 m near the mouth; water 2–5 m deep, silty grey-brown, surface drift 0.3–0.6 m/s.
-- Each runs between **river dikes** set 100–400 m back from the channel; between channel and dike lies a strip of wet meadow, reeds and old cut-off meander loops (oxbow pools). On the outer bends the channel swings right against the dike foot (cut bank), so a walker on the dike sees open river water at least every 2–3 km; elsewhere a reed fringe hides it (greybox finding, 2026-12-09).
-- Silting shows: mud and sand bars on the inner bends, reed-grown banks, a slightly raised natural bank along the channel.
+- ~~Each runs between **river dikes** set 100–400 m back from the channel; between channel and dike lies a strip of wet meadow, reeds and old cut-off meander loops (oxbow pools). On the outer bends the channel swings right against the dike foot (cut bank), so a walker on the dike sees open river water at least every 2–3 km; elsewhere a reed fringe hides it (greybox finding, 2026-12-09).~~ revised 2026-12-10 (no continuous river dikes):
+- Each river runs **free through the wild**, at natural level, between low natural levees, with no dikes except short ones where it passes a farm island or a town. Along its banks: a reed fringe 10–20 m wide with gaps, mud and sand bars on the inner bends, steep cut banks on the outer bends, old cut-off loops (oxbow meres) and alder carr in the backswamps behind the levees. Near the mouths a river splits into a few arms through the marsh.
+- Silting shows: mud and sand bars on the inner bends, reed-grown banks, the raised natural levee along the channel (where the villages and their fields sit).
 - Near the range the rivers are narrower and a little faster; the range itself is WORLD-15.
 
-**Wild marsh (WORLD-14).** Canon: wild marsh and reed beds remain in patches among the polders and in a wide band along the inland sea, where it is salt marsh grazed by sheep.
-- **PROPOSAL P14-6** The two grey-green ovals inside the basin on sketch v9 are large **wild marsh tracts** never reclaimed: north tract centred (12,480, −83,520), about 19 × 10 km; central tract centred (43,680, 5,280), about 19 × 7 km. Inside: reed beds, open shallow meres, alder thickets on the drier ground, winding channels. Polder dikes stop at their edges, so the ditches run straight up to a wall of reeds.
-- **Small reed patches** scattered among the polders: 0.5–50 ha (most under 5 ha), about one per 20–30 km², in low corners of units, along the main drains and in old silted ditches. Wet, tussocky, with a little open water.
-- **Inland sea shore**: outside the sea dike lies a band **1–3 km wide** of marsh: reed beds on the landward, brackish side and around every river mouth; seaward of them **salt marsh** (short, sheep-cropped turf with salt-marsh plants), cut by branching creeks 3–30 m wide with mud banks; then a fringe of mudflat 100–500 m wide before open water.
-- **PROPOSAL P14-7** The map's "marsh" label south of Macalin marks a **marsh bay**: the whole bay between the mouths of R3 and R4, from about (55,000, 0) to (125,000, 38,000), is salt marsh, reed islands and shallow lagoon, the widest marsh on the shore (up to 8 km).
-- **Question for the user (Q14-1):** does the inland sea have a tide? The design assumes a very small one (less than 0.5 m, like the Mediterranean), so the salt marsh floods only in storms and high water and the mudflat fringe stays narrow. The Codex leaves this open (GC4).
+**Great fens and the inland sea shore (WORLD-14).** Canon: wild marsh and reed beds remain in patches and in a wide band along the inland sea, where it is salt marsh grazed by sheep.
+- ~~**PROPOSAL P14-6** The two grey-green ovals inside the basin on sketch v9 are large **wild marsh tracts** never reclaimed: north tract centred (12,480, −83,520), about 19 × 10 km; central tract centred (43,680, 5,280), about 19 × 7 km. Inside: reed beds, open shallow meres, alder thickets on the drier ground, winding channels. Polder dikes stop at their edges, so the ditches run straight up to a wall of reeds.~~ revised 2026-12-10 (the whole lowland is wild now):
+- **PROPOSAL P14-6 (revised)** The two grey-green ovals inside the basin on sketch v9 are Flauma's two **great fens**, the widest open water and reed in the basin, with no farm island inside them: north fen centred (12,480, −83,520), about 19 × 10 km; central fen centred (43,680, 5,280), about 19 × 7 km. Inside: wide reed beds, large meres (up to 2–3 km), reed islands, alder carr only on the few higher spots, winding channels. Elsewhere the wild is the mix described above.
+- ~~**Small reed patches** scattered among the polders: 0.5–50 ha (most under 5 ha), about one per 20–30 km², in low corners of units, along the main drains and in old silted ditches.~~ superseded 2026-12-10: reed is everywhere in the wild; inside the farm islands, reed only creeps into silted ditches and wet field corners.
+- **Inland sea shore**: no continuous sea dike (2026-12-10). Behind the shore lies a band **1–3 km wide** of marsh: reed beds on the landward, brackish side and around every river mouth; seaward of them **salt marsh** (short, sheep-cropped turf with salt-marsh plants), cut by branching creeks 3–30 m wide with mud banks; then a fringe of mudflat 100–500 m wide before open water. Low natural shore ridges of sand and shell (1–2 m) run along parts of the shore. Harbour dikes only at the ports (WORLD-17, -18).
+- **PROPOSAL P14-7** (not decided yet) The map's "marsh" label south of Macalin marks a **marsh bay**: the whole bay between the mouths of R3 and R4, from about (55,000, 0) to (125,000, 38,000), is salt marsh, reed islands and shallow lagoon, the widest marsh on the shore (up to 8 km).
+- **Tide** (Q14-1, accepted by the user 2026-12-10): the inland sea has a very small tide, under 0.5 m (like the Mediterranean), so the salt marsh floods only in storms and high water and the mudflat fringe stays narrow.
 
 ## Vegetation and ground cover
 - Fields of **grain** and **flax** (user).
-- **Reed beds** and marsh plants in the wild patches and along the inland sea (user).
-- Flora is decided per region (Codex FF1.1). **Proposal:** pollard willows along ditches; alders and poplars along canals and dikes; wet meadow grass on the polders; heather and scrub on the lower slopes of the range. *Decide later* with the user.
+- **Reed beds** and marsh plants in the wild and along the inland sea (user).
+- **Trees** (user, 2026-12-10): **pollard willows, poplars and alders** (P14-10 accepted), and **dense forest**: wet **alder carr** in the low ground and woods on the **higher ground**. Which trees make those woods: **proposal** (P14-12).
+- Flora is decided per region (Codex FF1.1). ~~**Proposal:** pollard willows along ditches; alders and poplars along canals and dikes; wet meadow grass on the polders; heather and scrub on the lower slopes of the range. *Decide later* with the user.~~ trees decided 2026-12-10 (above); **proposal**, still open: wet meadow grass on the farm islands; heather and scrub on the lower slopes of the range.
 
-### Polder ground cover (WORLD-14)
-Canon (user): grain, flax, reed beds, salt marsh grazed by sheep. Every other plant named below (wild flowers, sedges, rushes, duckweed, water-lilies, salt-marsh plants, thistles, nettles) is **proposal** (R-23): real lowland botany as a default; the user parked plants beyond crops and reeds (B10).
-- **PROPOSAL P14-8 Field mix** per polder unit: grain 40 %, flax 15 %, meadow and pasture 35 % (where the sheep of WORLD-21 will graze), hay and fallow 10 %. Neighbouring strips differ, so the land reads as a fine striped weave, not as big blocks of one colour. Grains: wheat, rye, barley and oats (real-world crops).
-- **PROPOSAL P14-9 Season shown in this build: high summer** (early July). Barley and rye are gold, wheat and oats green-gold, flax in bloom in later-sown strips and green or in seed in earlier ones, hay meadows mown in some strips and standing in others. Seasons change later (WORLD-16, WORLD-24).
-- **Grain**: 0.9–1.2 m tall (rye up to 1.6 m), dense, moving in waves under wind; flattened (lodged) patches after rain. **Flax**: 0.6–1.0 m, thin stems, sky-blue flowers that open in the morning and drop by mid-afternoon (so blue is strongest in morning views). A flax field in bloom must keep its green stems showing through the blue: in the greybox a flat blue strip read as a lake.
-- Grain hides the ditches beside it; the straight ditch lines that run to the horizon are seen along pasture strips and along the 1–3 m grass margins every ditch keeps (greybox finding, 2026-12-09).
-- **Meadow and pasture**: wet meadow grass 0.1–0.4 m with buttercup and sorrel; rushes in wet hollows; darker, lusher strips along the ditches.
+### Ground cover (WORLD-14)
+(Was *Polder ground cover (WORLD-14)*; revised 2026-12-10.) Canon (user): grain, flax, reed beds, salt marsh grazed by sheep; pollard willows, poplars and alders; dense forest with wet alder carr and woods on the higher ground. Every other plant named below (wild flowers, sedges, rushes, duckweed, water-lilies, salt-marsh plants, thistles, nettles, ferns, and every tree species except willow, poplar and alder) is **proposal** (R-23): real lowland botany as a default.
+- ~~**PROPOSAL P14-8 Field mix** per polder unit: grain 40 %, flax 15 %, meadow and pasture 35 % (where the sheep of WORLD-21 will graze), hay and fallow 10 %. Neighbouring strips differ, so the land reads as a fine striped weave, not as big blocks of one colour. Grains: wheat, rye, barley and oats (real-world crops).~~ revised 2026-12-10:
+- **PROPOSAL P14-8 (revised) Field mix** per farm island: grain 35 %, flax 10 %, meadow and pasture 35 % (sheep, cows; WORLD-21), hay and fallow 15 %, and next to the village small gardens, orchards and hemp or vegetable plots 5 %. Fields are small and crooked and neighbours differ, so an island reads as a **patchwork** of gold, green, blue and hay colour, crossed by willow rows. Toward the island's edge pasture and rough grazing take over from crops. Riychsel's farm ring (the linen city) has far more flax (WORLD-18). Grains: wheat, rye, barley and oats (real-world crops).
+- **PROPOSAL P14-9 Season shown in this build: high summer** (early July; not decided yet). Barley and rye are gold, wheat and oats green-gold, flax in bloom in later-sown fields and green or in seed in earlier ones, hay meadows mown in some fields and standing in others; reeds green with fresh plumes, the woods in full dark leaf. Seasons change later (WORLD-16, WORLD-24).
+- **Grain**: 0.9–1.2 m tall (rye up to 1.6 m), dense, moving in waves under wind; flattened (lodged) patches after rain. **Flax**: 0.6–1.0 m, thin stems, sky-blue flowers that open in the morning and drop by mid-afternoon (so blue is strongest in morning views). A flax field in bloom must keep its green stems showing through the blue: in the first greybox a flat blue strip read as a lake.
+- **Meadow and pasture**: wet meadow grass 0.1–0.4 m with buttercup and sorrel; rushes in wet hollows; darker, lusher grass along the ditches.
 - **Ditch edges**: sedges, reed fringes, meadowsweet, water mint; duckweed and water-lily pads on still ditch water; slumped, muddy banks where the water is reached.
-- **Dikes**: rough, tussocky grass, drier and paler than the meadows, thistles and nettles at the foot, bare earth on the cart track.
-- **Reed beds**: common reed 2–3.5 m tall, dense, green in summer with purple-brown plumes, straw-coloured in autumn and winter; reedmace and sedge at the edges; open water pools inside.
+- **Dikes**: rough, tussocky grass, drier and paler than the meadows, thistles and nettles at the foot, bare earth on the track.
+- **Reed beds**: common reed 2–3.5 m tall, dense, green in summer with purple-brown plumes, straw-coloured in autumn and winter; reedmace and sedge at the edges; open water pools inside; willow scrub and single alders scattered through them.
 - **Salt marsh**: short turf of salt-marsh grass, sea lavender (lilac in summer), glasswort (green, turning red in autumn), silvery sea purslane along creek edges.
-- **Trees** (still the open **proposal** above, repeated here as **PROPOSAL P14-10**, the user decides): rows of **pollard willows** along about one in four ditches and along lanes; lines of **poplars** along some canal dikes; **alder** thickets in the marsh tracts and along rivers; otherwise the polders are open, without hedges. If rejected, the polders have no trees at all, which reads barer and more like a fen.
+- **Pollard willows** (accepted): along about one ditch in four on the farm islands and along the lanes, 5–15 m apart; trunk 2–3 m, a knobbly head and a crown of straight young shoots, silvery green. Old, hollow, leaning, some split (P2.1). In the greybox, willow rows enclose fields and **block long sightlines at eye height**: viewpoints on the islands must be chosen with a clear line (greybox finding, 2026-12-10).
+- **Poplars** (accepted): tall (20–30 m), narrow lines along the lanes into the villages and along canal banks at the villages; landmarks that show where an island is from far across the fen.
+- **Alders** (accepted): single trees and clumps along rivers and creeks and in the reed; and the **alder carr**: alders 12–20 m on tussocks in black water, close-set, many-stemmed, with moss on the stems.
+- **PROPOSAL P14-12 Trees of the wet and dry woods** beyond willow, poplar and alder: in the **carr**, a few downy birches and grey willows, tussock sedge, ferns (royal fern, lady fern) and marsh marigold below; in the **woods on the higher ground**, **oak** (pedunculate) and **beech**, with ash and hornbeam, holly and hazel in the understorey, bracken and bramble on the floor; a dense **mantle** of hazel, hawthorn, blackthorn, elder and bramble 2–6 m where wood meets open ground. Old trees 25–32 m tall, some huge veteran oaks, dead wood standing and fallen (primeval, Codex P2.4). If rejected, the higher-ground woods use only alder, willow and poplar, which reads wetter and lower.
 
 ## Palette and light
 - Natural, real-world colour; natural, camera-like grade, never a stylising or desaturating one (Codex PL1, DL1.4).
-- Typical light: soft, diffuse, grey under low cloud and mist; long views fade into haze. Clear spells give golden afternoon light over the polders.
+- Typical light: soft, diffuse, grey under low cloud and mist; long views fade into haze. Clear spells give golden afternoon light over the fen and the fields.
 - **Proposal** (reference values for `world-designer`, not canon): polder grass #6E7B45, ripe grain #C9A85A, flax in bloom #8FA3C8, reed beds #A89A6A, canal water under grey sky #6F7A78, worn cobblestone #7D746A, dark timber #4A3B2E, range rock #6C6A66.
 
-### Polder palette (WORLD-14)
-Reference albedo values under neutral daylight for the build; natural colour, no grade (PL1, DL1.4). The light changes them, the values do not.
+### Lowland palette (WORLD-14)
+(Was *Polder palette*; rows added 2026-12-10 for the wild and the woods, marked *new*; all values are design reference, not canon.) Reference albedo values under neutral daylight for the build; natural colour, no grade (PL1, DL1.4). The light changes them, the values do not.
 
 | Surface | Hex | Surface | Hex |
 |---|---|---|---|
@@ -115,12 +146,18 @@ Reference albedo values under neutral daylight for the build; natural colour, no
 | Old sail cloth | #C9BEA4 | Old timber piling, wet | #3A332C |
 | Willow foliage, silvery | #8A9670 | Poplar | #5C6E3E |
 | Alder | #4F5E36 | Duckweed | #7E9A3C |
+| Oak canopy (*new*, P14-12) | #4A5A2E | Beech canopy (*new*, P14-12) | #5A6B32 |
+| Alder carr water, peat-black (*new*) | #3B3A30 | Tussock sedge, rough grazing (*new*) | #6B7440 |
+| Wood mantle, scrub (*new*) | #4E5A34 | Leaf litter, forest floor (*new*) | #6A5440 |
+| Oak bark (*new*) | #4B4438 | Beech bark (*new*) | #8A8579 |
+| Alder bark, wet (*new*) | #3F3A33 | Moss on stems and roofs (*new*) | #5F6B32 |
 
-**Light and sky over the polders** (reference for the three moods this build shows; the moods themselves are canon, the numbers are design):
-- **Grey day** (the usual Flauma day): unbroken low cloud, base 300–600 m, underside #8E9497, sky near the horizon #A9AEB0; soft, shadowless light; water reads as pale grey sheets; visibility 6–12 km, the far polders dissolve into grey, no hard horizon line.
-- **Misty morning**: radiation mist 2–10 m deep lying in the fields and over ditches and canals, #C8CCCB; dike crowns, mill bodies and tree tops rise out of it; above it a pale clear or hazy sky; sun low in the east-north-east, warm #F2D7B0 where it lights the mist top; below the mist top, visibility 50–200 m.
-- **Golden afternoon** (PL5, a clear spell): sun low in the west; in high summer (this build) a low afternoon sun stands in the **west-north-west**, in spring and autumn in the west-south-west (real sun path, PL2.1); warm #FFD9A0; clear sky deepening from #C9CFD0 at the horizon to #6F93BE overhead, with a few high, thin clouds; long shadows of dikes and mills across the fields; haze still softens everything beyond 6–8 km (the basin's damp air never gives crisp distance).
-- The **sky fills most of the frame** in polder views: nothing in the basin rises above the horizon except dikes, mills, trees and, far off, the range and the cities with their great cloth halls (the user chose no belfry; any other city towers are not canon).
+**Light and sky over the lowland** (reference for the three moods this build shows; the moods themselves are canon, the numbers are design):
+- **Grey day** (the usual Flauma day): unbroken low cloud, base 300–600 m, underside #8E9497, sky near the horizon #A9AEB0; soft, shadowless light; water reads as pale grey sheets; visibility 6–12 km, the far fen and woods dissolve into grey, no hard horizon line.
+- **Misty morning**: radiation mist 2–10 m deep lying in the fields, over the fen and the meres, and thickest in the carr, #C8CCCB; dike crowns, mill bodies, willow heads and the woods rise out of it; above it a pale clear or hazy sky; sun low in the east-north-east, warm #F2D7B0 where it lights the mist top; below the mist top, visibility 50–200 m.
+- **Golden afternoon** (PL5, a clear spell): sun low in the west; in high summer (this build) a low afternoon sun stands in the **west-north-west**, in spring and autumn in the west-south-west (real sun path, PL2.1); warm #FFD9A0; clear sky deepening from #C9CFD0 at the horizon to #6F93BE overhead, with a few high, thin clouds; long shadows of dikes, mills, willow rows and wood edges across the fields and the reed; haze still softens everything beyond 6–8 km (the basin's damp air never gives crisp distance).
+- The **sky fills most of the frame** in open views over the fen and the farm islands: nothing in the basin rises above the horizon except dikes, mills, trees and woods, and, far off, the range and the cities with their great cloth halls (the user chose no belfry; any other city towers are not canon). Woods and carr are the big dark masses of the land: on a grey day they read as near-black bands on the horizon, in golden light their sunlit edges glow and their shade is deep.
+- **Under the canopy** (*new*, 2026-12-10): in the carr and the woods the light is dim and green, 5–15 % of open-ground light on a grey day, with sun flecks on clear days; mist lingers longest in the carr; the edge of a wood is a sharp step from open, bright fields into shade.
 
 ## Landmarks
 All positions on the map are *decide later* unless stated.
@@ -155,14 +192,14 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
 - Old ore tunnels dug by Goblins in the coastal mountains, smaller than the dwarven works, long **abandoned** (Codex AR8.1, RC4.1). The place of **unease** in Flauma: old, dark, watched; danger felt more than seen (user; Codex P4).
 
 ### Windmills and dikes
-- Windmills stand on the dikes across the polders (user).
+- Windmills stand on the dikes across the polders (user). (2026-12-10: the dikes are now local; the mills stand on the farm islands, on their ring dikes and on low mounds among their fields.)
 
 #### Windmills (WORLD-14)
-- **PROPOSAL P14-3 Two kinds of mill**, both timber, both on the dikes:
+- **Two kinds of mill** (P14-3, **accepted by the user 2026-12-10**), both timber:
   - **Post mill** (grinds grain; the medieval Flemish mill): a whole timber body, about 5 × 7 m in plan and 8–9 m tall, with a steep pitched roof, set on a heavy timber post and trestle on brick piers, standing on a small mound on the dike's widened shoulder; total height to the roof ridge 12–14 m; four lattice sails spanning 22–24 m, cloth spread on some, bare on others; a long tail pole with a ladder at the back, which the miller pushes to turn the whole body into the wind.
-  - **Drainage mill** (lifts water out of a polder into the canal): smaller, a thatched or boarded pyramid base 5–6 m wide and high with a small turning body on top; sails 16–18 m; a scoop wheel in a timber race on the polder side of the dike, beside the outlet sluice. One at the outlet of most polder units.
-  - Reject P14-3 and all mills are post mills.
-- **Spacing**: a mill every 1–3 km along the main dikes; in an open view from a dike, 10–40 mills are in sight out to the haze, most of them tiny. Never two mills closer than 300 m (no theme-park clustering, A.2).
+  - **Drainage mill** (lifts water out of a farm island's ditches over its ring dike into the fen, a creek or a canal): smaller, a thatched or boarded pyramid base 5–6 m wide and high with a small turning body on top; sails 16–18 m; a scoop wheel in a timber race on the polder side of the dike, beside the outlet sluice. One at the outlet of most polder units.
+  - ~~Reject P14-3 and all mills are post mills.~~ (accepted)
+- ~~**Spacing**: a mill every 1–3 km along the main dikes; in an open view from a dike, 10–40 mills are in sight out to the haze, most of them tiny.~~ revised 2026-12-10 (farm islands): **Placement**: mills only on the farm islands: one or two post mills per village island on a low mound among the fields or on the dike, more around the cities; a drainage mill where an island has a ring dike, at the dike's outlet. From an open view over the fen, **0–6 mills** are in sight, nearly all of them tiny on the horizon, each one marking an island. Never two mills closer than 300 m (no theme-park clustering, A.2).
 - **Sails turn** when there is wind (above about 3 m/s): 8–14 turns a minute, faster in stronger wind, always facing the wind. (~~west in most weather~~ **proposal**, not canon: the trapped basin (GC2.2a) keeps surface winds light under the inversion; the wind's usual strength and direction in the basin belong to the climate table, ADR 0006.) About one in four mills stands still with bare sails crossed (the miller is not working); in a calm mist all stand still.
 - Every mill is old: grey weathered boards (#5E5248), patched planks of a fresher brown, sagging sail cloth (#C9BEA4) with darker patches, moss on the north side of the roof, the mound worn bare around the steps.
 
@@ -207,38 +244,40 @@ Large cities for the time, about **30,000 inhabitants** each. Each is the counte
 - **Proposal** (sound, *decide later* with the user): wind in the reeds, water birds, sheep and their bells, creaking windmill sails, barges and cart wheels on cobbles, market bustle, smith hammers; silence, dripping water and echoes in the tunnels and halls.
 
 ## Player route
-- **Decide later:** start point, route, sightlines and focal points. **Proposal:** start on a dike in the polders with Ruggia's cloth hall on the horizon to the east and the coastal range to the west, the great tunnel's mouth visible in the range.
+- **Decide later:** start point, route, sightlines and focal points. **Proposal:** start on a dike in the countryside with Ruggia's cloth hall on the horizon to the east and the coastal range to the west, the great tunnel's mouth visible in the range.
 - What the player does: walk, talk to townsfolk and trade (user). ~~Riding or taking barges: *decide later*.~~ decided 2026-12-09 (user): walk, ride a horse, take canal barges, and map travel between cities.
 - Water is not a wall (user, 2026-12-09): ditches are **waded**, canals and rivers **swum** slowly, frozen water **walked on** in winter.
 
-### Polder route (WORLD-14)
-- **Start** (for this build): on the crown of a long, straight polder dike in the **showcase polder** (below), looking east along it: canal on the left, strip fields on the right, mills one behind the other down the dike. The world is open in every direction.
-- **Showcase polder** (layout only, no lore; positions in metres, *Map frame* above): in the south-west of the central basin, between rivers R2 and R3, about 25 km east of the range foot (sketch v9 around px 640, 600). It is part of the generated polders, with these features fixed in the control map so that the viewpoints always find them:
+### Farm island route (WORLD-14)
+(Was *Polder route (WORLD-14)*; revised 2026-12-10. The 2026-12-09 showcase polder with canals C1, C2, dikes D1–D3 and mills M1–M5 is withdrawn with the polder grid.)
+- **Start** (for this build): on the ring dike RD1 of the **showcase farm island F1**, at its north-west corner, looking north-west over the wild fen: grazed foreland and the mere ME1 below, reed to the horizon, dark lines of carr and wood, the mill of the next island (F2) tiny on the horizon. Turn round and the island lies behind: crooked fields, willow rows, two post mills and the drainage mill on the dike. The world is open in every direction.
+- **Showcase farm island** (layout only, no lore; positions in metres, *Map frame* above): on the north-west levee of river R3, about 30 km east of the range foot (sketch v9 around px 680, 633). It is part of the generated land, with these features fixed in the control map so that the viewpoints always find them:
 
 | Feature | Where (metres) | Size |
 |---|---|---|
-| Canal C1, with main dike D1 as its south bank | C1 centred on z = 11,800, straight east–west from x = −15,000 to x = −5,000; D1 crown at z ≈ 11,822 | 10 km; canal 24 m wide; dike crown +3.5 m |
-| Cross dike D2 (between the west and east units) | north–south at x = −10,000, from D1 to D3 | 4.6 km; crown +3.5 m |
-| Canal C2, with south dike D3 as its north bank | C2 centred on z = 16,400, east–west from x = −15,000 to x = −5,000; D3 crown at z ≈ 16,378 | 10 km; canal 18–24 m wide |
-| West unit (strips east–west, 55 m) | x −15,000 to −10,000, between D1 and D3 | 5 × 4.6 km; main drain north–south at x ≈ −10,420 |
-| East unit (strips east–west, 50 m) | x −10,000 to −5,000, between D1 and D3 | 5 × 4.6 km |
-| Post mill M1 | on D1's field-side shoulder, (−13,250, 11,830) | sails 23 m |
-| Post mill M2 | on D1, (−11,900, 11,830) | sails 23 m |
-| Drainage mill M3 (outlet of the west unit's main drain into C1) | on D1, (−10,420, 11,830) | sails 17 m |
-| Post mill M4 | on D2's east shoulder, (−9,992, 13,080) | sails 24 m |
-| Post mill M5 | on D3's field-side shoulder, (−10,150, 16,370) | sails 23 m |
-| Reed patch RP1 | west unit, centred (−12,000, 14,200) | 300 × 180 m, three ditches end in its pool |
-| Crops by D2 | strips between z 12,400 and 14,000: grain on the west side of D2, flax on the east side | so a walk along D2 has grain on one hand and flax on the other |
+| Farm island F1 | centred (−2,000, 20,500), long axis along R3 (SW–NE, heading 48°) | about 3.4 × 2.0 km (5–6 km²), lobed edge ±150 m; about 450 fields |
+| Village site V1 (empty until WORLD-18; a grazed green in this build) | (−1,500, 21,300), on R3's levee | 170 m radius |
+| Ring dike RD1 | along F1's north-west and west edge, from about (−2,300, 19,400) round to (−3,300, 21,700) | about 3 km; crown +2.2 m above the fields; lane on the crown; grazed foreland 40 m outside |
+| Post mill M1 | in F1's fields on a low mound, (−2,200, 20,000) | sails 23 m |
+| Drainage mill M2 (lifts F1's ditch water over RD1 into the fen) | on RD1, (−3,050, 20,150) | sails 17 m |
+| Post mill M3 (the village mill) | (−1,900, 21,050), 450 m from V1 | sails 23 m |
+| Mere ME1 | outside RD1, centred (−2,980, 19,430) | 900 × 520 m, ragged edge; grazed margin between dike and water |
+| Open fen FN1 | north-west of F1, centred (−5,800, 16,800) | about 12 × 10 km of reed, meres and small carr clumps, no wood |
+| Farm island F2 (a small island on a sandy rise in FN1) with post mill | mill at (−8,900, 13,400) | island about 1.8 × 1.4 km |
+| Oak/beech wood W1 on a sandy rise | centred (0, 18,350), long axis SW–NE; its south-west end meets F1's north-east fields | about 3.6 × 1.4 km; canopy 22–32 m |
+| Alder carr C1 | west of F1, centred (−4,250, 21,860), along creek K1 | about 2.0 × 1.8 km |
+| Creek K1 | from FN1 south past F1's west end, through C1, into R3 at about (−2,800, 22,750) | 8–10 m wide, winding |
+| R3 reach beside F1 | channel about 70 m wide meandering 250–350 m either side of the line (−4,320, 24,480) → (11,760, 10,080) | inner-bend mud bars, reed fringe |
 
-- **Sightlines**: along D1 the dike, canal and mills run straight to the vanishing point; from any dike the ditches converge on the horizon; the range closes the western horizon as a pale band (WORLD-15); the strongest eye-catchers are the turning sails, the bright water lines of the ditches and canals, and in the morning the mill tops standing out of the mist.
-- **Walk**: east along D1 past M1, M2 and M3 (3.4 km, about 40 minutes on foot), south along D2 past M4 between grain and flax, down off the dike into the west unit to wade a ditch and reach RP1. Further afield, the viewpoints jump to the central marsh tract, the river R2 near the range and the marsh bay on the inland sea.
-- **Hidden boundary in this build**: there is none inside the basin. On the inland sea the player can wade out over the mudflat to about 1 m depth and is then gently stopped (ADR 0003: the open sea stops at the shore). The range (WORLD-15) is the western edge; north and south edges are *decide later*.
+- **Sightlines**: from RD1 over the fen to the horizon (sky 50–60 % of the frame, flat-ground estimate); the island's mills against the dark carr or wood behind them; poplar lines and mills mark the other islands across the fen; the dark wall of W1 closes the island's north-east side; the range closes the western horizon as a pale band (WORLD-15). Eye-catchers: turning sails, the bright water of meres and the river, the dark mass of the woods, the low sun through mist.
+- **Walk**: along RD1 from the start past M2 (about 8 minutes on foot) to its south end (about 35 minutes), down into the fields, along a lane between willow rows to M1, east to the edge of W1, south to the village site V1 and M3, down to R3 to wade in the shallows. Further afield, the viewpoints jump to the inland sea shore.
+- **Hidden boundary in this build**: there is none inside the basin. On the inland sea the player can wade out over the mudflat to about 1 m depth and is then gently stopped (ADR 0003: the open sea stops at the shore). The range (WORLD-15) is the western edge; north and south edges are *decide later*. Dense carr and wood slow the player (wading, undergrowth) but never wall them in.
 
 - Hidden boundary: the sea beyond the range, the inland sea in the east; the north and south edges *decide later*.
 
 ## Build slice
 The whole region is in scope (master's decision, 2026-12-09); how it is sliced is the architect's job. Stories under **WORLD-13**:
-- WORLD-14 polder lowland under a big sky. **Build spec: `world/build-specs/WORLD-14-flauma-polders.md`** (world-designer, 2026-12-09); greybox prototype `world/prototypes/flauma-polders.html`.
+- WORLD-14 polder lowland under a big sky (title change proposed 2026-12-10: "the wild lowland and its farm islands"; see `world/requirements/flauma.md`). **Build spec: `world/build-specs/WORLD-14-flauma-polders.md`** (world-designer, 2026-12-09, revised 2026-12-10 for the wild lowland); greybox prototype `world/prototypes/flauma-polders.html` (revision 2).
 - WORLD-15 the coastal range behind the polders
 - WORLD-16 misty mornings and grey days in the basin
 - WORLD-17 Ruggia, the richest free city
