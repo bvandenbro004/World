@@ -169,7 +169,7 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - **R-2 (must)** Most of the basin is **wild, untouched land**: swamp, marsh, reed, wet woodland and dense forest, with slow, silting rivers coming down from the range. **Farmland** lies in clusters of small, irregular, crooked fields with winding ditches, as islands of cultivation around the cities, villages and dikes; never a grid to the horizon, never long straight strips. Dikes and canals are local and irregular.
 - **R-3 (must)** Wild marsh and reed beds remain in patches and along the inland sea shore, grazed by sheep (salt marsh).
 - ~~**R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; windmills on the dikes (2026-12-10: and on the farm islands; post mills and drainage mills, user accepted P14-3); wooden villages along canals with barge traffic.~~ superseded 2026-12-10 by the user (no windmills; see *Mills replaced (user, 2026-12-10)*):
-- **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; **no windmills**: the farm islands grind their grain and drain their fields with **old dwarven pump-houses** in the west, near the mountains, and **Goblin water-wheels and lifting screws** in the low east and along the sea; wooden villages along canals with barge traffic.
+- **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; **no windmills**: the farm islands grind their grain and drain their fields with **old dwarven pump-houses** in the west, near the mountains (now driven by oxen or horses inside the tower; the dwarven metal that once drove them was stolen over time and none is left, user 2026-12-10), and **Goblin water-wheels and lifting screws** in the low east and along the sea; wooden villages along canals with barge traffic.
 
 ### Mountains, Wonder, unease
 - **R-5 (must)** A rugged coastal range runs along the sea, as on the map, rising sharply out of the flat basin; snow on its high parts in winter (GC3.2). Height and snow line: *decide later*.
@@ -203,7 +203,7 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - **R-23 (must)** Trees: **pollard willows, poplars and alders** (user accepted P14-10, 2026-12-10) and **dense forest** (user, 2026-12-10): wet alder carr in the low ground, and woods on the higher ground (oak and beech there are a **proposal**). Other plants beyond grain, flax and reeds still follow real lowland botany as a **proposal**, *decide later*.
 
 ### Sound
-- **R-24 (should, proposal)** Region sound: wind in the reeds, water birds, sheep and their bells, ~~creaking windmill sails~~ (no windmills, 2026-12-10) the deep slow grind of dwarven gears and falling water at the pump-houses, creaking and splashing Goblin water-wheels, barges and cart wheels on cobbles, market bustle, smith hammers; silence and dripping water in the tunnels. *Decide later* with the user.
+- **R-24 (should, proposal)** Region sound: wind in the reeds, water birds, sheep and their bells, ~~creaking windmill sails~~ (no windmills, 2026-12-10) ~~the deep slow grind of dwarven gears~~ (no metal left, 2026-12-10) the creak of timber gearing, hooves and a driver's call, and falling water at the pump-houses, creaking and splashing Goblin water-wheels, barges and cart wheels on cobbles, market bustle, smith hammers; silence and dripping water in the tunnels. *Decide later* with the user.
 
 ### Look and performance
 - **R-25 (must)** Codex look: push-photoreal, natural colour, no visible magic, real-world forms (DL1–DL3, PL1); Vastness wins conflicts (P1): long views over the flat polders to the range and the inland sea, big skies.
@@ -393,7 +393,7 @@ The user's words, verbatim: "honestly, this is a non industrialized medieval fan
 Recorded by `world-designer` from the master's hand-off of the user's decision on WORLD-14. The user's choice: **"Both, by place."**
 
 - **No windmills in WORLD-14** (user). This supersedes P14-3 (post mills and drainage mills, accepted earlier the same day), the round-3 answer "windmills on the dikes" and the old R-4 wording.
-- **Old dwarven pump-houses** near the mountains, on the **western** farm islands (user): squat stone towers built long ago, with slow gears of the old dragon-forged metal (the ancient strong metal of H1.4). They still work, but **no one can repair them, because the metal ran out** (user; H1.5).
+- **Old dwarven pump-houses** near the mountains, on the **western** farm islands (user): squat stone towers built long ago, with slow gears of the old dragon-forged metal (the ancient strong metal of H1.4) (~~gears of the metal~~: superseded later on 2026-12-10, the metal was stolen and none is left; oxen or horses drive them now, see *Pump-houses: animals, the stolen metal, silent houses*). They still work, but **no one can repair them, because the metal ran out** (user; H1.5).
 - **Goblin water-wheels and lifting screws** in the **low east and along the sea** (user): tall, crooked wooden wheels that Goblins build and patch, driven by the creeks and the small tide.
 - **Both do both jobs**: they grind grain and drain water (user).
 - Everything beyond these lines (sizes, the dividing belt, how the pump-houses are driven, the look of the metal, who owns the wheels, which viewpoints show them) is **PROPOSAL P14-13 to P14-17**, in `world/regions/flauma.md` § *Pump-houses and water-wheels (WORLD-14)*.
@@ -409,3 +409,25 @@ Recorded by `world-designer` from the master's hand-off of the user's decision o
 ### Forest method (user, 2026-12-10), binding
 - **ADR 0010 accepted** (architect's forest approach): distant woods are drawn as a **solid canopy**; trees **near the camera and at the edges** of woods, clumps and rows are **individual** trees. The ADR file's status (`docs/architecture/adr/0010-trees-and-forests-solid-crowns-edge-trees-and-a-canopy-shell.md`) is to be set to *accepted* by `architect` or the master (outside `world/`).
 - P14-4, P14-9, P14-11 and P14-12 accepted (recorded above, *WORLD-14 proposals decided*).
+
+### Pump-houses: animals, the stolen metal, silent houses (user, 2026-12-10), binding
+Recorded by `world-designer` from the master's hand-off of the user's answers on WORLD-14 proposals P14-14 to P14-17.
+
+- **P14-14 changed** (user). In the user's words: "most of them are now powered by oxen or horses but they used to be powered by the powerful dwarven metal (unnamed) but that metal was stolen over time". So:
+  - The pump-houses are **driven by oxen or horses walking a circle inside the tower** (user).
+  - They **used to be driven by the dwarven metal**; that metal **was stolen over time** (user). The metal has **no name** yet (user: "unnamed").
+  - The creek, weir and leat drive (the earlier proposal) is **withdrawn**. Water stays only where drainage needs it: the spout and an outfall to the creek.
+  - The rest of P14-14 (squat octagonal stone tower on the ring dike, deep age, human patches, a working machine and not a ruin) stands as the layout of the changed proposal; nothing in the user's answer rejects it.
+- **P14-15 changed** (user): "there is no more dark dragon metal". The metal is **not visible anywhere on screen**; it is all gone. (The earlier look, dark and unrusted with a worn sheen, is withdrawn.)
+- **P14-16 accepted** (user): about **1 in 8 pump-houses is broken and silent**, and its island is slowly going back to reed.
+- **P14-17 accepted as proposed** (user): the Goblin water-wheel (shape, drive by creek current and ebb, Goblin wheelwrights who own and patch the wheels and take a toll).
+- **P14-13 (where each kind stands) not asked yet**: stays a proposal.
+
+**How this fits the earlier canon** (world-designer's reading, for `loremaster` to confirm): the user said earlier the same day that "no one can repair them, because the metal ran out" (H1.5). Both hold together: the metal in the pump-houses was stolen piece by piece, and since no more can be had, the stolen parts could never be replaced; the millers put animals and timber gearing in their place.
+
+**Consequences**
+- Region spec § *Pump-houses and water-wheels* and the F1 table (PH1: weir and leat withdrawn, outfall kept) and build spec items 5, 34, 36, 37, VP2, VP3, section I, J, K rows updated (2026-12-10).
+- **WORLD-14 AC 2** (proposed wording, still to go to the user and Jira, owned by `requirements-analyst`): ~~"… an old dwarven pump-house whose great gears turn slowly while water pours from its spout."~~ → "I walk onto a farm island: small, crooked fields of grain and flax with winding ditches and pollard willows, and an old dwarven pump-house where oxen walk their slow circle inside while water pours from its spout."
+- **WORLD-25** (sound): the pump-house sound is now the creak of the timber gearing, hooves on the trodden floor, a driver's call and falling water (no grinding metal).
+- **Animals in WORLD-14**: the oxen or horses at work are the first animals this story needs; animals were planned for WORLD-21. For `architect` (see the hand-off): a simple looping animal at each working pump-house in WORLD-14, or only the trodden track until WORLD-21. The user allowed either ("animals at work (or an animal track)").
+- **For `loremaster`** (Codex follow-ups, not edited here): the theft of the metal is **new history** and touches open question **C4** (the ancient metal) and H1.5 (the metal ran out). Open points: who stole it, when and why (not stated by the user, not to be invented); what "powered by the powerful dwarven metal" means (a mechanism of metal parts, or the metal itself giving power, which would bring in magic and DL3); the metal's name (the user calls it "dark dragon metal" and says it is unnamed). The earlier follow-up on the metal's on-screen look (P14-15) is void: it never appears.
