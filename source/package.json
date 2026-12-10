@@ -1,13 +1,14 @@
 {
-  "name": "abyssal-garden",
+  "name": "the-continent",
   "private": true,
-  "description": "A procedural underwater world rendered with WebGPU, bundled into one HTML file",
+  "description": "A procedural fantasy continent rendered with WebGPU, one self-contained HTML file per region",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "build:readable": "node build.mjs --readable",
     "build:dev": "node build.mjs --dev",
-    "build:m1": "node m1/build.mjs"
+    "build:readable": "node build.mjs --readable",
+    "build:m1": "node m1/build.mjs",
+    "test": "node test/hash-agree.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
