@@ -76,16 +76,18 @@ export function createBench({ legs, renderer, npass }) {
 
 // the copyable line; info: { title, level, screen, internal, mem, load, browser, gpu, platform, passes, hasTS }
 export function resultLine(r, info) {
-  const f = (x) => x.toFixed(1), f2 = (x) => x.toFixed(2);
+  // a stat is null when a leg got no sample (a leg shorter than one frame, or no timestamp queries): print n/a
+  const f = (x) => (x == null ? 'n/a' : x.toFixed(1)), f2 = (x) => (x == null ? 'n/a' : x.toFixed(2));
+  const G = r.g[0];
   let verdict;
-  if (!info.hasTS) verdict = r.fr.avg <= 17.2 && !r.hitch ? 'NO GPU TIMER (use Chrome); frames smooth' : 'NO GPU TIMER (use Chrome)';
+  if (!info.hasTS || !G) verdict = (r.fr?.avg ?? Infinity) <= 17.2 && !r.hitch ? 'NO GPU TIMER (use Chrome); frames smooth' : 'NO GPU TIMER (use Chrome)';
   else {
-    const G = r.g[0], ok = G.avg <= SIGNOFF.avg && G.p99 <= SIGNOFF.p99 && !r.hitch && r.cpu.avg <= SIGNOFF.js;
+    const ok = G.avg <= SIGNOFF.avg && G.p99 <= SIGNOFF.p99 && !r.hitch && (r.cpu?.avg ?? 0) <= SIGNOFF.js;
     verdict = ok ? (G.avg <= SIGNOFF.plan ? 'PASS' : 'PASS (over the 9.8 ms plan)') : 'FAIL';
   }
-  const legs = r.legs.map((L) => `${L.name} ` + (L.g[0] ? `GPU ${f(L.g[0].avg)}/${f(L.g[0].p99)}/${f(L.g[0].max)}` : 'GPU n/a') + ` frame ${f(L.fr.avg)}/${f(L.fr.max)} over34 ${L.hitch}`).join('; ');
-  const pass = r.g[0] ? info.passes.map((p, k) => `${p} ${f2(r.g[k + 1].avg)}`).join(', ') : 'n/a';
-  const tot = r.g[0] ? `GPU avg ${f(r.g[0].avg)} p99 ${f(r.g[0].p99)} max ${f(r.g[0].max)} ms` : 'GPU n/a';
-  const line = `${info.title} | ${verdict} | screen ${info.screen} | ${info.level} | int ${info.internal} | ${tot} | frame avg ${f(r.fr.avg)} p99 ${f(r.fr.p99)} max ${f(r.fr.max)} ms, over 34 ms ${r.hitch} | JS avg ${f(r.cpu.avg)} max ${f(r.cpu.max)} ms | legs: ${legs} | passes (avg ms): ${pass} | GPU mem ${info.mem} MB | load ${info.load} | ${info.browser} | ${info.gpu} | ${info.platform}`;
+  const legs = r.legs.map((L) => `${L.name} ` + (L.g[0] ? `GPU ${f(L.g[0].avg)}/${f(L.g[0].p99)}/${f(L.g[0].max)}` : 'GPU n/a') + ` frame ${f(L.fr?.avg)}/${f(L.fr?.max)} over34 ${L.hitch}`).join('; ');
+  const pass = G ? info.passes.map((p, k) => `${p} ${f2(r.g[k + 1]?.avg)}`).join(', ') : 'n/a';
+  const tot = G ? `GPU avg ${f(G.avg)} p99 ${f(G.p99)} max ${f(G.max)} ms` : 'GPU n/a';
+  const line = `${info.title} | ${verdict} | screen ${info.screen} | ${info.level} | int ${info.internal} | ${tot} | frame avg ${f(r.fr?.avg)} p99 ${f(r.fr?.p99)} max ${f(r.fr?.max)} ms, over 34 ms ${r.hitch} | JS avg ${f(r.cpu?.avg)} max ${f(r.cpu?.max)} ms | legs: ${legs} | passes (avg ms): ${pass} | GPU mem ${info.mem} MB | load ${info.load} | ${info.browser} | ${info.gpu} | ${info.platform}`;
   return { line, verdict };
 }
