@@ -2,7 +2,7 @@
 
 Status: **accepted** (user, 2026-12-09) (architect, 2026-12-09). Epic: Flauma (WORLD-13). Answers A2, R-26.
 Amended 2026-12-09 (architect) after the user's map v9 and travel/time/water decisions; decisions unchanged unless marked.
-**Proposed amendment A** (architect, 2026-12-09, after the WORLD-26 M1 test): post line, resolution governor, how budgets are measured, load target. See the end of this ADR; **not in force until the user accepts it**.
+**Proposed amendment A** (architect, 2026-12-09, after the WORLD-26 M1 test): post line, resolution governor, how budgets are measured, load target. See the end of this ADR; **not in force until the user accepts it**. *Note (architect, 2026-12-10): the user has not explicitly accepted amendment A, so it stays proposed; the WORLD-14 build spec (§ K, approved by the user 2026-12-10) is planned on it (post 1.2 ms, settlements 1.8, agents 0.7, frame-total sign-off, load 3 s / 5 s). If the user rejects it, WORLD-14 falls back as in* If rejected *below.*
 
 **In plain words:** the reference machine is the weakest 2020 MacBook Air M1. The picture is drawn at a lower resolution and sharpened up to the screen, the way modern console games do, and each part of the world gets a fixed slice of every frame. All slow preparation happens before you press Enter, and building the world while you walk is cut into small pieces so it never causes a hitch.
 
@@ -72,7 +72,7 @@ Amended 2026-12-09 (architect) after the user's map v9 and travel/time/water dec
 
 ## Proposed amendment A: after the WORLD-26 M1 test (architect, 2026-12-09)
 
-Status: **proposed**. The user accepts or rejects it; until then the table above stands.
+Status: **proposed**. The user accepts or rejects it; until then the table above stands. The WORLD-14 build follows it (architect, 2026-12-10; see the note at the top).
 
 **In plain words:** the test on your MacBook passed, but one step was far over its slice: the last step that sharpens the small picture up to your full screen and adds the film look. It costs about 6 ms where 0.8 ms was planned, because it works on every one of the screen's 4 million pixels, and making the inner picture smaller does not help it. We will rebuild that step so it does most of its work on the small picture and only a little per screen pixel. Even done well, it needs about 1.2 ms on your screen, so we propose giving it 1.2 ms and taking the extra 0.4 ms from the town and people slices, which came in well under theirs in the test. If the rebuilt step still does not fit, the game draws its final picture at 80 % of your screen size and lets the browser stretch it, which is a little softer but hard to notice on a Retina screen. Loading took 3.4 s against 3 s; we keep the 3 s promise for every time you open the file again, and allow up to 5 s the very first time, when the browser has to translate all the graphics programs for your Mac once.
 
