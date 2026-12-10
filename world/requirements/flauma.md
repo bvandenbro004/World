@@ -46,7 +46,7 @@ From `world/map.webp` (north up): the "Flauma" label sits on the west coast, sou
 | B5b | Cities: names, roles, rule | **decided** round 5: seven named free cities, no capital; the Goblin **Key Holder** rules from Macalin (see *City names (user)*) | positions on the map, smaller towns: *decide later* |
 | B6 | People / NPCs | **decided**: crowds with daily routines credible from ~20 m; a few walk-up talkers (text box: daily life and trade, rumours and lore) who also trade simple goods; no face close-ups; no free AI conversation | who the talkers are, goods, currency: *decide later*; systems: *For architect* A3, A4, A8 |
 | B7 | Weather, seasons, light | **decided** round 3 + GC2.2a: trapped basin, misty mornings, low grey skies with drizzle, hard winters with frozen canals, storms break seaward | how often clear golden afternoons: *decide later* |
-| B8 | Farmland and economy | **decided** round 3/4: sheep and shepherds; grain and flax; windmills on dikes; wooden canal villages with barges; wool and cloth trade | other trade goods: *decide later* |
+| B8 | Farmland and economy | **decided** round 3/4: sheep and shepherds; grain and flax; ~~windmills on dikes~~ (superseded 2026-12-10: no windmills; dwarven pump-houses in the west, Goblin water-wheels in the east, see *Mills replaced*); wooden canal villages with barges; wool and cloth trade | other trade goods: *decide later* |
 | B9 | Unease | **decided** round 3: the abandoned Goblin tunnels in the coastal mountains | the abandoned dwarven halls likely share it (**proposal**) |
 | B10 | Plants and creatures | fauna **decided** round 4 (sheep, water birds, farm and draft animals, marsh life); plants beyond crops and reeds: *decide later* | dragons only in the past |
 | B11 | Sound | **parked**: *decide later* (proposal in R-23) | Codex Sound not started |
@@ -168,7 +168,8 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - ~~**R-2 (must)** Most of the basin is reclaimed polder: flat fields cut by ditches and canals, held by dikes, with many waterways and slow, silting rivers coming down from the range.~~ superseded 2026-12-10 by the user (see *WORLD-14 spec decisions (user, 2026-12-10)*):
 - **R-2 (must)** Most of the basin is **wild, untouched land**: swamp, marsh, reed, wet woodland and dense forest, with slow, silting rivers coming down from the range. **Farmland** lies in clusters of small, irregular, crooked fields with winding ditches, as islands of cultivation around the cities, villages and dikes; never a grid to the horizon, never long straight strips. Dikes and canals are local and irregular.
 - **R-3 (must)** Wild marsh and reed beds remain in patches and along the inland sea shore, grazed by sheep (salt marsh).
-- **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; windmills on the dikes (2026-12-10: and on the farm islands; post mills and drainage mills, user accepted P14-3); wooden villages along canals with barge traffic.
+- ~~**R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; windmills on the dikes (2026-12-10: and on the farm islands; post mills and drainage mills, user accepted P14-3); wooden villages along canals with barge traffic.~~ superseded 2026-12-10 by the user (no windmills; see *Mills replaced (user, 2026-12-10)*):
+- **R-4 (must)** Countryside: sheep flocks with shepherds; fields of grain and flax; **no windmills**: the farm islands grind their grain and drain their fields with **old dwarven pump-houses** in the west, near the mountains, and **Goblin water-wheels and lifting screws** in the low east and along the sea; wooden villages along canals with barge traffic.
 
 ### Mountains, Wonder, unease
 - **R-5 (must)** A rugged coastal range runs along the sea, as on the map, rising sharply out of the flat basin; snow on its high parts in winter (GC3.2). Height and snow line: *decide later*.
@@ -202,7 +203,7 @@ The whole region of Flauma, modelled on medieval Flanders and as large as modern
 - **R-23 (must)** Trees: **pollard willows, poplars and alders** (user accepted P14-10, 2026-12-10) and **dense forest** (user, 2026-12-10): wet alder carr in the low ground, and woods on the higher ground (oak and beech there are a **proposal**). Other plants beyond grain, flax and reeds still follow real lowland botany as a **proposal**, *decide later*.
 
 ### Sound
-- **R-24 (should, proposal)** Region sound: wind in the reeds, water birds, sheep and their bells, creaking windmill sails, barges and cart wheels on cobbles, market bustle, smith hammers; silence and dripping water in the tunnels. *Decide later* with the user.
+- **R-24 (should, proposal)** Region sound: wind in the reeds, water birds, sheep and their bells, ~~creaking windmill sails~~ (no windmills, 2026-12-10) the deep slow grind of dwarven gears and falling water at the pump-houses, creaking and splashing Goblin water-wheels, barges and cart wheels on cobbles, market bustle, smith hammers; silence and dripping water in the tunnels. *Decide later* with the user.
 
 ### Look and performance
 - **R-25 (must)** Codex look: push-photoreal, natural colour, no visible magic, real-world forms (DL1–DL3, PL1); Vastness wins conflicts (P1): long views over the flat polders to the range and the inland sea, big skies.
@@ -217,16 +218,16 @@ City positions and smaller towns; how the cities' rivalry shows (proposal: none 
 ## Jira (approved by the user 2026-12-09; created as WORLD-13 … WORLD-25)
 
 ### Epic: Flauma (WORLD-13)
-**Vision.** Flauma is a vast, misty lowland in the west, modelled on medieval Flanders and as large as modern Flanders: reclaimed polders cut by canals and dikes, windmills and sheep, busy, unwalled free cities of cobblestone and wood (Ruggia, Gwandul, Macalin, Danverp, Scluiys, Riychsel, Duergate), run by Humans and Goblins, where Goblin merchant-princes build mansions on the canals and Dwarves work as smiths. There is no capital: the cities keep their own power and quarrel over riches, under a Goblin leader, the Key Holder, who rules from Macalin by wealth and a private army. East lies the shore of the inland sea. Behind it rises a rugged coastal range, pierced by the great dwarven tunnel and hollowed by abandoned dwarven halls and Goblin tunnels. A trapped-basin climate gives misty mornings, grey drizzle and hard winters with frozen canals.
+**Vision.** Flauma is a vast, misty lowland in the west, modelled on medieval Flanders and as large as modern Flanders: reclaimed polders cut by canals and dikes, windmills and sheep (2026-12-10: the lowland is now mostly wild with farm islands, and has no windmills; see the decisions at the end of this file), busy, unwalled free cities of cobblestone and wood (Ruggia, Gwandul, Macalin, Danverp, Scluiys, Riychsel, Duergate), run by Humans and Goblins, where Goblin merchant-princes build mansions on the canals and Dwarves work as smiths. There is no capital: the cities keep their own power and quarrel over riches, under a Goblin leader, the Key Holder, who rules from Macalin by wealth and a private army. East lies the shore of the inland sea. Behind it rises a rugged coastal range, pierced by the great dwarven tunnel and hollowed by abandoned dwarven halls and Goblin tunnels. A trapped-basin climate gives misty mornings, grey drizzle and hard winters with frozen canals.
 **Links:** `world/requirements/flauma.md`, `world/regions/flauma.md` (to be written by `world-designer`).
 **Scope / out of scope:** as in *Requirements*. Labels: `flauma`.
 
 ### Stories (in build order)
 Every story ends with the AC "Runs smoothly on a 2020 MacBook M1: no long load, no stutter" (R-26, replaces the template's 60 fps / phone line) and "Everything looks old and worn; no visible magic" (R-14, R-25). These two are not counted below.
 
-1. **Flauma: polder lowland under a big sky** (WORLD-14) (`terrain`, `water`, `vegetation`). Flat reclaimed fields, ditches, canals, dikes, windmills, grain and flax, reed patches. Refs R-1–R-4, R-25. AC (4):
+1. **Flauma: polder lowland under a big sky** (WORLD-14) (`terrain`, `water`, `vegetation`). Flat reclaimed fields, ditches, canals, dikes, ~~windmills~~ (none, user 2026-12-10), grain and flax, reed patches. Refs R-1–R-4, R-25. AC (4):
    - [ ] From a dike I see flat fields cut by straight ditches and canals to the horizon, with the sky filling most of the view.
-   - [ ] Walking along a dike I pass windmills whose sails turn, with grain and flax fields on either side.
+   - [ ] ~~Walking along a dike I pass windmills whose sails turn, with grain and flax fields on either side.~~ (superseded 2026-12-10: no windmills; new wording proposed in *WORLD-14 spec decisions* and *Mills replaced*)
    - [ ] I find patches of reed beds and marsh among the polders, and a wide band of them along the inland sea shore.
    - [ ] Rivers from the range wander slowly across the basin toward the inland sea.
 2. **Flauma: the coastal range behind the polders** (WORLD-15) (`terrain`). Rugged range rising sharply out of the flat basin along the sea. Refs R-5, R-25. AC (3):
@@ -284,7 +285,7 @@ Every story ends with the AC "Runs smoothly on a 2020 MacBook M1: no long load, 
     - [ ] Snow covers the high parts of the range.
     - [ ] The seasons change over time: fields, trees and light differ between summer and winter.
 12. **Flauma: the sound of the lowland** (WORLD-25) (`audio`). Refs R-24 (content *decide later*). AC (3):
-    - [ ] On the polders I hear wind in the reeds, birds, sheep and windmill sails.
+    - [ ] On the polders I hear wind in the reeds, birds, sheep and ~~windmill sails~~ the pump-houses and water-wheels (no windmills, 2026-12-10).
     - [ ] In a city I hear market bustle, wheels on cobbles and smith hammers.
     - [ ] In the tunnels it goes quiet, with dripping water and echoes.
 
@@ -300,7 +301,7 @@ See A1–A14: large-world terrain and streaming; water and canals; day-night, we
 ## Round 3 answers (user, 2026-12-09)
 - **Swamp**: mostly reclaimed polders; wild marsh and reed beds remain in patches and along the great lake, still grazed by sheep (salt marsh).
 - **Weather must make meteorological sense** (user, important). Chosen model: **trapped basin** (like the Po Valley). Flauma is a low, flat basin at or near sea level between the coastal range (west) and the great inland lake (east). Swampy because it lies low: poor drainage, slow rivers from the mountains spreading and silting, high water table, little evaporation. The range blocks the westerlies, so cold damp air pools in the basin under a temperature inversion, fed by moisture from the lake and rivers. Result: **misty mornings, long low grey skies with drizzle, hard winters with frozen canals**. Sea storms mostly break on the seaward side of the range and only push through passes.
-- **Countryside**: sheep flocks and shepherds; fields of grain and flax; windmills on the dikes; wooden villages along canals with barge traffic.
+- **Countryside**: sheep flocks and shepherds; fields of grain and flax; ~~windmills on the dikes~~ (superseded by the user 2026-12-10: no windmills); wooden villages along canals with barge traffic.
 - **Unease**: the abandoned Goblin tunnels in the coastal mountains.
 
 ## Round 4 answers (user, 2026-12-09)
@@ -363,7 +364,7 @@ The user's words, verbatim: "honestly, this is a non industrialized medieval fan
 - **Farmland** is clusters of small, irregular, crooked fields with winding ditches, sitting around the cities, villages and dikes as **islands of cultivation**, not a grid running to the horizon.
 - **No long straight strips anywhere.** P14-2 (two field patterns, straight strips in the east) is **rejected**.
 - Dikes and canals become **local and irregular**. P14-1 (levels) and P14-8 (field mix) are to be revised to fit (still proposals).
-- **P14-3 accepted**: both mill kinds (post mills grinding grain, drainage mills lifting water).
+- ~~**P14-3 accepted**: both mill kinds (post mills grinding grain, drainage mills lifting water).~~ superseded later on 2026-12-10: **no windmills** (see *Mills replaced*).
 - **P14-10 accepted**: pollard willows, poplars and alders. **Dense forest added** (user): wet alder carr, and woods on the higher ground. Species beyond willow, poplar and alder (oak, beech and others) are **proposal**.
 - **Q14-1 answered**: the inland sea has a very small tide (accepted as designed, under 0.5 m).
 - **Not decided yet**, kept as proposals and adjusted to fit: P14-4 (tracks), P14-5 (the four rivers), P14-6 (great fens), P14-7 (marsh bay), P14-9 (high summer in this build).
@@ -373,7 +374,8 @@ The user's words, verbatim: "honestly, this is a non industrialized medieval fan
 - **Brief "a lot of farmland" and Codex P5.1a (Flauma is densely settled)**, reconciled as **proposal**: the seven free cities and their villages stay, and each city and village sits in its own farm island; together they still make a lot of farmland in absolute terms, but the **wild dominates between them**. Working share (proposal, region spec *Wild lowland and farm islands*): about 15–20 % of the lowland cultivated (city farm rings and village islands), about 75–80 % wild, the rest towns and open water. The phrase "quiet polder stretches between cities" in P5.1a and R-10 becomes "wild marsh and forest between cities".
 - **WORLD-14 acceptance criteria** were written for a polder grid ("flat fields cut by straight ditches and canals to the horizon"). They no longer match the user's decision and need rewording before the user approves the spec. Proposed wording (for the master to put to the user and then update in Jira; `requirements-analyst` owns the text):
   1. From a low dike or rise I look out over wild marsh, reed, open water and wet woodland to the horizon, with the sky filling most of the view.
-  2. I walk onto a farm island: small, crooked fields of grain and flax with winding ditches and pollard willows, and a windmill whose sails turn.
+  2. ~~I walk onto a farm island: small, crooked fields of grain and flax with winding ditches and pollard willows, and a windmill whose sails turn.~~ (no windmills, 2026-12-10) I walk onto a farm island: small, crooked fields of grain and flax with winding ditches and pollard willows, and an old dwarven pump-house whose great gears turn slowly while water pours from its spout.
+  6. (new, 2026-12-10) Down by the inland sea, a tall, crooked Goblin water-wheel turns in a creek.
   3. At the edge of the farmland a dense forest begins: alder carr in the wet ground, tall woods on the higher ground.
   4. Reed beds and salt marsh form a wide band along the inland sea shore.
   5. Rivers from the range wander slowly through the wild toward the inland sea.
@@ -386,3 +388,24 @@ The user's words, verbatim: "honestly, this is a non industrialized medieval fan
 - P14-12 accepted: dense oak and beech woods on higher ground, undergrowth in the wet alder woods.
 - P14-4 accepted: rutted dirt cart tracks; causeways across wet ground.
 - P14-9 accepted: this build shows high summer (early July).
+
+### Mills replaced (user, 2026-12-10), binding
+Recorded by `world-designer` from the master's hand-off of the user's decision on WORLD-14. The user's choice: **"Both, by place."**
+
+- **No windmills in WORLD-14** (user). This supersedes P14-3 (post mills and drainage mills, accepted earlier the same day), the round-3 answer "windmills on the dikes" and the old R-4 wording.
+- **Old dwarven pump-houses** near the mountains, on the **western** farm islands (user): squat stone towers built long ago, with slow gears of the old dragon-forged metal (the ancient strong metal of H1.4). They still work, but **no one can repair them, because the metal ran out** (user; H1.5).
+- **Goblin water-wheels and lifting screws** in the **low east and along the sea** (user): tall, crooked wooden wheels that Goblins build and patch, driven by the creeks and the small tide.
+- **Both do both jobs**: they grind grain and drain water (user).
+- Everything beyond these lines (sizes, the dividing belt, how the pump-houses are driven, the look of the metal, who owns the wheels, which viewpoints show them) is **PROPOSAL P14-13 to P14-17**, in `world/regions/flauma.md` § *Pump-houses and water-wheels (WORLD-14)*.
+
+**Consequences**
+- **R-4** and **R-24** rewritten above (old text struck through).
+- **WORLD-14 AC 2** (proposed wording, still to go to the user and Jira, owned by `requirements-analyst`): "I walk onto a farm island: small, crooked fields of grain and flax with winding ditches and pollard willows, and an old dwarven pump-house whose great gears turn slowly while water pours from its spout." **Proposed new AC 6**: "Down by the inland sea, a tall, crooked Goblin water-wheel turns in a creek." (Or fold it into AC 4.)
+- **WORLD-38** (engine task "windmills only" in the build spec) becomes "pump-houses and water-wheels"; the master renames it in Jira.
+- **WORLD-25** (sound) AC 1 reworded above.
+- **For `architect`** (outside `world/`, not edited here): `docs/architecture/adr/0003-terrain-water-and-ground-cover.md` ("Windmills, farmsteads, bridges, sluices"), `docs/architecture/adr/0005-settlements-building-kit-and-city-generator.md` and `docs/architecture/overview.md` (audio zone beds) still name windmills; the WORLD-14 budget line for machines (build spec section K) needs a re-check for the gear, wheels and the small water effects at spout, weir and leat.
+- **For `loremaster`** (Codex follow-ups, not edited here): (1) this is the first time the **ancient metal** appears on screen; its look (PROPOSAL P14-15: dark, unrusted, a dull sheen where worn) and whether "dragon-forged" is its usual epithet belong to the open history question C4; it must never show as visible magic (DL3). (2) **AR2.1** says Dwarves build mostly into the rock; free-standing stone pump-houses on the lowland islands are a Flauma variant (AR1.2, AR2.3) and should be added to AR2.3. (3) **Glossary**: *Windmill* (if it has an entry) and *Dike* no longer imply mills on dikes; candidate new entries *Pump-house* and *Goblin wheel*. (4) Flora and fauna overview line "sheep everywhere on the polders" was already flagged above.
+
+### Forest method (user, 2026-12-10), binding
+- **ADR 0010 accepted** (architect's forest approach): distant woods are drawn as a **solid canopy**; trees **near the camera and at the edges** of woods, clumps and rows are **individual** trees. The ADR file's status (`docs/architecture/adr/0010-trees-and-forests-solid-crowns-edge-trees-and-a-canopy-shell.md`) is to be set to *accepted* by `architect` or the master (outside `world/`).
+- P14-4, P14-9, P14-11 and P14-12 accepted (recorded above, *WORLD-14 proposals decided*).

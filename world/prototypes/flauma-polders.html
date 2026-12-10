@@ -17,6 +17,8 @@
 <script>
 // =====================================================================================
 // PROTOTYPE, THROWAWAY. Never shipped, never part of source/. WebGL2 greybox.
+// Revision 3 (2026-12-10): NO WINDMILLS (user). Mills replaced by an old dwarven pump-house (PH1,
+// on F1's ring dike, fed by a stone leat from creek K1) and a Goblin water-wheel (GW1, VP5 stand-in shore).
 // Revision 2 (2026-12-10, after the user's decision): Flauma's lowland is mostly WILD
 // (open fen, reed, meres, alder carr, oak/beech wood on the higher ground) with small
 // crooked FARM ISLANDS around villages and local dikes. No straight strips anywhere.
@@ -151,7 +153,7 @@ float world(vec2 p, out float wl, out float m, out float crop, out float sid){
 }
 `;
 
-// ---------------------------------------------------------------- same world in JS (ground, water, material; for walking, snapping, mills, willows)
+// ---------------------------------------------------------------- same world in JS (ground, water, material; for walking, snapping, machines, willows)
 function h2(x, y) { let h = (Math.imul((x + 100000) | 0, 1664525) ^ Math.imul((y + 100000) | 0, 1013904223)) >>> 0;
   h ^= h >>> 16; h = Math.imul(h, 0x7feb352d) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x846ca68b) >>> 0; h ^= h >>> 16; return h >>> 0; }
 const hf = (x, y) => (h2(x, y) & 0xffffff) / 16777216;
@@ -235,14 +237,14 @@ const MOODS = {
 };
 const MOOD_KEYS = Object.keys(MOODS);
 // ---------------------------------------------------------------- viewpoints (build spec section G; VP5 is a stand-in site)
-// heading: degrees clockwise from north (-z); pitch: degrees up; snap: dike | shallow | dry | none
+// heading: degrees clockwise from north (-z); pitch: degrees up; snap: dike | shallow | field | low (meadow or hay only) | dry | none; aim: face a machine
 const VPS = {
   0: { name: 'Overview from 2.5 km up (not a build viewpoint)', p: [-2600, 27500], head: 5, pitch: -38, mood: 'bright', alt: 2500, snap: 'none' },
   1: { name: 'VP1 Over the wild fen (RD1, looking NW)', p: [-2670, 19760], head: 315, pitch: 3, mood: 'golden', sun: [285, 17.5], snap: 'dike' },
-  2: { name: 'VP2 The farm island and its mill (looking NW to M1)', p: [-1994, 20245], head: 320, pitch: 2, mood: 'grey', snap: 'field' },
-  3: { name: 'VP3 Misty morning on the ring dike (RD1, looking NNE to M2)', p: [-3200, 20390], head: 30, pitch: 1, mood: 'mist', sun: [58, 4], snap: 'dike' },
+  2: { name: 'VP2 The farm island and its pump-house (looking WSW to PH1)', p: [-3386, 21293], head: 240, aim: 'PH1', aimOff: 3, pitch: 3, mood: 'grey', snap: 'low' },
+  3: { name: 'VP3 Misty morning on the ring dike (RD1, looking S along the dike to PH1)', p: [-3470, 21170], head: 195, aim: 'PH1', aimOff: 8, pitch: 1, mood: 'mist', sun: [58, 4], snap: 'dike' },
   4: { name: 'VP4 The forest edge (W1 against the fields)', p: [-760, 19460], head: 325, pitch: 4, mood: 'bright', sun: [255, 41], snap: 'field' },
-  5: { name: 'VP5 Salt marsh from the shore ridge (STAND-IN site)', p: [9020, 15000], head: 95, pitch: 1, mood: 'golden', sun: [296, 9], snap: 'none' },
+  5: { name: 'VP5 Salt marsh from the shore ridge, Goblin wheel GW1 (STAND-IN site)', p: [9020, 15000], head: 95, pitch: 1, mood: 'golden', sun: [296, 9], snap: 'none' },
   6: { name: 'VP6 Wading in R3, looking upstream into the wild', p: [-3800, 24000], head: 228, pitch: 1, mood: 'bright', sun: [152, 60], snap: 'shallow' },
 };
 
@@ -376,7 +378,7 @@ void main(){
   c = mistOnly(c, d * 20000.0, uCamY);
   o = vec4(tone(c), 1.0);
 }`;
-// mills and willows: instanced unit boxes
+// machines and willows: instanced unit boxes
 const MVS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
@@ -441,22 +443,26 @@ function snap(x, z, kind) {
   for (const [dx, dz, d] of SNAP_OFFS) { if (best) break;
     const [g, wl, m] = worldJS(x + dx, z + dz);
     const e = worldJS(x + dx, z + dz)[3];
-    let ok = kind === 'dike' ? m === 7 : kind === 'shallow' ? (wl - g > 0.4 && wl - g < 0.6) : kind === 'field' ? (m !== 8 && wl < g && e < -30) : (m !== 8 && wl < g);
+    let ok = kind === 'dike' ? m === 7 : kind === 'shallow' ? (wl - g > 0.4 && wl - g < 0.6) : kind === 'field' ? (m !== 8 && wl < g && e < -30) : kind === 'low' ? ((m === 0 || m === 5) && wl < g && e < -30) : (m !== 8 && wl < g);
     if (ok && WILLOWS.some(w => Math.abs(w.x - x - dx) < 6 && Math.abs(w.z - z - dz) < 6)) ok = false;
     if (ok && kind === 'shallow') for (let a = 0; a < 8 && ok; a++) { const r = worldJS(x + dx + 9*Math.cos(a*0.785), z + dz + 9*Math.sin(a*0.785)); if (r[1] < r[0] && r[2] !== 8) ok = false; }
     if (ok) { bd = d; best = [x + dx, z + dz]; }
   }
   return best || [x, z];
 }
-// ---------------------------------------------------------------- mills (P14-3 accepted: post mills and drainage mills)
-let MILLS = [];
+// ---------------------------------------------------------------- machines (rev. 3: no windmills, user 2026-12-10)
+// 'D' = old dwarven pump-house (west), 'G' = Goblin water-wheel with lifting screw (east, sea). Both grind and drain.
+let MILLS = [], LEAT = [];
 function buildMills() {
-  const m2 = snap(-3050, 20150, 'dike');
-  MILLS = [
-    { t: 'P', x: -2200, z: 20000, name: 'M1' }, { t: 'D', x: m2[0], z: m2[1], name: 'M2' }, { t: 'P', x: -1900, z: 21050, name: 'M3' },
-  ];
-  for (let i = 1; i < 7; i++) { const I = ISL[i]; const c = fromL(I[0] + 0.15*I[2], I[1]); MILLS.push({ t: 'P', x: c[0], z: c[1], name: 'F' + (i + 1) }); }
-  MILLS.forEach((m, i) => { m.ground = worldJS(m.x, m.z)[0]; m.still = false; m.phase = hf(i, 5)*6.28; m.rpm = 9 + hf(i, 6)*4; });
+  const ph = snap(-3516, 21368, 'dike');
+  MILLS = [ { t: 'D', x: ph[0], z: ph[1], name: 'PH1' }, { t: 'G', x: 9144, z: 14960, name: 'GW1 (stand-in)' } ];
+  // other generated islands in this (western) window get a pump-house; F2 (i = 1, sandy rise, no flowing water) gets none
+  for (let i = 2; i < 7; i++) { const I = ISL[i]; const c = fromL(I[0] + 0.15*I[2], I[1]); MILLS.push({ t: 'D', x: c[0], z: c[1], name: 'island ' + (i + 1) + ' pump-house' }); }
+  MILLS.forEach((m, i) => { m.ground = worldJS(m.x, m.z)[0]; m.still = false; m.phase = hf(i, 5)*6.28; m.rpm = m.t === 'D' ? 2.2 : 3.5; });
+  // PH1's stone leat: from a weir on K1 to the tower (head race) and back (tail race), drawn as flat water boxes
+  const l = toL(ph[0], ph[1]); const k = fromL(kSc(l[1]), l[1]); LEAT = [];
+  const n = Math.max(2, Math.round(Math.hypot(k[0] - ph[0], k[1] - ph[1])/6));
+  for (let i = 0; i <= n; i++) { const f = i/n; const lx = ph[0] + (k[0] - ph[0])*f - 9*(1 - f), lz = ph[1] + (k[1] - ph[1])*f; const w = worldJS(lx, lz); LEAT.push([lx, lz, Math.max(w[0], w[1])]); }
 }
 // ---------------------------------------------------------------- pollard willows along about one ditch in four (P14-10 accepted)
 let WILLOWS = [];
@@ -512,6 +518,8 @@ function box(cx, cy, cz, sx, sy, sz, rotX, rotY, col) {
 }
 const TIM = [0x5E/255, 0x52/255, 0x48/255], DARK = [0x4A/255, 0x3B/255, 0x2E/255], CLOTH = [0xC9/255, 0xBE/255, 0xA4/255], THATCH = [0x6B/255, 0x5E/255, 0x4C/255];
 const WIL = [0x8A/255, 0x96/255, 0x70/255], EARTH = [0x6A/255, 0x70/255, 0x48/255];
+const C = h => [1, 3, 5].map(i => parseInt(h.slice(i, i+2), 16)/255);
+const STONE = C('#6A6761'), STONE2 = C('#5B5853'), VOID = C('#1E1C1A'), METAL = C('#2F2E2C'), METALW = C('#8E826C'), FALL = C('#C8CCC8'), WATERB = C('#6F7A78'), FADED = C('#8A4A3E');
 function buildBoxes(cam, t) {
   nBox = 0;
   const M = MOODS[S.mood] || MOODS.golden, az = M.wind*Math.PI/180;
@@ -523,30 +531,33 @@ function buildBoxes(cam, t) {
   }
   for (const m of MILLS) {
     const rx = m.x - cam[0], rz = m.z - cam[2], d = Math.hypot(rx, rz); if (d > 16000) continue;
-    const y0 = m.ground - cam[1];
-    const calm = M.windSpeed < 3, still = m.still || calm;
-    const a = still ? Math.PI/4 : m.phase + t*m.rpm*(M.windSpeed/7)/60*2*Math.PI;
-    const B = (lx, ly, lz, sx, sy, sz, rotX, yawExtra, col) => box(rx + lx*ct + lz*st, y0 + ly, rz - lx*st + lz*ct, sx, sy, sz, rotX, th + (yawExtra || 0), col);
-    if (m.t === 'P') {
-      box(rx, y0 + 0.6, rz, 16, 1.2, 16, 0, 0.3, EARTH);       // mound
-      B(0, 2.7, 0, 2.2, 3.0, 2.2, 0, 0, DARK);
-      B(0, 8.7, 0, 6.5, 9.0, 4.6, 0, 0, TIM);
-      B(0, 13.8, 0, 6.7, 1.2, 3.2, 0, 0, THATCH);
-      B(5.5, 5.7, 0, 7.0, 0.3, 0.3, 0, 0, DARK);
-      const L = 11.5;
-      for (let k = 0; k < 4; k++) { const ang = a + k*Math.PI/2;
-        B(-3.6, 11.7 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.35, L, 0.35, ang, 0, DARK);
-        B(-3.8, 11.7 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, still ? 1.8 : 2.0, ang, 0, still ? DARK : CLOTH); }
-    } else {
-      B(0, 3.0, 0, 5.5, 6.0, 5.5, 0, Math.PI/4 - th, THATCH);
-      B(0, 7.5, 0, 3.2, 3.2, 2.6, 0, 0, TIM);
-      const L = 8.5;
-      for (let k = 0; k < 4; k++) { const ang = a + k*Math.PI/2;
-        B(-1.8, 8.2 + Math.cos(ang)*L/2, Math.sin(ang)*L/2, 0.3, L, 0.3, ang, 0, DARK);
-        if (!still) B(-2.0, 8.2 + Math.cos(ang)*L*0.58, Math.sin(ang)*L*0.58, 0.08, L*0.78, 1.6, ang, 0, CLOTH); }
-      box(rx + 4.0, y0 + 0.8, rz + 3.0, 1.2, 2.4, 3.5, 0, 0, DARK);
+    const y0 = m.ground - cam[1], a = m.still ? 0 : m.phase + t*m.rpm/60*2*Math.PI;
+    const B = (lx, ly, lz, sx, sy, sz, rotX, yaw, col) => box(rx + lx, y0 + ly, rz + lz, sx, sy, sz, rotX, yaw || 0, col);
+    if (m.t === 'D') {   // squat battered octagonal stone tower, ~11 m across, ~13.5 m to the cap; great gear in the east arch
+      for (const yw of [0, Math.PI/4]) { B(0, 2.5, 0, 11, 5, 11, 0, yw, STONE); B(0, 7.0, 0, 10.2, 4, 10.2, 0, yw, STONE); }
+      B(0, 9.4, 0, 11.4, 0.8, 11.4, 0, Math.PI/8, STONE2);                        // corbelled cornice
+      B(0, 10.4, 0, 8.6, 1.2, 8.6, 0, Math.PI/8, STONE2); B(0, 11.6, 0, 6.0, 1.2, 6.0, 0, Math.PI/8, STONE2); B(0, 12.8, 0, 3.0, 1.2, 3.0, 0, Math.PI/8, STONE2);
+      B(5.35, 4.2, 0, 0.6, 7.2, 4.6, 0, 0, VOID);                                 // tall arch, island (east) side
+      const R = 3.0;                                                               // great gear of the ancient metal, 6 m, turning slowly
+      for (let k = 0; k < 6; k++) { const ang = a + k*Math.PI/3; B(5.5, 4.0 + Math.cos(ang)*R/2, Math.sin(ang)*R/2, 0.35, R, 0.35, ang, 0, METAL); }
+      for (let k = 0; k < 18; k++) { const ang = a + k*Math.PI/9; B(5.5, 4.0 + Math.cos(ang)*R, Math.sin(ang)*R, 0.5, 1.15, 0.55, ang, 0, k % 3 ? METAL : METALW); }
+      B(-5.9, 4.6, 0, 1.6, 0.6, 1.2, 0, 0, STONE2);                               // spout, creek (west) side
+      B(-6.9, 2.4, 0, 0.5, 4.2, 1.0, 0, 0, FALL);                                 // lifted water falling into the tail race
+      B(0.5, 1.6, -7.2, 6, 3.2, 3.6, 0, 0, TIM);                                   // later timber lean-to (human patch)
+    } else {             // Goblin wheel: tall crooked timber wheel ~12 m on a N-S creek, lifting screw, stilted grinding shed
+      const R = 6.0, cy = 5.4;
+      B(0, -0.2, 0, 7, 0.3, 70, 0, 0, WATERB);                                    // the tidal creek under it (runs N-S)
+      for (let k = 0; k < 18; k++) { const ang = a + k*Math.PI/9, r = R*(1 + 0.05*Math.sin(k*2.3));   // out of round
+        B(0, cy + Math.cos(ang)*r, Math.sin(ang)*r, 1.8, 2.15, 0.35, ang, 0, k === 5 || k === 11 ? FADED : TIM);   // rim + paddles
+        if (k % 2 === 0) B(0, cy + Math.cos(ang)*r/2, Math.sin(ang)*r/2, 0.25, r, 0.25, ang + 0.04*Math.sin(k), 0, DARK); }
+      for (const sx of [-1.4, 1.4]) { B(sx, cy/2 + 0.3, -1.2, 0.4, cy + 0.6, 0.4, 0.06, 0, DARK); B(sx, cy/2 + 0.3, 1.2, 0.4, cy + 0.6, 0.4, -0.08, 0, DARK); }
+      B(-5.5, 6.8, -11.5, 8, 4.2, 6.5, 0, 0.07, TIM); B(-5.5, 9.6, -11.5, 8.6, 1.5, 7.2, 0, 0.07, THATCH);   // shed on stilts, west bank, north of the wheel
+      for (const [px, pz] of [[-9, -14.3], [-2, -14.3], [-9, -8.7], [-2, -8.7]]) B(px, 2.3, pz, 0.35, 4.6, 0.35, 0, 0, DARK);
+      B(-6, 2.4, 7, 1.1, 1.1, 9, 0.5, Math.PI/2, TIM);                              // lifting screw in its trough, ~30 deg, from the drain up into the creek
+      B(0, 7.0, -4.5, 0.3, 0.3, 7, 0, 0, DARK);                                      // crooked shaft from the axle to the shed
     }
   }
+  for (const [x, z, gy] of LEAT) { const rx = x - cam[0], rz = z - cam[2]; if (rx*rx + rz*rz > 2500*2500) continue; box(rx, gy + 0.08 - cam[1], rz, 4.5, 0.15, 7, 0, 0.6, WATERB); }
 }
 
 // ---------------------------------------------------------------- camera and controls
@@ -556,6 +567,7 @@ function gotoVP(n) {
   const v = VPS[n]; if (!v) return; S.vp = n;
   const [x, z] = snap(v.p[0], v.p[1], v.snap);
   cam.p = [x, 0, z]; cam.yaw = v.head*Math.PI/180; cam.pitch = v.pitch*Math.PI/180;
+  if (v.aim) { const m = MILLS.find(q => q.name === v.aim); if (m) cam.yaw = Math.atan2(m.x - x, -(m.z - z)) + (v.aimOff || 0)*Math.PI/180; }
   const [g] = worldJS(x, z); cam.p[1] = v.alt || g + 1.7; // eye 1.7 m above the ground (or the river bed when wading)
   S.fly = !!v.alt;
   if (!S.moodLocked) S.mood = v.mood;
@@ -637,10 +649,10 @@ ${VPS[S.vp].name}
 mood: <b>${M.name}</b> [T]   forest: <b>${S.forest > 0 ? 'more' : S.forest < 0 ? 'less' : 'spec'}</b> [G]   ring dike: <b>${S.dike} m</b> [K]
 ${SHARE}
 underfoot: ${MAT[mat] || '?'}   eye ${(cam.p[1] - g).toFixed(1)} m   sky ~${sky}% (flat-ground estimate)
-mills within 9 km: ${near || 'none'}   willows: ${WILLOWS.length}
+pump-houses / wheels within 9 km: ${near || 'none'}   willows: ${WILLOWS.length}
 ${S.fly ? 'FLYING [F]' : (wl - g > 1.2 ? 'swimming' : wl - g > 0.2 ? 'wading' : 'walking')}   pos x ${cam.p[0].toFixed(0)}  z ${cam.p[2].toFixed(0)}  heading ${(((cam.yaw*180/Math.PI) % 360 + 360) % 360).toFixed(0)}°
 1-6 viewpoints, 0 overview, WASD, mouse (click), Shift run, F fly (Q/E), H hide`;
-  if (S.shot && frames === 3) { document.title = 'READY'; window.__state = { pos: cam.p.map(Math.round), mills: MILLS.map(m => [m.name, Math.round(m.x), Math.round(m.z)]), share: SHARE, willows: WILLOWS.length }; }
+  if (S.shot && frames === 3) { document.title = 'READY'; window.__state = { pos: cam.p.map(Math.round), head: Math.round((((cam.yaw*180/Math.PI) % 360) + 360) % 360), leat: LEAT.length && [LEAT[LEAT.length-1].map(Math.round), LEAT.length*6], mills: MILLS.map(m => [m.name, Math.round(m.x), Math.round(m.z)]), share: SHARE, willows: WILLOWS.length }; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
