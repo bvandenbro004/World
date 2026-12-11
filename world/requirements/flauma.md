@@ -436,3 +436,6 @@ Recorded by `world-designer` from the master's hand-off of the user's answers on
 - P14-13 accepted: pump-houses within ~40 km of the mountains, mixed belt around Gwandul, goblin wheels further east and within 15 km of the sea.
 - The stolen dwarven metal gave power itself (it was magical); that is why it was stolen. Who stole it, when and how stays open.
 - WORLD-14 spec "Flauma: the wild lowland and its farm islands" approved for building, including the proposed AC 2 / AC 6 wording and the remaining designer proposals in the build spec.
+
+### Low viewpoints (user, 2026-12-11)
+- "Keep it low and flat": Flauma is seen from low dikes and rises; the wild fen and salt marsh read as a vast flat horizon and are something you walk into, not overlook. No lookout towers or mounds added for views. VP1, VP2 and VP5 are judged on what a low eye height can show.
