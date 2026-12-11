@@ -263,7 +263,7 @@ fn gen(w: vec2f, s: f32) -> Gen {
     else if (qM < 1.0 + 0.1 + 0.08 * rn(p / 25.0) && farSide && rn(p / 45.0) > 0.3) { m = 9u; crop = 2.3 + 0.9 * rn(p / 9.0); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.3; }
     else if (qM < 1.6 && !farSide) { m = 16u; crop = 0.3 + 0.55 * step(0.8, rn(p / 5.0)) * rn(p / 1.7); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.15 + lev; }   // rush clumps in the sheep-grazed turf
     // reed clumps standing in the near shallows of ME1, with open water between them (VP1: reed close enough to read)
-    if (qM > 0.8 && qM < 1.1 && !farHalf && rfbm(p / 55.0 + 7.0) > 0.42) { m = 9u; crop = 2.3 + 1.0 * rn(p / 7.0); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.3; }
+    if (qM > 0.86 && qM < 1.05 && !farHalf && rfbm(p / 55.0 + 7.0) > 0.56) { m = 9u; crop = 2.3 + 1.0 * rn(p / 7.0); kindV = 0u; o.wl = -1e4; wt = 0u; g = F0 - 0.3; }
     // two alder-carr clumps on islets in ME1, 300 and 420 m out from VP1 (dark masses in the middle ground)
     let qc = min(length((p - vec2f(-2844.0, 19464.0)) / vec2f(48.0, 36.0)), length((p - vec2f(-3058.0, 19514.0)) / vec2f(36.0, 28.0))) + 0.25 * (rn(p / 14.0) - 0.5);
     if (qc < 1.0) { m = 13u; g = F0 - 0.1 + 0.15 * rn(p / 5.0); o.wl = -1e4; wt = 0u; crop = 0.0; kindV = 4u; edgeV = (1.0 - qc) * 40.0; }

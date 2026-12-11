@@ -221,10 +221,10 @@ function snapTest(kind, r, n, i, j, st, v = {}) {
   if (kind === 'field') {
     if (!((mat === 0 || mat === 5) && wl < h && tr >= 6 && sh !== 1 && !around(Math.ceil(8 / st), tall))) return false;
     if (!v.crops) return true;
-    // VP2: stand in meadow grass with at least two crops in the fields beside the camera (within 70 m)
-    if (at(i, j, 4) > 0.42) return false;
+    // VP2: stand in meadow or hay with at least two crops (grain, ripe grain, flax) in the fields within 70 m
+    if (at(i, j, 4) > 0.55) return false;
     const seen = new Set(); const rad = Math.ceil(70 / st);
-    around(rad, (ii, jj) => { const m = at(ii, jj, 2); if (m === 1 || m === 2 || m === 3 || (m === 5 && at(ii, jj, 4) > 0.3)) seen.add(m); return false; });
+    around(rad, (ii, jj) => { const m = at(ii, jj, 2); if (m === 1 || m === 2 || m === 3) seen.add(m); return false; });
     return seen.size >= 2;
   }
   if (kind === 'river') { const dep = wl - h; // >= 9 m from reeds and any other vegetated bank (bare mud and sand bars may be near)

@@ -51,9 +51,10 @@ fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, di
     let st = vnoise(w / 1.3) * 0.6 + vnoise(w / 0.45) * 0.4;
     // grey-green stems below, the purple-brown plume layer on top in drifts
     // the stems' dark wall below, the purple-brown plume layer on top in drifts
-    let pl = sstep((frac - 0.72) / 0.28) * (0.55 + 0.45 * vnoise(w / 7.0));
-    s.alb = mix(mix(P_REED, P_SEDGE, 0.5) * 0.68, mix(P_PLUME, P_REED, 0.3), pl) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
-    s.occ = mix(0.3, 1.0, frac * frac);
+    let pl = sstep((frac - 0.62) / 0.38) * (0.6 + 0.4 * vnoise(w / 7.0));
+    s.alb = mix(mix(P_REED, P_SEDGE, 0.55) * 0.55, mix(P_PLUME, P_REED, 0.3) * 0.9, pl) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
+    // the side of a bed is a wall of stems: dark below, and darker where the face is steep
+    s.occ = mix(0.3, 1.0, frac * frac) * mix(0.5, 1.0, sstep((n.y - 0.55) / 0.4));
   } else {
     s.alb = P_SCRUB * (0.7 + 0.4 * vnoise(w / 2.0)); s.occ = mix(0.3, 1.0, frac * frac);
     s.bump = vec2f(vnoise(w / 1.2) - 0.5, vnoise(w / 1.2 + 5.0) - 0.5) * 0.8;
