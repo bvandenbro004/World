@@ -68,14 +68,15 @@ function buildSpecies(P, lod, seed) {
   }
   // round, open and conic broadleaf crowns: a core, satellite lobes, limbs out to them
   const n = lod >= 2 ? 3 : lod === 1 ? Math.max(4, P.lobes - 2) : P.lobes;
-  if (P.form !== 'conic') lobe([0, cy, 0], [rw * 0.72, ch * 0.78, rw * 0.72], 0.95);
+  if (P.form !== 'conic') lobe([0, cy, 0], [rw * 0.62, ch * 0.7, rw * 0.62], 0.95);
   for (let k = 0; k < n; k++) {
     let c, rr;
     if (P.form === 'conic') { const f = k / n; c = [(r() - 0.5) * rw * 0.3, cb + (1 - cb) * (0.2 + 0.7 * f), (r() - 0.5) * rw * 0.3]; rr = [rw * (1 - 0.65 * f), ch * 0.5, rw * (1 - 0.65 * f)]; }
     else {
-      const a = (k / n) * 6.283 + r() * 0.8, d = rw * (P.form === 'open' ? 0.58 : 0.45);
+      // satellites of uneven size and reach, some pushed out and down: a lumpy, uneven crown outline, not a ball
+      const a = (k / n) * 6.283 + r() * 0.8, d = rw * (P.form === 'open' ? 0.58 : 0.45) * (0.8 + 0.55 * r());
       c = [Math.cos(a) * d, cy + ch * (r() - 0.35) * 0.7, Math.sin(a) * d];
-      const s = rw * (P.form === 'open' ? 0.4 : 0.5) * (0.8 + 0.4 * r()); rr = [s, s * 0.8, s];
+      const s = rw * (P.form === 'open' ? 0.4 : 0.5) * (0.65 + 0.7 * r()); rr = [s, s * (0.6 + 0.35 * r()), s * (0.8 + 0.3 * r())];
     }
     lobe(c, rr, 0.85 + 0.3 * r());
     if (lod < 2 && k < P.limbs) m.tube([0, top * 0.9, 0], [c[0] * 0.8, c[1] - rr[1] * 0.3, c[2] * 0.8], tr * 0.45, tr * 0.18, Math.max(3, segs - 3), bark, { colAt: moss });

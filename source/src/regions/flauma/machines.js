@@ -30,7 +30,7 @@ function pumpHouse(full, paddock) {
   // stone tint by face and height: wet foot, lichen patches, moss on the north faces (local 6 and 7)
   const stoneAt = (f) => (p) => {
     const n = noise(p[0], p[1], p[2]);
-    let c = p[1] < 1 ? FOOT : STONE;
+    let c = (p[1] < 1 ? FOOT : STONE).map((v) => v * (0.88 + 0.06 * ((f * 5) % 4)));   // each face a slightly different stone
     if (n > 0.78) c = c.map((v, k) => v * 0.5 + LICHEN[k] * 0.5);
     if ((f === 6 || f === 7) && p[1] < 4 && n < 0.45) c = c.map((v, k) => v * 0.45 + MOSS[k] * 0.55);
     return c;

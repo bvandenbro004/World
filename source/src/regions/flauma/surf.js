@@ -12,6 +12,10 @@ fn groundSurf(mat: u32, alb: vec3f, w: vec2f, c: vec4f, d: vec4f, dist: f32, fp:
   let k = detailK(fp);
   let n1 = vnoise(w * 1.3); let n2 = vnoise(w * 4.7 + 3.0);
   var a = alb * (1.0 + k * (0.28 * (n1 - 0.5) + 0.16 * (n2 - 0.5)));
+  // a middle-scale break-up (tussocks, trodden and lush patches, 1-6 m) that lasts further out than the fine
+  // detail, so the ground between the blades and the shell does not read as one stretched, smooth sheet
+  let k2 = 1.0 - sstep((fp - 0.15) / 1.6);
+  a *= 1.0 + k2 * (0.3 * (vnoise(w * 0.31 + 11.0) - 0.5) + 0.22 * (vnoise(w * 0.83 + 5.0) - 0.5));
   // wet ground is darker; the soil under near grass reads through the blades darker still
   a *= 1.0 - 0.3 * c.y * select(0.6, 1.0, mat == 8u || mat == 13u);
   let grassy = mat == 0u || mat == 6u || mat == 12u || mat == 16u || mat == 20u || mat == 1u || mat == 2u || mat == 3u || mat == 5u || mat == 9u || mat == 10u;
@@ -40,15 +44,18 @@ fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, di
     s.bump = vec2f(vnoise(w / 1.8) - 0.5, vnoise(w / 1.8 + 9.0) - 0.5) * 0.9 * (1.0 - sstep((dist - 400.0) / 600.0));
   } else if (kind == 1u) {
     // crops seen from the side: the dark between the stems shows, so a field is not a flat bright sheet
-    s.alb = alb * 0.8 * (0.92 + 0.16 * windSh(w)); s.occ = mix(0.55, 1.0, frac);
+    // drifts of taller and thinner growth, lodged and gappy patches: a crop never reads as a smooth sheet (or water)
+    s.alb = alb * 0.8 * (0.92 + 0.16 * windSh(w)) * (0.72 + 0.4 * vnoise(w / 2.2)) * (0.88 + 0.24 * vnoise(w / 13.0 + 3.0)); s.occ = mix(0.55, 1.0, frac);
   } else if (kind == 2u) {
     // a reed bed seen from outside: dark between the stems, plume-brown in drifts, never a smooth lawn
     let st = vnoise(w / 1.3) * 0.6 + vnoise(w / 0.45) * 0.4;
     // grey-green stems below, the purple-brown plume layer on top in drifts
-    s.alb = mix(mix(P_REED, P_SEDGE, 0.45) * 0.8, mix(P_PLUME, P_REED, 0.35), frac * frac * (0.45 + 0.45 * vnoise(w / 9.0))) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
-    s.occ = mix(0.4, 1.0, frac * frac);
+    // the stems' dark wall below, the purple-brown plume layer on top in drifts
+    let pl = sstep((frac - 0.72) / 0.28) * (0.55 + 0.45 * vnoise(w / 7.0));
+    s.alb = mix(mix(P_REED, P_SEDGE, 0.5) * 0.68, mix(P_PLUME, P_REED, 0.3), pl) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
+    s.occ = mix(0.3, 1.0, frac * frac);
   } else {
-    s.alb = P_SCRUB * (0.8 + 0.4 * vnoise(w / 2.0)); s.occ = mix(0.4, 1.0, frac);
+    s.alb = P_SCRUB * (0.7 + 0.4 * vnoise(w / 2.0)); s.occ = mix(0.3, 1.0, frac * frac);
     s.bump = vec2f(vnoise(w / 1.2) - 0.5, vnoise(w / 1.2 + 5.0) - 0.5) * 0.8;
   }
   return s;
@@ -122,7 +129,7 @@ fn coverCol(ty: u32, aux: f32, r: f32, f: f32, w: vec2f) -> vec3f {
       return c * v * mix(0.6, 1.0, f);
     }
     case 3u: { if (f > 0.9 && r < aux * 0.3) { return P_FLAX_BLOOM; } return P_FLAX_LEAF * v * root; }   // a few flowers on green stems
-    case 4u: { if (f > 0.86) { return mix(P_PLUME, P_REED, 0.25) * v; } return mix(P_REED, P_SEDGE, 0.4 + 0.3 * r) * v * root * 0.75; }
+    case 4u: { if (f > 0.8 + 0.1 * r) { return mix(P_PLUME, P_REED, 0.2) * v; } return mix(P_REED, P_SEDGE, 0.5 + 0.3 * r) * v * root * 0.6; }   // grey-green stems, purple-brown plumes
     case 5u: { return mix(P_SEDGE, P_TUSSOCK, r) * v * root; }
     case 6u: {
       if (aux == 0.5 && f > 0.6) { return P_LAVENDER; }

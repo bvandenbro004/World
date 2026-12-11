@@ -17,5 +17,5 @@ export const CLIMATE = {
     cloudCol: lin('#E0DCD2'), cover: 0.05, cloudType: 0, cloudBase: 7000, vis: 9000, clear: 800, hazeCol: [1.02, 0.98, 0.92], glow: 1.0, mist: 0.055, mistDepth: 3.2, windFrom: 90, windSpeed: 1, exposure: 1.1 },
   // broken stratocumulus, sun through gaps, visibility ~25 km
   bright: { ...base, name: 'bright overcast with breaks', sunCol: lin('#FFF1DC', 2.6), sky: lin('#A9B6C2', 0.85), zen: lin('#8FA6BF', 1.0), hor: lin('#C4C8C6', 1.05),
-    cloudCol: lin('#B4B8BA', 1.1), cover: 0.62, cloudType: 2, cloudBase: 1400, vis: 25000, clear: 3000, hazeCol: [1, 1, 1], glow: 0.3, windFrom: 247.5, windSpeed: 5, exposure: 1.05 },
+    cloudCol: lin('#B4B8BA', 1.1), cover: 0.52, cloudType: 2, cloudBase: 1400, vis: 25000, clear: 3000, hazeCol: [1, 1, 1], glow: 0.3, windFrom: 247.5, windSpeed: 5, exposure: 1.05 },
 };

@@ -209,7 +209,7 @@ const nextFrames = (n = 1) => new Promise((r) => frameWaiters.push([n, r]));
 function probeOnce(pts) { return new Promise((r) => probeQ.push({ pts, cb: r })); }
 // snap (K3.11): nearest point of the kind within 300 m, first on a fine grid within 60 m
 const SNAP_N = 45;
-function snapTest(kind, r, n, i, j, st) {
+function snapTest(kind, r, n, i, j, st, v = {}) {
   const at = (ii, jj, c) => r[((jj * n) + ii) * 12 + c];
   const h = at(i, j, 0), wl = at(i, j, 1), mat = at(i, j, 2), sh = at(i, j, 3), wt = at(i, j, 6), tr = at(i, j, 10);
   const around = (rad, f) => { for (let b = -rad; b <= rad; b++) for (let a = -rad; a <= rad; a++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; if (f(ii, jj)) return true; } return false; };
@@ -218,7 +218,15 @@ function snapTest(kind, r, n, i, j, st) {
   if (kind === 'ridge') return mat === 18 && wl < h && crown(2);
   // a meadow or hay field with nothing tall within 8 m (the greybox found a tall crop can block the view)
   const tall = (ii, jj) => { const m = at(ii, jj, 2); return m === 1 || m === 2 || m === 3 || m === 9 || m === 17 || m === 8 || m === 12 || at(ii, jj, 4) > 0.6 || at(ii, jj, 1) > at(ii, jj, 0); };   // and no ditch or its bank at the feet
-  if (kind === 'field') return (mat === 0 || mat === 5) && wl < h && tr >= 6 && sh !== 1 && !around(Math.ceil(8 / st), tall);
+  if (kind === 'field') {
+    if (!((mat === 0 || mat === 5) && wl < h && tr >= 6 && sh !== 1 && !around(Math.ceil(8 / st), tall))) return false;
+    if (!v.crops) return true;
+    // VP2: stand in meadow grass with at least two crops in the fields beside the camera (within 70 m)
+    if (at(i, j, 4) > 0.42) return false;
+    const seen = new Set(); const rad = Math.ceil(70 / st);
+    around(rad, (ii, jj) => { const m = at(ii, jj, 2); if (m === 1 || m === 2 || m === 3 || (m === 5 && at(ii, jj, 4) > 0.3)) seen.add(m); return false; });
+    return seen.size >= 2;
+  }
   if (kind === 'river') { const dep = wl - h; // >= 9 m from reeds and any other vegetated bank (bare mud and sand bars may be near)
     const veg = (ii, jj) => { const m = at(ii, jj, 2); return m === 9 || at(ii, jj, 3) >= 2 || (at(ii, jj, 1) <= at(ii, jj, 0) && m !== 8 && m !== 22); };
     return wt === 3 && dep >= 0.4 && dep <= 0.6 && tr >= 6 && !around(Math.ceil(9 / st), veg); }
@@ -234,7 +242,7 @@ async function snap(v) {
       const p = pts[j * n + i], d = Math.hypot(p[0] - v.x, p[1] - v.z);
       // ring [x, z, r0, r1]: the spec's distance to a landmark holds after the snap (VP2: PH1 at about 150 m)
       if (v.ring) { const dr = Math.hypot(p[0] - v.ring[0], p[1] - v.ring[1]); if (dr < v.ring[2] || dr > v.ring[3]) continue; }
-      if (d < bd && snapTest(v.snap, r, n, i, j, st)) { bd = d; best = p; }
+      if (d < bd && snapTest(v.snap, r, n, i, j, st, v)) { bd = d; best = p; }
     }
     if (best) return best;
   }
