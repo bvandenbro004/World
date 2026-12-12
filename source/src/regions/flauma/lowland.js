@@ -416,7 +416,8 @@ fn gen(w: vec2f, s: f32) -> Gen {
     o.veg = cn.x; o.crown = cn.y;
   } else {
     // reed tops are ragged (plume tufts and lodged patches), so a reed bed seen from the side has no flat top
-    o.veg = select(crop, crop * (0.78 + 0.4 * rn(p / 2.3)) * (0.9 + 0.15 * rn(p / 11.0)), m == 9u);
+    // and far away the beds break into clumps of a few texels, so a distant reed bed has no smooth plateau top
+    o.veg = select(crop, crop * (0.78 + 0.4 * rn(p / 2.3)) * (0.9 + 0.15 * rn(p / 11.0)) * (0.8 + 0.3 * rn(p / max(2.4 * s, 12.0) + 17.0)), m == 9u);
     if (m == 1u || m == 2u || m == 3u || (m == 5u && crop > 0.3)) { o.kind = 1u; }
     else if (m == 9u && crop > 1.2) { o.kind = 2u; }
     else if (m == 17u) { o.kind = 3u; }
@@ -438,7 +439,11 @@ fn canopy(p: vec2f, kind: u32, s: f32) -> vec2f {
     fill = max(fill, t.z * 0.62); mean += t.z * 0.86 / 9.0;
     if (d < t.w && top > best) { best = top; hid = treeU(c + vec2i(i, j)); }
   } }
-  return vec2f(mix(max(best, fill), mean, ss(0.9, 4.0, s)), hid);
+  // far away the crowns merge into groups: lumps of about 2.5 texels (never smaller than a crown), each group its
+  // own height, plus a little per-texel jitter, so a far wood has a broken, lumpy skyline, never a smooth rolling hill
+  let gw = max(2.4 * s, 16.0);
+  let grp = 0.66 + 0.52 * rn(p / gw + 31.0) + 0.16 * (rf(vec2i(floor(p / max(s, 7.0))) + vec2i(911, 37)) - 0.5);
+  return vec2f(mix(max(best, fill), mean * grp, ss(0.9, 4.0, s)), hid);
 }
 fn albedo(m: u32, aux: f32, p: vec2f, s: f32, veg: f32) -> vec3f {
   let n1 = rn(p / 23.0); let n2 = rn(p / 4.0);

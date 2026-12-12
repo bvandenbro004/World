@@ -28,8 +28,9 @@ fn shellK(kind: u32, dist: f32, edge: f32) -> f32 {
   if (kind == 2u) { return sstep((dist - REED_R * 0.8) / (REED_R * 0.35)); }
   if (kind == 3u) { return sstep((dist - TREE_R * 0.85) / (TREE_R * 0.3)); }
   if (kind >= 4u) {
-    // set back 12 m inside the edge near the camera so the individual edge trees form the outline
-    let back = 12.0 * (1.0 - sstep((dist - TREE_R) / (EDGE_R - TREE_R)));
+    // set back inside the edge so the individual edge trees (drawn to EDGE_R) form the wood's outline, with their
+    // own crowns against the sky, and the shell's rounded edge stays behind them
+    let back = 16.0 * (1.0 - sstep((dist - EDGE_R * 0.6) / (EDGE_R * 0.4)));
     // the crowns round off over 14 m from the (set-back) edge (wider far away, where texels are coarse), so the
     // shell never stands as a wall
     let r = clamp((edge - back + 2.0) / max(14.0, dist * 0.03), 0.0, 1.0);

@@ -34,14 +34,41 @@ fn windSh(w: vec2f) -> f32 {
 }
 // leaves graded toward the palette: a little desaturated and darker, so lit crowns stay near the spec hexes
 fn gradeLeaf(c: vec3f) -> vec3f { let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); return mix(vec3f(l), c, 0.68) * vec3f(0.7, 0.74, 0.76); }
+// nearest jittered crown centre in cells of sc metres: x the distance in crown radii (0 centre, 1 rim), y the
+// crown's hash, zw the unit offset from the centre (for a dome normal)
+fn crownCell(w: vec2f, sc: f32) -> vec4f {
+  let q = w / sc; let c = floor(q); var bd = 9.0; var h = 0.0; var off = vec2f(0.0);
+  for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
+    let cc = c + vec2f(f32(i), f32(j)); let hh = h2f(vec2i(cc) + vec2i(4099, 733));
+    let ctr = cc + 0.5 + 0.7 * (vec2f(hh, fract(hh * 7.13)) - 0.5);
+    let o = q - ctr; let d = length(o) / (0.62 + 0.3 * fract(hh * 3.7));
+    if (d < bd) { bd = d; h = hh; off = o; }
+  } }
+  return vec4f(bd, h, off / max(length(off), 1e-4) * min(bd, 1.0));
+}
 fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, dist: f32, frac: f32) -> Surf {
   var s: Surf; s.bump = vec2f(0.0); s.occ = 1.0;
   if (kind >= 4u) {
     let sp = treeSp(kind, crown);
+    // individual crowns painted on the roof (about 8 m, jittered cells): each a lit dome with its own hue and a dark
+    // gap round it, so a wood far away reads as many crowns, never as a smooth green hill; faded out only where a
+    // crown is smaller than a pixel
+    let cr = crownCell(w, 8.5);
+    let cr2 = crownCell(w + 3.7, 3.6);
+    let vis = 1.0 - sstep((dist - 2200.0) / 1800.0);
+    let dome = clamp(1.0 - cr.x * cr.x, 0.0, 1.0);
     let cl = vnoise(w / 2.6 + crown * 40.0);
-    s.alb = gradeLeaf(leafCol(sp) * (0.82 + 0.36 * cl) * (0.92 + 0.16 * fract(crown * 13.7)));
-    s.occ = mix(0.3, 1.0, frac * frac);
-    s.bump = vec2f(vnoise(w / 1.8) - 0.5, vnoise(w / 1.8 + 9.0) - 0.5) * 0.9 * (1.0 - sstep((dist - 400.0) / 600.0));
+    let patchy = vnoise(w / 70.0 + 5.0);
+    var a = leafCol(sp) * (0.82 + 0.36 * cl) * (0.92 + 0.16 * fract(crown * 13.7));
+    // crown by crown: yellower, bluer, darker; and large patches of a different stand
+    a *= mix(vec3f(1.0), vec3f(0.86 + 0.3 * cr.y, 0.94 + 0.12 * fract(cr.y * 5.3), 0.84 + 0.3 * fract(cr.y * 9.1)), vis);
+    a *= 0.85 + 0.3 * patchy;
+    s.alb = gradeLeaf(a);
+    let gap = mix(1.0, mix(0.28, 1.0, sstep(dome * 2.2 - 0.15)) * mix(0.7, 1.0, sstep(1.0 - cr2.x)), vis);
+    s.occ = mix(0.3, 1.0, frac * frac) * gap;
+    // each crown leans its light toward the sun on its sun side: the dome's slope as a normal tilt
+    let tilt = cr.zw * (0.9 * dome + 0.3) * vis + cr2.zw * 0.35 * vis;
+    s.bump = tilt + vec2f(vnoise(w / 1.8) - 0.5, vnoise(w / 1.8 + 9.0) - 0.5) * 0.9 * (1.0 - sstep((dist - 400.0) / 600.0));
   } else if (kind == 1u) {
     // crops seen from the side: the dark between the stems shows, so a field is not a flat bright sheet
     // drifts of taller and thinner growth, lodged and gappy patches: a crop never reads as a smooth sheet (or water)
@@ -52,7 +79,9 @@ fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, di
     // grey-green stems below, the purple-brown plume layer on top in drifts
     // the stems' dark wall below, the purple-brown plume layer on top in drifts
     let pl = sstep((frac - 0.62) / 0.38) * (0.6 + 0.4 * vnoise(w / 7.0));
-    s.alb = mix(mix(P_REED, P_SEDGE, 0.55) * 0.55, mix(P_PLUME, P_REED, 0.3) * 0.9, pl) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w));
+    // far away: drifts of plume brown, grey-green and dark lodged patches a few metres to tens of metres across
+    let dr = vnoise(w / 9.0 + 4.0) * 0.6 + vnoise(w / 31.0 + 11.0) * 0.4;
+    s.alb = mix(mix(P_REED, P_SEDGE, 0.55) * 0.55, mix(P_PLUME, P_REED, 0.3 + 0.5 * dr) * 0.9, pl * (0.5 + 0.7 * dr)) * (0.62 + 0.38 * st) * (0.9 + 0.15 * windSh(w)) * (0.72 + 0.4 * sstep((dr - 0.25) * 2.5));
     // the side of a bed is a wall of stems: dark below, and darker where the face is steep
     s.occ = mix(0.3, 1.0, frac * frac) * mix(0.5, 1.0, sstep((n.y - 0.55) / 0.4));
   } else {
