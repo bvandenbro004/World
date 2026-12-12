@@ -45,43 +45,59 @@ function buildSpecies(P, lod, seed) {
     return m;
   }
   const rw = P.wid / 2, cb = P.base, ch = (1 - cb) / 2, cy = cb + ch;
+  // leaf masses: many separate, flattened, lumpy clusters with gaps between them (sky and branches show through),
+  // each on a twig from a limb; fewer and larger clusters further out (L0 16, L1 8, L2 5, L3 3)
+  const csub = lod < 2 ? 1 : 0;
+  const cluster = (c, rr, k, ao) => m.ellipsoid(c, rr, csub, leafTint(k), { part: 255, disp: lod < 3 ? lump(r() * 6, lod ? 0.14 : 0.2) : null, ao: (n) => ao * (0.55 + 0.45 * (0.5 + 0.5 * n[1])) });
+  const twig = (from, to, r0) => { if (lod < 2) m.tube(from, to, r0, r0 * 0.35, lod ? 3 : 4, bark, { colAt: moss, ao: () => 0.6 }); };
   if (P.form === 'pollard') {
-    // knobbly head on the short trunk, then a crown of straight shoots: upright narrow lobes
+    // knobbly head on the short trunk, then a fan of shoot clumps splaying up and out, with the shoots showing
     m.ellipsoid([0, top, 0], [tr * 1.25, tr * 0.9, tr * 1.25], Math.min(sub, 1), bark, { disp: (n) => 0.25 * Math.sin(n[0] * 7) * Math.sin(n[2] * 6), ao: () => 0.8 });
-    const n = lod >= 2 ? 3 : P.lobes;
-    for (let k = 0; k < n + 2; k++) {
-      // a ragged fan of shoot clumps splaying up and out from the head, uneven in height and reach (not a ball)
-      const a = (k / (n + 2)) * 6.283 + r() * 0.9, d = rw * (0.3 + 0.45 * r()), up = 0.16 + 0.3 * r();
-      lobe([Math.cos(a) * d, top + up, Math.sin(a) * d], [rw * (0.22 + 0.14 * r()), 0.16 + 0.16 * r(), rw * (0.22 + 0.14 * r())], 0.8 + 0.35 * r(), 0.55);
+    const n = [11, 7, 4, 3][lod];
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * 6.283 + r() * 0.7, d = rw * (0.35 + 0.55 * r()), up = 0.18 + 0.38 * r(), c = [Math.cos(a) * d, top + up, Math.sin(a) * d];
+      twig([Math.cos(a) * tr * 0.6, top + 0.02, Math.sin(a) * tr * 0.6], [c[0] * 0.9, c[1] - 0.05, c[2] * 0.9], tr * 0.22);
+      const s0 = rw * (0.2 + 0.1 * r()) * (lod >= 2 ? 1.6 : 1);
+      cluster(c, [s0, s0 * (1.0 + 0.5 * r()), s0], 0.8 + 0.35 * r(), 0.75 + 0.25 * (d / rw));
     }
     return m;
   }
-  if (P.form === 'column') {
-    const n = lod >= 2 ? 3 : P.lobes;
-    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, y = cb + (1 - cb) * f; lobe([(r() - 0.5) * 0.02, y, (r() - 0.5) * 0.02], [rw * (1.1 - 0.5 * f), (1 - cb) / n * 0.85, rw * (1.1 - 0.5 * f)], 0.9 + 0.2 * r(), 0.55); }
-    return m;
+  // the crown's envelope by form: centre height, radius at a height fraction, and how many clusters
+  const shape = {
+    round: { y0: cb + ch * 0.1, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.05, 1 - (2 * f - 1) ** 2)) * 1.05, N: [16, 8, 5, 3], k: 1.3 },
+    open: { y0: cb, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.05, 1 - (2 * f - 1) ** 2)) * 1.1, N: [14, 8, 5, 3], k: 1.05 },
+    conic: { y0: cb, y1: 1, R: (f) => rw * (1.05 - 0.9 * f), N: [14, 8, 5, 3], k: 1.25 },
+    column: { y0: cb, y1: 1, R: (f) => rw * (1.15 - 0.7 * f) * Math.min(1, 0.4 + f * 3), N: [14, 8, 5, 3], k: 1.4 },
+    bush: { y0: 0.08, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.1, 1 - (1.6 * f - 0.6) ** 2)), N: [12, 7, 4, 3], k: 1.35 },
+  }[P.form] || null;
+  const S = shape || { y0: cb, y1: 1, R: () => rw, N: [12, 7, 4, 3], k: 1.3 };
+  const N = S.N[lod];
+  const Rm = Math.max(rw, (S.y1 - S.y0) / 2);
+  // a leader up into the crown so the trunk reads among the clusters
+  if (lod < 2 && P.form !== 'bush') m.tube([0, top * 0.98, 0], [(r() - 0.5) * 0.03, S.y0 + (S.y1 - S.y0) * 0.7, (r() - 0.5) * 0.03], tr * 0.6, tr * 0.18, Math.max(3, segs - 2), bark, { colAt: moss });
+  // main limbs: from the trunk out toward groups of clusters
+  const nl = lod === 0 ? Math.max(3, P.limbs + 2) : lod === 1 ? Math.max(2, P.limbs) : 0;
+  const limbs = [];
+  for (let k = 0; k < nl; k++) {
+    const a = (k / nl) * 6.283 + r() * 0.8, f = 0.25 + 0.5 * r(), y = S.y0 + (S.y1 - S.y0) * f, R = S.R(f) * 0.6;
+    const from = [0, Math.min(top, cb) * (0.85 + 0.15 * r()) + (P.form === 'bush' ? 0 : 0.02), 0], to = [Math.cos(a) * R, y, Math.sin(a) * R];
+    if (P.form !== 'bush') m.tube(from, to, tr * 0.5, tr * 0.2, Math.max(3, segs - 3), bark, { colAt: moss, bend: (t) => [0, Math.sin(t * 3.14) * 0.03, 0] });
+    limbs.push(P.form === 'bush' ? [Math.cos(a) * R * 0.3, 0.05, Math.sin(a) * R * 0.3] : to);
   }
-  if (P.form === 'bush') {
-    const n = lod >= 2 ? 3 : P.lobes;
-    for (let k = 0; k < n; k++) { const a = r() * 6.283, d = rw * 0.45 * r(); lobe([Math.cos(a) * d, 0.35 + 0.25 * r(), Math.sin(a) * d], [rw * 0.55, 0.38, rw * 0.55], 0.85 + 0.25 * r(), 0.4); }
-    return m;
+  // clusters on a jittered spiral over the envelope's outer shell (0.55-0.95 of its radius), so the crown has an
+  // uneven, broken outline with holes, not a closed ball
+  const sz = S.k * Rm / Math.sqrt(N);
+  for (let k = 0; k < N; k++) {
+    const f = Math.min(0.97, Math.max(0.03, (k + 0.5) / N + (r() - 0.5) * 0.12));
+    const y = S.y0 + (S.y1 - S.y0) * f, a = k * 2.39996 + r() * 0.9, R = S.R(f) * (0.55 + 0.4 * r());
+    const c = [Math.cos(a) * R, y + (r() - 0.5) * 0.05, Math.sin(a) * R];
+    const s0 = sz * (0.75 + 0.5 * r()), rr = [s0, s0 * (0.55 + 0.3 * r()), s0 * (0.8 + 0.4 * r())];
+    // outer and upper clusters are lit; inner and lower ones sit in the crown's own shade
+    const out = Math.min(1, R / Math.max(S.R(f), 1e-3)), ao = 0.55 + 0.3 * out + 0.15 * f;
+    cluster(c, rr, 0.82 + 0.36 * r(), ao);
+    if (limbs.length) { let best = limbs[0], bd = 1e9; for (const L of limbs) { const d = (L[0] - c[0]) ** 2 + (L[1] - c[1]) ** 2 + (L[2] - c[2]) ** 2; if (d < bd) { bd = d; best = L; } }
+      twig(best, [c[0] * 0.92, c[1] - rr[1] * 0.4, c[2] * 0.92], tr * 0.2); }
   }
-  // round, open and conic broadleaf crowns: a core, satellite lobes, limbs out to them
-  const n = lod >= 2 ? 3 : lod === 1 ? Math.max(4, P.lobes - 2) : P.lobes;
-  if (P.form !== 'conic') lobe([0, cy, 0], [rw * 0.62, ch * 0.7, rw * 0.62], 0.95);
-  for (let k = 0; k < n; k++) {
-    let c, rr;
-    if (P.form === 'conic') { const f = k / n; c = [(r() - 0.5) * rw * 0.3, cb + (1 - cb) * (0.2 + 0.7 * f), (r() - 0.5) * rw * 0.3]; rr = [rw * (1 - 0.65 * f), ch * 0.5, rw * (1 - 0.65 * f)]; }
-    else {
-      // satellites of uneven size and reach, some pushed out and down: a lumpy, uneven crown outline, not a ball
-      const a = (k / n) * 6.283 + r() * 0.8, d = rw * (P.form === 'open' ? 0.58 : 0.45) * (0.8 + 0.55 * r());
-      c = [Math.cos(a) * d, cy + ch * (r() - 0.35) * 0.7, Math.sin(a) * d];
-      const s = rw * (P.form === 'open' ? 0.4 : 0.5) * (0.65 + 0.7 * r()); rr = [s, s * (0.6 + 0.35 * r()), s * (0.8 + 0.3 * r())];
-    }
-    lobe(c, rr, 0.85 + 0.3 * r());
-    if (lod < 2 && k < P.limbs) m.tube([0, top * 0.9, 0], [c[0] * 0.8, c[1] - rr[1] * 0.3, c[2] * 0.8], tr * 0.45, tr * 0.18, Math.max(3, segs - 3), bark, { colAt: moss });
-  }
-  if (P.form !== 'conic' && lod < 3) lobe([0, 1 - ch * 0.35, 0], [rw * 0.45, ch * 0.4, rw * 0.45], 1.05, 0.7);
   return m;
 }
 
