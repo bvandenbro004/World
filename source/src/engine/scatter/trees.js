@@ -27,7 +27,6 @@ function buildSpecies(P, lod, seed) {
   const leafTint = (k) => [0.5 * k, 0.5 * k, 0.5 * k];
   const moss = (f, n) => [Math.max(0, -n[2]) * (1 - f) * 0.9, 0, 0];
   const lump = (s, a) => (n) => a * (Math.sin(5.1 * n[0] + s) * Math.sin(4.7 * n[1] + 2 * s) * Math.sin(5.3 * n[2] + 3 * s) + 0.5 * Math.sin(11 * n[0] + 3 * s) * Math.sin(10 * n[2] + s));
-  const lobe = (c, rr, k, ao0 = 0.45) => m.ellipsoid(c, rr, sub, leafTint(k), { part: 255, disp: lod < 3 ? lump(r() * 6, lod ? 0.08 : 0.12) : null, ao: (n) => ao0 + (1 - ao0) * (0.5 + 0.5 * n[1]) });
   const top = P.form === 'pollard' ? P.base : P.base + (1 - P.base) * 0.4;
   if (P.form === 'log') {
     m.tube([-4.5, 0.3, 0], [4.5, 0.32, 0.2], 0.33, 0.22, segs, bark, { rings: lod ? 2 : 5, colAt: (f, n) => [n[1] > 0.3 ? 0.9 : 0.3, 0, 0], ao: () => 0.7 });
@@ -48,27 +47,37 @@ function buildSpecies(P, lod, seed) {
   // leaf masses: many separate, flattened, lumpy clusters with gaps between them (sky and branches show through),
   // each on a twig from a limb; fewer and larger clusters further out (L0 16, L1 8, L2 5, L3 3)
   const csub = lod < 2 ? 1 : 0;
-  const cluster = (c, rr, k, ao) => m.ellipsoid(c, rr, csub, leafTint(k), { part: 255, disp: lod < 3 ? lump(r() * 6, lod ? 0.14 : 0.2) : null, ao: (n) => ao * (0.55 + 0.45 * (0.5 + 0.5 * n[1])) });
+  // each cluster's normals lean toward the whole crown's outward direction, so the crown lights as one broken
+  // mass (lit top and sun side, shaded underside) while each cluster still shows its own rounded edge
+  const cluster = (c, rr, k, ao) => {
+    const b0 = m.nv;
+    m.ellipsoid(c, rr, csub, leafTint(k), { part: 255, disp: lod < 3 ? lump(r() * 6, lod ? 0.14 : 0.2) : null, ao: (n) => ao * (0.55 + 0.45 * (0.5 + 0.5 * n[1])) });
+    for (let v = b0; v < m.nv; v++) {
+      const o = v * 11, d = [m.v[o] / rw, (m.v[o + 1] - cy) / Math.max(ch, 0.1), m.v[o + 2] / rw], dl = Math.hypot(d[0], d[1], d[2]) || 1;
+      const n = [m.v[o + 3] * 0.55 + 0.45 * d[0] / dl, m.v[o + 4] * 0.55 + 0.45 * d[1] / dl, m.v[o + 5] * 0.55 + 0.45 * d[2] / dl], nl = Math.hypot(n[0], n[1], n[2]) || 1;
+      m.v[o + 3] = n[0] / nl; m.v[o + 4] = n[1] / nl; m.v[o + 5] = n[2] / nl;
+    }
+  };
   const twig = (from, to, r0) => { if (lod < 2) m.tube(from, to, r0, r0 * 0.35, lod ? 3 : 4, bark, { colAt: moss, ao: () => 0.6 }); };
   if (P.form === 'pollard') {
     // knobbly head on the short trunk, then a fan of shoot clumps splaying up and out, with the shoots showing
     m.ellipsoid([0, top, 0], [tr * 1.25, tr * 0.9, tr * 1.25], Math.min(sub, 1), bark, { disp: (n) => 0.25 * Math.sin(n[0] * 7) * Math.sin(n[2] * 6), ao: () => 0.8 });
     const n = [11, 7, 4, 3][lod];
     for (let k = 0; k < n; k++) {
-      const a = (k / n) * 6.283 + r() * 0.7, d = rw * (0.35 + 0.55 * r()), up = 0.18 + 0.38 * r(), c = [Math.cos(a) * d, top + up, Math.sin(a) * d];
+      const a = (k / n) * 6.283 + r() * 0.7, d = rw * (lod >= 2 ? 0.2 + 0.35 * r() : 0.35 + 0.55 * r()), up = lod >= 2 ? 0.08 + 0.18 * r() : 0.18 + 0.38 * r(), c = [Math.cos(a) * d, top + up, Math.sin(a) * d];
       twig([Math.cos(a) * tr * 0.6, top + 0.02, Math.sin(a) * tr * 0.6], [c[0] * 0.9, c[1] - 0.05, c[2] * 0.9], tr * 0.22);
-      const s0 = rw * (0.2 + 0.1 * r()) * (lod >= 2 ? 1.6 : 1);
+      const s0 = rw * (0.2 + 0.1 * r()) * (lod >= 2 ? 1.9 : 1);
       cluster(c, [s0, s0 * (1.0 + 0.5 * r()), s0], 0.8 + 0.35 * r(), 0.75 + 0.25 * (d / rw));
     }
     return m;
   }
   // the crown's envelope by form: centre height, radius at a height fraction, and how many clusters
   const shape = {
-    round: { y0: cb + ch * 0.1, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.05, 1 - (2 * f - 1) ** 2)) * 1.05, N: [16, 8, 5, 3], k: 1.3 },
-    open: { y0: cb, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.05, 1 - (2 * f - 1) ** 2)) * 1.1, N: [14, 8, 5, 3], k: 1.05 },
-    conic: { y0: cb, y1: 1, R: (f) => rw * (1.05 - 0.9 * f), N: [14, 8, 5, 3], k: 1.25 },
-    column: { y0: cb, y1: 1, R: (f) => rw * (1.15 - 0.7 * f) * Math.min(1, 0.4 + f * 3), N: [14, 8, 5, 3], k: 1.4 },
-    bush: { y0: 0.08, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.1, 1 - (1.6 * f - 0.6) ** 2)), N: [12, 7, 4, 3], k: 1.35 },
+    round: { y0: cb + ch * 0.1, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.05, 1 - (2 * f - 1) ** 2)) * 1.05, N: [16, 8, 5, 3], k: 1.5 },
+    open: { y0: cb, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.05, 1 - (2 * f - 1) ** 2)) * 1.1, N: [14, 8, 5, 3], k: 1.25 },
+    conic: { y0: cb, y1: 1, R: (f) => rw * (1.05 - 0.9 * f), N: [14, 8, 5, 3], k: 1.4 },
+    column: { y0: cb, y1: 1, R: (f) => rw * (1.15 - 0.7 * f) * Math.min(1, 0.4 + f * 3), N: [14, 8, 5, 3], k: 1.5 },
+    bush: { y0: 0.08, y1: 1, R: (f) => rw * Math.sqrt(Math.max(0.1, 1 - (1.6 * f - 0.6) ** 2)), N: [12, 7, 4, 3], k: 1.45 },
   }[P.form] || null;
   const S = shape || { y0: cb, y1: 1, R: () => rw, N: [12, 7, 4, 3], k: 1.3 };
   const N = S.N[lod];
@@ -86,12 +95,12 @@ function buildSpecies(P, lod, seed) {
   }
   // clusters on a jittered spiral over the envelope's outer shell (0.55-0.95 of its radius), so the crown has an
   // uneven, broken outline with holes, not a closed ball
-  const sz = S.k * Rm / Math.sqrt(N);
+  const sz = S.k * Math.sqrt(rw * Rm) / Math.sqrt(N) * (lod >= 2 ? 1.2 : 1);
   for (let k = 0; k < N; k++) {
     const f = Math.min(0.97, Math.max(0.03, (k + 0.5) / N + (r() - 0.5) * 0.12));
-    const y = S.y0 + (S.y1 - S.y0) * f, a = k * 2.39996 + r() * 0.9, R = S.R(f) * (0.55 + 0.4 * r());
+    const y = S.y0 + (S.y1 - S.y0) * f, a = k * 2.39996 + r() * 0.9, R = S.R(f) * (lod >= 2 ? 0.3 + 0.35 * r() : 0.55 + 0.4 * r());
     const c = [Math.cos(a) * R, y + (r() - 0.5) * 0.05, Math.sin(a) * R];
-    const s0 = sz * (0.75 + 0.5 * r()), rr = [s0, s0 * (0.55 + 0.3 * r()), s0 * (0.8 + 0.4 * r())];
+    const s0 = sz * (0.75 + 0.5 * r()), rr = [s0, s0 * (0.7 + 0.25 * r()), s0 * (0.8 + 0.4 * r())];
     // outer and upper clusters are lit; inner and lower ones sit in the crown's own shade
     const out = Math.min(1, R / Math.max(S.R(f), 1e-3)), ao = 0.55 + 0.3 * out + 0.15 * f;
     cluster(c, rr, 0.82 + 0.36 * r(), ao);
@@ -162,6 +171,10 @@ function treeShader(region) {
     n = normalize(n + (vec3f(c1, c2, vnoise3(i.lp * 2.3 + 3.0)) - 0.5) * 1.6 * f);
     alb = gradeLeaf(leafCol(i.sp) * i.col.rgb * 2.0 * (0.8 + 0.4 * mix(0.5, c1, f)));
     occ *= mix(1.0, 0.7 + 0.5 * c2, f);
+    // close up: leaf-scale mottling, dark pockets between leaf sprays and lighter leaf faces
+    let f2 = clamp(1.0 - dist / 70.0, 0.0, 1.0); let c3 = vnoise3(i.lp * 8.5 + 2.0);
+    occ *= mix(1.0, 0.5 + 0.65 * smoothstep(0.28, 0.62, c3), f2);
+    alb *= mix(1.0, 0.9 + 0.25 * vnoise3(i.lp * 17.0), f2);
   } else {
     let mo = i.col.r;
     alb = mix(barkCol(i.sp), vec3f(0.06, 0.075, 0.03), mo * 0.8) * (0.85 + 0.3 * vnoise3(i.lp * vec3f(3.0, 0.7, 3.0)));
