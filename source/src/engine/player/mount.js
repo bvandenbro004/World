@@ -54,7 +54,7 @@ export class Mount {
     }
     // fly where you look: the camera's pitch (level at the default follow pitch) tilts the path
     const path = inp.fw > 0 ? clamp(inp.pitch + 0.25, -0.8, 0.6) : 0;
-    const vyT = inp.up * (inp.up > 0 ? 9 : 14) + this.sp * Math.sin(path);
+    const vyT = inp.up * (inp.up > 0 ? 9 : 14 + Math.max(0, agl) * 0.06) + this.sp * Math.sin(path);   // C: faster down from high up
     this.vy += (vyT - this.vy) * Math.min(1, dt * 2.5);
     this.effort = clamp(Math.max(inp.up > 0 ? 1 : 0, 1 - this.sp / 20, this.vy / 6), 0, 1);
     this.x += Math.sin(this.head) * this.sp * dt; this.z -= Math.cos(this.head) * this.sp * dt;
@@ -109,7 +109,7 @@ export class Mount {
     this.head += clamp(dh, -2 * dt, 2 * dt);
     const spT = d < 3 ? 0 : Math.min(32, d * 0.5) * Math.max(0.2, Math.cos(dh));
     this.sp += (spT - this.sp) * Math.min(1, dt * 1.2);
-    const aglT = clamp(d * 0.25, 0, 70), vyT = clamp((aglT - agl) * 1.2, -10, 8);
+    const aglT = clamp(d * 0.25, 0, 70) - 1, vyT = clamp((aglT - agl) * 1.2, -10, 8);   // aims 1 m under the floor near the spot, so it touches down
     this.vy += (vyT - this.vy) * Math.min(1, dt * 2.5);
     this.effort = clamp(Math.max(1 - this.sp / 20, this.vy / 6), 0, 1);
     this.x += Math.sin(this.head) * this.sp * dt; this.z -= Math.cos(this.head) * this.sp * dt; this.y += this.vy * dt;
