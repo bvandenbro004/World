@@ -76,6 +76,25 @@ export class Mesh {
     }
     return this;
   }
+  // open surface of revolution about a vertical axis through (cx, cz): rings from y0 (t = 0) to y1 (t = 1), the
+  // ring an ellipse prof(t) -> [rx, rz, dz] (dz shifts the ring along z), angles a0..a1 (rad, 0 = front -z,
+  // clockwise from above); colAt(t, a) optional. Normals face outward. Used for cloaks, hoods and skirts.
+  lathe(cx, cz, y0, y1, prof, a0, a1, rings, seg, col, o = {}) {
+    const P = (t, a) => { const r = prof(t); return [cx + Math.sin(a) * r[0], y0 + (y1 - y0) * t, cz - Math.cos(a) * r[1] + (r[2] || 0)]; };
+    const b0 = this.nv, e = 1e-3;
+    for (let r = 0; r <= rings; r++) for (let s = 0; s <= seg; s++) {
+      const t = r / rings, a = a0 + ((a1 - a0) * s) / seg, p = P(t, a);
+      const ta = sub(P(t, a + e), P(t, a - e)), tt = sub(P(Math.min(1, t + e), a), P(Math.max(0, t - e), a));
+      let n = norm(cross(tt, ta));
+      if (n[0] * Math.sin(a) - n[2] * Math.cos(a) < 0) n = scale(n, -1);
+      this.vert(p, n, o.colAt ? o.colAt(t, a) : col, 1, 0);
+    }
+    for (let r = 0; r < rings; r++) for (let s = 0; s < seg; s++) {
+      const a = b0 + r * (seg + 1) + s, b = a + seg + 1;
+      this.quad(a, a + 1, b + 1, b);
+    }
+    return this;
+  }
   // append another mesh with a matrix
   add(m, M) {
     const b0 = this.nv;

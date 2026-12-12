@@ -39,6 +39,10 @@ button:hover { filter: brightness(1.12); }
 #rt { width: min(56em, 90vw); height: 9em; padding: .7em; border: 0; border-radius: .4em; background: #0009; color: #eceae6; font: 500 .8em/1.4 ui-monospace, Menlo, monospace; resize: none; }
 #bp { position: absolute; left: 1em; bottom: 1em; display: none; padding: .4em .8em; border-radius: .4em; background: #000a; font-size: .9em; }
 .b #bp { display: block; }
+#pr { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); padding: .35em .9em; border-radius: .4em; background: #0008; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: pre; }
+#ctl { position: absolute; right: 1em; top: 1em; padding: .8em 1.1em; border-radius: .5em; background: #000a; font-weight: 500; font-size: .85em; line-height: 1.6; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+#ctl b { color: #f2c14e; display: inline-block; min-width: 6.2em; font-weight: 800; }
+body:not(.g) #pr, body:not(.g) #ctl, .b #ctl, .b #pr { display: none; }
 #i { position: absolute; top: .8em; left: 1em; margin: 0; font: 500 .8em/1.5 ui-monospace, Menlo, monospace; white-space: pre; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .e #s { color: #f08080; }
 </style>
@@ -54,7 +58,7 @@ button:hover { filter: brightness(1.12); }
   <div class=row><button id=walk>Walk</button><button id=go>Run the test</button></div>
   <div class=row id=lv><span class=sub>Detail:</span></div>
   <div class=note>
-    <b>Walking:</b> click to look around · WASD move · Shift run · F fly (Q/E down/up) · 1–6 viewpoints · H stats · B run the test · Esc menu<br>
+    <b>Walking:</b> click to look around · WASD move · Shift run · R whistle for the hippogriff · E mount / dismount · Space take off, climb · C descend · M map · wheel zoom · F free flight (Q/E down/up) · 1–6 viewpoints · H stats · B run the test · Esc menu<br>
     <b>The test</b> flies a fixed route over the fen and the forest and stops at two viewpoints (about 6 minutes). Use Google Chrome, plug in the charger, close other tabs, and don't touch the mouse or keyboard until the result appears.
   </div>
 </div>
@@ -65,6 +69,11 @@ button:hover { filter: brightness(1.12); }
   <div class=row><button id=copy>Copy result</button><button id=again>Run again</button><button id=walk2>Walk</button></div>
 </div>
 <div id=bp></div>
+<div id=pr></div>
+<div id=ctl>
+<b>WASD</b> walk · <b>Shift</b> run, gallop<br><b>Mouse</b> look · <b>wheel</b> zoom<br><b>R</b> whistle for the hippogriff<br><b>E</b> mount, dismount<br>
+<b>Space</b> take off, climb · <b>C</b> descend<br><b>W</b> fly on · <b>Shift</b> sprint (faster high up)<br><b>M</b> map · <b>F</b> free flight · <b>1–6</b> viewpoints<br><b>H</b> stats · <b>B</b> test · <b>Esc</b> menu
+</div>
 <pre id=i></pre>
 <script type=module>
 /*SCRIPT*/

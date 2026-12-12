@@ -12,14 +12,15 @@ import { createCover } from '../../engine/scatter/cover.js';
 import { createTrees } from '../../engine/scatter/trees.js';
 import { createMachines } from '../../engine/settlements/machines.js';
 import { createAnimals } from '../../engine/agents/quadruped.js';
-import { createProbe, Player, PROBE_MAX } from '../../engine/player/player.js';
+import { createProbe, PROBE_MAX } from '../../engine/player/player.js';
+import { Play } from '../../engine/player/play.js';
 import { createBench, resultLine } from '../../engine/dev/bench.js';
 import { placeIslands, controlBuffer, PH1, GW1 } from './controlmap.js';
 import { W_GEN, W_TREES } from './lowland.js';
 import { W_SURF, W_COVER } from './surf.js';
 import { SPECIES, SP } from './flora.js';
 import { W_MACH, machineMeshes, PUMP } from './machines.js';
-import { PLANS, OX, HORSE } from './fauna.js';
+import { PLANS, OX, HORSE, TRAVELLER, HIPPOGRIFF } from './fauna.js';
 import { CLIMATE } from './climate.js';
 import { VIEWS, ARCH_CLOSE, ROUTE, PH1_THETA0, DRIVE_OMEGA } from './viewpoints.js';
 
@@ -101,7 +102,8 @@ const COLL = [];
 
 // ---------------------------------------------------------------- probe, player, systems
 const probe = createProbe(G, region);
-const player = new Player(region);
+// the traveller, the hippogriff and the follow camera (WORLD-46)
+const play = new Play(region, { traveller: TRAVELLER, hippogriff: HIPPOGRIFF }), player = play.player, follow = play.follow;
 const probeQ = [];
 let probeSlot = null;
 let cover, trees, mach, anim;
@@ -170,7 +172,7 @@ const R = createRenderer(G, canvas, region, {
     return [
       { // probes: viewpoint snapping first, else the player's feet
         ready: () => probe.ready(),
-        frame() { if (!probe.busy) { const q = probeQ.shift(); if (q) probe.ask(q.pts, q.cb); else probe.ask(player.points(), (r) => player.onProbe(r)); } },
+        frame() { if (!probe.busy) { const q = probeQ.shift(); if (q) probe.ask(q.pts, q.cb); else probe.ask(play.points(cam), onPlayProbe); } },
         scatter(c) { probeSlot = probe.encode(c); },
         encoderEnd(e) { if (probeSlot) probe.copy(e, probeSlot); },
         after() { if (probeSlot) { probe.read(probeSlot); probeSlot = null; } },
@@ -187,11 +189,13 @@ const R = createRenderer(G, canvas, region, {
         frame: machFrame,
         shadow(p, k, cbg) { mach.shadow(p, k, cbg); anim.shadow(p, k, cbg); },
         opaque(p) { mach.draw(p); anim.draw(p); } },
+      play.system(G, frameBGL, fmt),
     ];
   },
 });
 R.setSkip(SKIP);
 const cam = R.cam;
+const onPlayProbe = (r) => play.onProbe(r);
 // ground under the machines and the poplars, once
 probeQ.push({ pts: [...MACHS.map((m) => [m.x, m.z, 0]), ...POPLARS.map((t) => [t.x, t.z, 0])].slice(0, PROBE_MAX), cb(r) {
   MACHS.forEach((m, k) => (m.y = r[k * 12]));
@@ -200,8 +204,10 @@ probeQ.push({ pts: [...MACHS.map((m) => [m.x, m.z, 0]), ...POPLARS.map((t) => [t
 } });
 
 // ---------------------------------------------------------------- weather and viewpoints
+let ceiling = 1e9;   // the hippogriff stays under a low cloud deck
 function climateOf(v) {
   const w = CLIMATE[v.weather];
+  ceiling = w.cloudBase < 3000 ? w.cloudBase - 80 : 1e9;
   return { ...w, sunAz: v.sun[0], sunAlt: v.sun[1], windFrom: v.wind[0], windSpeed: v.wind[1] };
 }
 const frameWaiters = [];
@@ -254,14 +260,17 @@ async function view(v) {
   jumping = true; fade(true);
   player.fly = false;
   R.setClimate(climateOf(v));
-  player.x = v.x; player.z = v.z; cam.yaw = v.head * D2R; cam.pitch = v.pitch * D2R;
+  // third person looks a little down over the traveller's head; the benchmark keeps the first-person view
+  play.riding = false;
+  player.x = v.x; player.z = v.z; follow.yaw = v.head * D2R; follow.pitch = v.pitch * D2R - (bench.running ? 0 : 0.12);
   if (v.snap) { const p = await snap(v); player.x = p[0]; player.z = p[1]; }
-  if (v.aim) cam.yaw = Math.atan2(v.aim[0] - player.x, -(v.aim[1] - player.z)) + v.aim[2] * D2R;
+  if (v.aim) follow.yaw = Math.atan2(v.aim[0] - player.x, -(v.aim[1] - player.z)) + v.aim[2] * D2R;
   // stand: wait for a fresh probe at the new spot, then put the feet there directly
   player.fresh = false;
   for (let k = 0; k < 120 && !player.fresh; k++) await nextFrames(1);
-  player.update(0, 0, 0, 0, false, cam.yaw);
+  player.update(0, 0, 0, 0, false, follow.yaw);
   player.feet = player.state === 'swim' ? player.wl - 1.45 : player.ground;
+  play.place(player.x, player.z, follow.yaw, player.feet);
   for (let k = 0; k < 900 && (pending > 0 || trees.pending() > 0); k++) await nextFrames(1);
   clock = v.clock * 3600;
   R.resetHistory();
@@ -316,7 +325,7 @@ async function startBench() {
 }
 
 // ---------------------------------------------------------------- frame loop and controls
-let last = 0, mode = 'load', showHud = !!qs.has('hud'), mdx = 0, mdy = 0;
+let last = 0, mode = 'load', showHud = !!qs.has('hud'), mdx = 0, mdy = 0, jumpKey = false, promptText = '';
 const keys = new Set(), touch = { mx: 0, my: 0, lx: 0, ly: 0, look: null, move: null };
 let hudT = 0, hudN = 0, hudMax = 0;
 let paused = false, ticks = 0, lastErr = '', inFlight = 0;
@@ -338,10 +347,11 @@ function step(now) {
   if (bench.running) bench.step(dt);
   let fw = 0, rt = 0, up = 0, run = false;
   if (mode === 'walk' && !jumping) {
-    cam.yaw += mdx * 0.0022 + touch.lx * 0.004; cam.pitch = Math.min(1.4, Math.max(-1.4, cam.pitch - (mdy * 0.0022 + touch.ly * 0.004))); mdx = mdy = touch.lx = touch.ly = 0;
+    follow.look(mdx * 0.0022 + touch.lx * 0.004, mdy * 0.0022 + touch.ly * 0.004); mdx = mdy = touch.lx = touch.ly = 0;
     fw = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - touch.my;
     rt = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0) + touch.mx;
-    up = (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0);
+    // free flight (dev): Q/E down/up; on the hippogriff: Space climb, C descend
+    up = player.fly ? (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0) : (keys.has('Space') ? 1 : 0) - (keys.has('KeyC') ? 1 : 0);
     run = keys.has('ShiftLeft') || keys.has('ShiftRight');
     if (player.fly && player.flyY < player.ground + 1) player.flyY = player.ground + 1;
   }
@@ -349,10 +359,18 @@ function step(now) {
     // benchmark flight: a fixed height above the (smoothed) ground under the camera
     if (player.fresh) { flyGround = flyGround == null ? player.ground : flyGround + (player.ground - flyGround) * Math.min(1, dt * 2); player.fresh = false; }
     cam.x = player.x; cam.z = player.z; cam.y = (flyGround ?? 0) + flyAlt;
-  } else {
+  } else if (bench.running || player.fly) {
+    // first person: the benchmark's viewpoints and the free flight
+    cam.yaw = follow.yaw; cam.pitch = follow.pitch;
     const eye = player.update(dt, fw, rt, up, run, cam.yaw);
     cam.x = player.x; cam.z = player.z; cam.y = eye;
+  } else {
+    play.step(dt, { fw, rt, run, up, jump: jumpKey }, cam, ceiling);
   }
+  jumpKey = false;
+  play.show[0] = !bench.running && !player.fly ? 1 : 0; play.show[1] = !bench.running ? 1 : 0;
+  const pt = mode === 'walk' && !jumping ? play.prompt : '';
+  if (pt !== promptText) { promptText = pt; $('pr').textContent = pt; $('pr').style.opacity = pt ? 1 : 0; }
   if (mode !== 'bench' && !FIXED_DT && R.gov.step(dtr, R.GPU[0], R.gpuSeq)) R.sizeTargets();
   if (mode !== 'bench') R.setScale(R.gov.scale);
   R.sizeTargets();
@@ -370,7 +388,7 @@ function step(now) {
       hud.textContent = `${(hudN * 1000 / hudT).toFixed(0)} fps  worst ${hudMax.toFixed(1)} ms  GPU ${R.hasTS ? g[0].toFixed(2) + ' ms' : 'n/a'}  JS ${js.toFixed(2)} ms\n`
         + (R.hasTS ? R.PASSES.map((p, k) => `${p} ${g[k + 1].toFixed(2)}`).join('  ') + '\n' : '')
         + `${W}x${H} -> ${VW}x${VH} (${(R.scale * 100).toFixed(0)}%)  ${LEVEL_NAMES[LV]}  mem ${(G.bytes / 1048576).toFixed(0)} MB  streaming ${pending}/${trees.pending()}\n`
-        + `x ${cam.x.toFixed(0)} z ${cam.z.toFixed(0)} y ${cam.y.toFixed(1)}  heading ${(((cam.yaw / D2R) % 360 + 360) % 360).toFixed(0)}  ${player.fly ? 'flying' : player.state} depth ${player.depth.toFixed(2)} mat ${player.mat}`;
+        + `x ${cam.x.toFixed(0)} z ${cam.z.toFixed(0)} y ${cam.y.toFixed(1)}  heading ${(((cam.yaw / D2R) % 360 + 360) % 360).toFixed(0)}  ${player.fly ? 'free flight' : play.riding ? (play.mount.air ? 'flying' : 'riding') : player.state} depth ${player.depth.toFixed(2)} mat ${player.mat}  speed ${(play.riding ? play.mount.speed : player.speed).toFixed(1)} m/s${play.mount.air ? '  height ' + (play.mount.y - play.mount.floor()).toFixed(0) + ' m' : ''}`;
       hudT = hudN = hudMax = 0;
     }
   }
@@ -382,10 +400,22 @@ addEventListener('keydown', (e) => {
   if (mode !== 'walk' || jumping) return;
   if (/^Digit[1-6]$/.test(e.code)) view(VIEWS[e.code.charCodeAt(5) - 49]);
   if (DEV && e.code === 'Digit7') view(ARCH_CLOSE);
-  if (e.code === 'KeyF') { player.fly = !player.fly; player.flyY = cam.y; }
+  if (e.code === 'KeyF') {
+    // free flight (dev): leaves the hippogriff where it is (in the air it lands by itself)
+    if (play.riding) { play.riding = false; play.mount.ai = null; }
+    player.fly = !player.fly; player.flyY = cam.y;
+    if (player.fly) { follow.yaw = cam.yaw; follow.pitch = cam.pitch; } else follow.init = false;
+  }
+  if (!player.fly) {
+    if (e.code === 'KeyE') play.use();
+    if (e.code === 'KeyR') play.whistle(cam);
+    if (e.code === 'Space') jumpKey = true;
+  }
   if (e.code === 'KeyB') startBench();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('keydown', (e) => { if (mode === 'walk' && (e.code === 'Space' || e.code === 'Tab')) e.preventDefault(); });
+addEventListener('wheel', (e) => { if (mode === 'walk') follow.wheel(e.deltaY); }, { passive: true });
 addEventListener('blur', () => keys.clear());
 addEventListener('mousemove', (e) => { if (document.pointerLockElement === canvas) { mdx += e.movementX; mdy += e.movementY; } });
 canvas.addEventListener('click', () => { if (mode === 'walk') canvas.requestPointerLock?.(); });
@@ -410,7 +440,12 @@ function ui(m) {
   body.className = m === 'walk' ? 'g' : m === 'bench' ? 'g b' : m;
   if (m !== 'walk') document.exitPointerLock?.();
 }
-const walkIn = () => { ui('walk'); canvas.requestPointerLock?.(); };
+// the controls, shown once (the first time the player walks in), for a few seconds
+let ctlShown = false;
+const walkIn = () => {
+  ui('walk'); canvas.requestPointerLock?.();
+  if (!ctlShown) { ctlShown = true; $('ctl').style.opacity = 1; setTimeout(() => ($('ctl').style.opacity = 0), 9000); }
+};
 $('go').onclick = startBench; $('again').onclick = startBench;
 $('walk').onclick = walkIn; $('walk2').onclick = walkIn;
 $('copy').onclick = async () => {
@@ -438,14 +473,16 @@ window.__w = {
   // headless capture: render n more frames, then hold the picture
   hold: async (n = 1) => { paused = false; await nextFrames(n); paused = true; await G.Q.onSubmittedWorkDone(); },
   run: () => { paused = false; },
-  state: () => ({ ph1y: MACHS[0].y, x: player.x, z: player.z, y: cam.y, ground: player.ground, wl: player.wl, mat: player.mat, kind: player.kind, depth: player.depth, pending, trees: trees.pending() }),
+  state: () => ({ ph1y: MACHS[0].y, x: player.x, z: player.z, y: cam.y, ground: player.ground, wl: player.wl, mat: player.mat, kind: player.kind, depth: player.depth, pending, trees: trees.pending(),
+    riding: play.riding, mount: { x: play.mount.x, y: play.mount.y, z: play.mount.z, air: play.mount.air, speed: play.mount.speed, ai: !!play.mount.ai }, speed: player.speed, prompt: play.prompt }),
+  play, keys,
 };
 
 // ---------------------------------------------------------------- load
 await say('Building the land and compiling the graphics programs…');
 const v0 = VIEWS[(+qs.get('view') || 1) - 1] || VIEWS[0];
 R.setClimate(climateOf(v0));
-cam.x = player.x = v0.x; cam.z = player.z = v0.z; cam.y = 3; cam.yaw = v0.head * D2R; cam.pitch = v0.pitch * D2R;
+cam.x = player.x = v0.x; cam.z = player.z = v0.z; cam.y = 3; cam.yaw = follow.yaw = v0.head * D2R; cam.pitch = follow.pitch = v0.pitch * D2R;
 const split = await R.ready();
 await say('Taking a first look…');
 requestAnimationFrame(frame);
