@@ -16,6 +16,8 @@ import { createProbe, PROBE_MAX } from '../../engine/player/player.js';
 import { Play } from '../../engine/player/play.js';
 import { createBench, resultLine } from '../../engine/dev/bench.js';
 import { placeIslands, controlBuffer, PH1, GW1 } from './controlmap.js';
+import { flaumaMap } from './mapdata.js';
+import { createMap } from '../../engine/ui/map.js';
 import { W_GEN, W_TREES } from './lowland.js';
 import { W_SURF, W_COVER } from './surf.js';
 import { SPECIES, SP } from './flora.js';
@@ -333,7 +335,8 @@ const done = () => inFlight--;
 function frame(now) {
   requestAnimationFrame(frame);
   ticks++;
-  if (paused) { last = 0; return; }
+  // paused, or the map covers the world: draw nothing (the map gets the frame)
+  if (paused || mode === 'map') { last = 0; return; }
   // never more than two frames queued on the GPU (a slow GPU would otherwise pile up seconds of latency)
   if (inFlight >= 2) return;
   try { step(now); } catch (e) { if (String(e) !== lastErr) { lastErr = String(e); console.error(e); } }
@@ -393,10 +396,20 @@ function step(now) {
     }
   }
 }
+// the map (M): drawn from the control map, built the first time it is opened
+let map = null;
+function openMap() {
+  map ||= createMap(flaumaMap(isl));
+  keys.clear(); ui('map');
+  map.show(player.x, player.z, player.head, play.riding ? null : [play.mount.x, play.mount.z]);
+}
+function closeMap(lock) { map.hide(); ui('walk'); if (lock) canvas.requestPointerLock?.(); }
 addEventListener('keydown', (e) => {
   keys.add(e.code);
   if (e.repeat) return;
   if (e.code === 'KeyH') { showHud = !showHud; hud.textContent = ''; }
+  if (mode === 'map' && (e.code === 'KeyM' || e.code === 'Escape')) { e.stopImmediatePropagation(); closeMap(e.code === 'KeyM'); return; }
+  if (mode === 'walk' && !jumping && e.code === 'KeyM') { openMap(); return; }
   if (mode !== 'walk' || jumping) return;
   if (/^Digit[1-6]$/.test(e.code)) view(VIEWS[e.code.charCodeAt(5) - 49]);
   if (DEV && e.code === 'Digit7') view(ARCH_CLOSE);
