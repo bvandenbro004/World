@@ -275,7 +275,11 @@ fn gen(w: vec2f, s: f32) -> Gen {
       let cd = isoD(p, 2200.0, 40.0);
       if (cd < cw) { g = min(g, F0 - 0.25 - 1.1 * (1.0 - (cd / cw) * (cd / cw))); o.wl = F0 - 0.25; m = 8u; crop = 0.0; wt = 5u; kindV = 0u; }
       else if (cd < cw + 6.0 && m == 9u) { crop = 2.8; }
+      if (kindV == 4u) { edgeV = min(edgeV, cd - cw); }
     }
+    // a creek through the carr is an edge of the wood: the canopy shell rounds down to it instead of standing as a
+    // cliff on each bank (from afar a carr cut by creeks otherwise reads as a comb of rock walls)
+    if (creekOn && kindV == 4u) { edgeV = min(edgeV, kd - 4.5); }
   }
   // ---------------- ring dikes and forelands (RD1 on F1's low north-west and west side; whole rings elsewhere)
   if ((fF & 2u) != 0u && e < 60.0 && e > -40.0) {
@@ -289,7 +293,10 @@ fn gen(w: vec2f, s: f32) -> Gen {
     let Fi = F0 + 0.3 + 0.5 * lev;
     // the foreland just outside the dike is kept dry and grazed: peat pools and meres stop 25-45 m short of the toe
     if (k > 0.3 && e0 > 0.0 && e0 < 25.0 + 20.0 * rn(p / 120.0) && wt == 2u) { g = max(g, F0 - 0.15 + 0.1 * rn(p / 4.0)); o.wl = -1e4; wt = 0u; }
-    if (k > 0.3 && e0 > 0.0 && e0 < 30.0 + 50.0 * rn(p / 300.0) && o.wl < g) { m = 16u; crop = 0.3; kindV = 0u; }
+    let fw = 30.0 + 50.0 * rn(p / 300.0);
+    if (k > 0.3 && e0 > 0.0 && e0 < fw && o.wl < g) { m = 16u; crop = 0.3; kindV = 0u; }
+    // where the grazed foreland cuts a wood, that is the wood's edge: the canopy shell rounds down to it
+    else if (k > 0.3 && e0 > 0.0 && kindV >= 4u) { edgeV = min(edgeV, e0 - fw); }
     if (k > 0.0 && abs(e0) < 30.0) {
       let crown = Fi + hgt * k + 0.2 * k * (rn(p / 130.0) - 0.5) * 2.0;
       let hd = crown - max(0.0, abs(e0) - 2.0) / 3.0;
