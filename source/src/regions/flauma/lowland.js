@@ -448,7 +448,9 @@ fn canopy(p: vec2f, kind: u32, s: f32) -> vec2f {
   // smooth rolling hill
   let gw = 20.0;
   let grp = 0.76 + 0.4 * rn(p / gw + 31.0);
-  return vec2f(mix(max(best, fill), mean * grp, ss(0.5, 2.5, s)), hid);
+  // near the instanced trees the crowns still show as domes, at half height over the smooth mean: a wet wood mixes
+  // 5 m willow and 18 m alder, and full domes sampled a few metres apart stand up as spikes
+  return vec2f(mix(0.5 * max(best, fill) + 0.5 * mean * grp, mean * grp, ss(0.5, 2.5, s)), hid);
 }
 fn albedo(m: u32, aux: f32, p: vec2f, s: f32, veg: f32) -> vec3f {
   let n1 = rn(p / 23.0); let n2 = rn(p / 4.0);

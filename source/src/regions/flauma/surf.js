@@ -53,13 +53,10 @@ fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, di
     // individual crowns painted on the roof (about 8 m, jittered cells): each a lit dome with its own hue and a dark
     // gap round it, so a wood far away reads as many crowns, never as a smooth green hill; faded out only where a
     // crown is smaller than a pixel
-    // on the steep side of the shell (a wood edge seen across the fields) the crowns are painted side-on: along the
-    // wall and up it, so the edge reads as crowns stacked over a dark trunk zone, never as streaked cliff faces
+    // the steep side of the shell (a wood edge seen across the fields): darker, with a dark trunk zone at its foot
     let steep = 1.0 - sstep((n.y - 0.3) / 0.4);
-    let wq = vec2f(select(w.x, w.y, abs(n.x) > abs(n.z)), frac * 12.0);
-    let crA = crownCell(w, 8.5); let crB = crownCell(wq, 6.0);
-    let cr = select(crA, crB, steep > 0.5);
-    let cr2 = select(crownCell(w + 3.7, 3.6), crownCell(wq + 3.7, 2.8), steep > 0.5);
+    let cr = crownCell(w, 8.5);
+    let cr2 = crownCell(w + 3.7, 3.6);
     let vis = 1.0 - sstep((dist - 2200.0) / 1800.0);
     let dome = clamp(1.0 - cr.x * cr.x, 0.0, 1.0);
     let cl = vnoise(w / 2.6 + crown * 40.0);
@@ -72,7 +69,7 @@ fn shellSurf(kind: u32, w: vec2f, crown: f32, aux: f32, alb: vec3f, n: vec3f, di
     let gap = mix(1.0, mix(0.2, 1.0, sstep(dome * 2.0 - 0.2)) * mix(0.7, 1.0, sstep(1.0 - cr2.x)), vis);
     s.occ = mix(0.3, 1.0, frac * frac) * gap * mix(1.0, mix(0.3, 1.0, sstep((frac - 0.15) / 0.4)), steep);
     // each crown leans its light toward the sun on its sun side: the dome's slope as a normal tilt
-    let tilt = (cr.zw * (0.9 * dome + 0.3) + cr2.zw * 0.35) * vis * (1.0 - 0.6 * steep);
+    let tilt = (cr.zw * (0.9 * dome + 0.3) + cr2.zw * 0.35) * vis;
     // the shell's own triangle slopes light only weakly (they are texel facets, not crowns): flattened, so the
     // painted crowns carry the light and a far wood never shows lit and shadowed facets like a rock face
     s.bump = -n.xz * 0.85 + tilt * max(n.y, 0.2) + vec2f(vnoise(w / 1.8) - 0.5, vnoise(w / 1.8 + 9.0) - 0.5) * 0.9 * (1.0 - sstep((dist - 400.0) / 600.0));
