@@ -181,7 +181,7 @@ const R = createRenderer(G, canvas, region, {
         scatter(c, F) { if (!sk(F, SKIP_BITS.cover)) cover.scatter(c, F.world[0], F.world[2], F.bg); },
         opaque(p, F) { if (!sk(F, SKIP_BITS.cover)) cover.draw(p); } },
       { ready: () => trees.ready(),
-        stream(c, F) { trees.stream(c, F.world[0], F.world[2], jumping ? 32 : streamBudget); },
+        stream(c, F) { trees.stream(c, F.world[0], F.world[2], jumping ? 32 : play.mount.air && play.mount.sp > 40 ? 2 * streamBudget : streamBudget); },
         scatter(c, F) { if (!sk(F, SKIP_BITS.trees)) trees.cull(c, F.cam, F.R, F.UB, F.planesOff); },
         shadow(p, k, cbg, F) { if (!sk(F, SKIP_BITS.trees)) trees.shadow(p, k, cbg); },
         opaque(p, F) { if (!sk(F, SKIP_BITS.trees)) trees.draw(p); } },

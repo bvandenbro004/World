@@ -53,7 +53,8 @@ export class Mount {
       this.head += clamp(d, -rate * dt, rate * dt);
     }
     // fly where you look: the camera's pitch (level at the default follow pitch) tilts the path
-    const path = inp.fw > 0 ? clamp(inp.pitch + 0.25, -0.8, 0.6) : 0;
+    // (level at the follow camera's default pitch, with a small dead zone so level flight is easy to hold)
+    const pr = inp.pitch + 0.18, path = inp.fw > 0 ? clamp(Math.sign(pr) * Math.max(0, Math.abs(pr) - 0.06), -0.8, 0.6) : 0;
     const vyT = inp.up * (inp.up > 0 ? 9 : 14 + Math.max(0, agl) * 0.06) + this.sp * Math.sin(path);   // C: faster down from high up
     this.vy += (vyT - this.vy) * Math.min(1, dt * 2.5);
     this.effort = clamp(Math.max(inp.up > 0 ? 1 : 0, 1 - this.sp / 20, this.vy / 6), 0, 1);
