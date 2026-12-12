@@ -431,19 +431,24 @@ var<private> gBdOut: f32; var<private> gRowOut: f32; var<private> gSd: f32;
 // 3 x 3 cells instead, so the far canopy is a soft rolling surface, not a saw of point samples
 fn canopy(p: vec2f, kind: u32, s: f32) -> vec2f {
   let c = vec2i(floor(p / TCELL));
-  var best = 0.0; var hid = 0.0; var fill = 0.0; var mean = 0.0;
+  var best = 0.0; var hid = 0.0; var mean = 0.0; var wsum = 1e-4;
   for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
     let t = treeCell(c + vec2i(i, j), kind);
     let d = length(p - t.xy);
     let top = t.z * (1.0 - 0.3 * (d / t.w) * (d / t.w));
-    fill = max(fill, t.z * 0.62); mean += t.z * 0.86 / 9.0;
+    // the mean crown height is weighted smoothly by distance to each tree (zero by 9 m, beyond the 3 x 3 search),
+    // so it is continuous: a per-cell mean steps at every 7 m cell border, which stands up as ribs and walls
+    let wk = max(0.0, 1.0 - d / 9.0); mean += t.z * 0.86 * wk * wk; wsum += wk * wk;
     if (d < t.w && top > best) { best = top; hid = treeU(c + vec2i(i, j)); }
   } }
-  // far away the crowns merge into groups: lumps of about 2.5 texels (never smaller than a crown), each group its
-  // own height, plus a little per-texel jitter, so a far wood has a broken, lumpy skyline, never a smooth rolling hill
-  let gw = max(2.4 * s, 16.0);
-  let grp = 0.66 + 0.52 * rn(p / gw + 31.0) + 0.16 * (rf(vec2i(floor(p / max(s, 7.0))) + vec2i(911, 37)) - 0.5);
-  return vec2f(mix(max(best, fill), mean * grp, ss(0.9, 4.0, s)), hid);
+  mean /= wsum;
+  let fill = mean * 0.72;
+  // far away the crowns merge into groups: lumps of about 20 m (the same scale on every level, so the shell's height
+  // fraction agrees between levels), each group its own height, so a far wood has a broken, lumpy skyline, never a
+  // smooth rolling hill
+  let gw = 20.0;
+  let grp = 0.76 + 0.4 * rn(p / gw + 31.0);
+  return vec2f(mix(max(best, fill), mean * grp, ss(0.5, 2.5, s)), hid);
 }
 fn albedo(m: u32, aux: f32, p: vec2f, s: f32, veg: f32) -> vec3f {
   let n1 = rn(p / 23.0); let n2 = rn(p / 4.0);

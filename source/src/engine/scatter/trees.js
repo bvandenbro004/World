@@ -46,12 +46,12 @@ function buildSpecies(P, lod, seed) {
   const rw = P.wid / 2, cb = P.base, ch = (1 - cb) / 2, cy = cb + ch;
   // leaf masses: many separate, flattened, lumpy clusters with gaps between them (sky and branches show through),
   // each on a twig from a limb; fewer and larger clusters further out (L0 16, L1 8, L2 5, L3 3)
-  const csub = lod < 2 ? 1 : 0;
+  const csub = lod < 3 ? 1 : 0;
   // each cluster's normals lean toward the whole crown's outward direction, so the crown lights as one broken
   // mass (lit top and sun side, shaded underside) while each cluster still shows its own rounded edge
   const cluster = (c, rr, k, ao) => {
     const b0 = m.nv;
-    m.ellipsoid(c, rr, csub, leafTint(k), { part: 255, disp: lod < 3 ? lump(r() * 6, lod ? 0.14 : 0.2) : null, ao: (n) => ao * (0.55 + 0.45 * (0.5 + 0.5 * n[1])) });
+    m.ellipsoid(c, rr, csub, leafTint(k), { part: 255, disp: lump(r() * 6, lod ? 0.14 : 0.2), ao: (n) => ao * (0.55 + 0.45 * (0.5 + 0.5 * n[1])) });
     for (let v = b0; v < m.nv; v++) {
       const o = v * 11, d = [m.v[o] / rw, (m.v[o + 1] - cy) / Math.max(ch, 0.1), m.v[o + 2] / rw], dl = Math.hypot(d[0], d[1], d[2]) || 1;
       const n = [m.v[o + 3] * 0.55 + 0.45 * d[0] / dl, m.v[o + 4] * 0.55 + 0.45 * d[1] / dl, m.v[o + 5] * 0.55 + 0.45 * d[2] / dl], nl = Math.hypot(n[0], n[1], n[2]) || 1;

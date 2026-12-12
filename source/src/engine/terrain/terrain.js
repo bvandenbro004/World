@@ -33,7 +33,7 @@ fn shellK(kind: u32, dist: f32, edge: f32) -> f32 {
     let back = 16.0 * (1.0 - sstep((dist - EDGE_R * 0.6) / (EDGE_R * 0.4)));
     // the crowns round off over 14 m from the (set-back) edge (wider far away, where texels are coarse), so the
     // shell never stands as a wall
-    let r = clamp((edge - back + 2.0) / max(14.0, dist * 0.03), 0.0, 1.0);
+    let r = clamp((edge - back + 2.0) / max(14.0, dist * 0.045), 0.0, 1.0);
     return sstep((dist - TREE_R * 0.87) / (TREE_R * 0.27)) * r * (2.0 - r);
   }
   return 0.0;
@@ -100,16 +100,19 @@ fn hAt(L: i32, p: vec2f, kind: u32, dist: f32) -> f32 { let a = bilA(L, p); retu
   }
   let a = bilA(L, p);
   let k = shellK(kind, dist, a.w);
-  let e = max(s, fp);
-  let n = normalize(vec3f(hAt(L, p - vec2f(e, 0.0), kind, dist) - hAt(L, p + vec2f(e, 0.0), kind, dist), 2.0 * e,
-                          hAt(L, p - vec2f(0.0, e), kind, dist) - hAt(L, p + vec2f(0.0, e), kind, dist)));
+  // on a wood or reed shell the light comes from the shell's own scale (texels of 4 m and more), not from crown domes
+  // finer than its triangles: those, seen side-on from far away, light up as vertical streaks like a rock face
+  let Ln = select(L, clipLevel(p, max(Lmin, 4), 2.0), kind >= 2u && i.shell > 0.15);
+  let e = max(clipS(Ln), fp);
+  let n = normalize(vec3f(hAt(Ln, p - vec2f(e, 0.0), kind, dist) - hAt(Ln, p + vec2f(e, 0.0), kind, dist), 2.0 * e,
+                          hAt(Ln, p - vec2f(0.0, e), kind, dist) - hAt(Ln, p + vec2f(0.0, e), kind, dist)));
   let b = smpB(L, p);
   let mat = u32(textureLoad(tB, nt & vec2i(CM), L, 0).a * 255.0 + 0.5);
   let d = textureLoad(tD, nt & vec2i(CM), L, 0);
   let w = worldXZ(p);
   var sf: Surf;
   let onShell = i.shell > 0.15 && k > 0.0;
-  if (onShell) { sf = shellSurf(kind, w, d.y, c.z, b.rgb * b.rgb, n, dist, clamp(i.shell / max(a.z, 0.1), 0.0, 1.0)); }
+  if (onShell) { sf = shellSurf(kind, w, d.y, c.z, b.rgb * b.rgb, n, dist, clamp(i.shell / max(bilA(Ln, p).z, 0.1), 0.0, 1.0)); }
   else { sf = groundSurf(mat, b.rgb * b.rgb, w, c, d, dist, fp); }
   let nn = normalize(n + vec3f(sf.bump.x, 0.0, sf.bump.y));
   let sh = select(1.0, shadowAt(rel, nn, true), u.sun.w > 0.0);
