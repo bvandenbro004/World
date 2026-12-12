@@ -439,3 +439,15 @@ Recorded by `world-designer` from the master's hand-off of the user's answers on
 
 ### Low viewpoints (user, 2026-12-11)
 - "Keep it low and flat": Flauma is seen from low dikes and rises; the wild fen and salt marsh read as a vast flat horizon and are something you walk into, not overlook. No lookout towers or mounds added for views. VP1, VP2 and VP5 are judged on what a low eye height can show.
+
+### User walk-through of WORLD-14 (user, 2026-12-12), binding
+Delivery: builds are published as a claude.ai artifact from now on (WebGPU confirmed working there); the user does the look check on the M1, no screenshot/critic loop.
+Fixes for WORLD-14:
+- Trees are blobs; they must be detailed (trunk, branches, readable leaf masses).
+- From afar, groups of reed or trees read as one blob, almost a mountain; they must read distinctly as vegetation from a distance.
+- Mist is too dense and reads as water; it must read as mist.
+New (user's words): "make my person not pov but like a real character that runs around and i see the character like in a video game. give him also the option of a horse so i can travel faster, and it is not a normal horse but a hippogriff and i also want to fly with it so i can explore the map faster"; "make a map view so i can see where i am".
+- Third-person playable character: a human traveller (cloaked wanderer).
+- Mount: a hippogriff, always with the player (whistle to call), ridden on the ground and flown.
+- Map view showing the player's position on the Flauma map.
+Codex follow-up (loremaster): hippogriffs exist in the world; record it in flora-and-fauna / glossary.
