@@ -18,6 +18,7 @@ import { createBench, resultLine } from '../../engine/dev/bench.js';
 import { placeIslands, controlBuffer, PH1, GW1 } from './controlmap.js';
 import { flaumaMap } from './mapdata.js';
 import { createMap } from '../../engine/ui/map.js';
+import { keyIs } from '../../engine/ui/keys.js';
 import { W_GEN, W_TREES } from './lowland.js';
 import { W_SURF, W_COVER } from './surf.js';
 import { SPECIES, SP } from './flora.js';
@@ -340,6 +341,8 @@ function frame(now) {
   // never more than two frames queued on the GPU (a slow GPU would otherwise pile up seconds of latency)
   if (inFlight >= 2) return;
   try { step(now); } catch (e) { if (String(e) !== lastErr) { lastErr = String(e); console.error(e); } }
+  // count frames for the waiters (viewpoint jumps) even when a step threw, so `jumping` can never stay stuck
+  for (let k = frameWaiters.length - 1; k >= 0; k--) if (--frameWaiters[k][0] <= 0) { frameWaiters[k][1](); frameWaiters.splice(k, 1); }
 }
 function step(now) {
   const t0 = performance.now();
@@ -380,7 +383,6 @@ function step(now) {
   const res = R.render(jumping || mode === 'load' ? 2e6 : 160000);
   pending = res.pending;
   inFlight++; G.Q.onSubmittedWorkDone().then(done, done);
-  for (let k = frameWaiters.length - 1; k >= 0; k--) if (--frameWaiters[k][0] <= 0) { frameWaiters[k][1](); frameWaiters.splice(k, 1); }
   const js = performance.now() - t0;
   bench.frame(dtr, js);
   if (mode === 'bench') { const t = bench.progress; if (t !== $('bp').textContent) $('bp').textContent = t; }
@@ -396,42 +398,45 @@ function step(now) {
     }
   }
 }
-// the map (M): drawn from the control map, built the first time it is opened
+// pointer lock: in an iframe it can be refused (sandbox, or within a second of the player leaving it with Esc)
+const lock = () => { try { canvas.requestPointerLock?.()?.catch?.(() => 0); } catch {} };
+// the map (M): drawn from the control map, built the first time it is opened. Opens in every play state (walking,
+// riding, flying, free flight, during a viewpoint jump: the world simply waits while the map covers it)
 let map = null;
 function openMap() {
-  map ||= createMap(flaumaMap(isl));
+  try { map ||= createMap(flaumaMap(isl)); } catch (e) { console.error(e); return; }
   keys.clear(); ui('map');
   map.show(player.x, player.z, player.head, play.riding ? null : [play.mount.x, play.mount.z]);
 }
-function closeMap(lock) { map.hide(); ui('walk'); if (lock) canvas.requestPointerLock?.(); }
+function closeMap(relock) { map.hide(); ui('walk'); if (relock) lock(); }
 addEventListener('keydown', (e) => {
   keys.add(e.code);
   if (e.repeat) return;
-  if (e.code === 'KeyH') { showHud = !showHud; hud.textContent = ''; }
-  if (mode === 'map' && (e.code === 'KeyM' || e.code === 'Escape')) { e.stopImmediatePropagation(); closeMap(e.code === 'KeyM'); return; }
-  if (mode === 'walk' && !jumping && e.code === 'KeyM') { openMap(); return; }
+  if (keyIs(e, 'h')) { showHud = !showHud; hud.textContent = ''; }
+  if (mode === 'map' && (keyIs(e, 'm') || e.code === 'Escape')) { e.stopImmediatePropagation(); closeMap(e.code !== 'Escape'); return; }
+  if (mode === 'walk' && keyIs(e, 'm')) { openMap(); return; }
   if (mode !== 'walk' || jumping) return;
   if (/^Digit[1-6]$/.test(e.code)) view(VIEWS[e.code.charCodeAt(5) - 49]);
   if (DEV && e.code === 'Digit7') view(ARCH_CLOSE);
-  if (e.code === 'KeyF') {
+  if (keyIs(e, 'f')) {
     // free flight (dev): leaves the hippogriff where it is (in the air it lands by itself)
     if (play.riding) { play.riding = false; play.mount.ai = null; }
     player.fly = !player.fly; player.flyY = cam.y;
     if (player.fly) { follow.yaw = cam.yaw; follow.pitch = cam.pitch; } else follow.init = false;
   }
   if (!player.fly) {
-    if (e.code === 'KeyE') play.use();
-    if (e.code === 'KeyR') play.whistle(cam);
+    if (keyIs(e, 'e')) play.use();
+    if (keyIs(e, 'r')) play.whistle(cam);
     if (e.code === 'Space') jumpKey = true;
   }
-  if (e.code === 'KeyB') startBench();
+  if (keyIs(e, 'b')) startBench();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('keydown', (e) => { if (mode === 'walk' && (e.code === 'Space' || e.code === 'Tab')) e.preventDefault(); });
 addEventListener('wheel', (e) => { if (mode === 'walk') follow.wheel(e.deltaY); }, { passive: true });
 addEventListener('blur', () => keys.clear());
 addEventListener('mousemove', (e) => { if (document.pointerLockElement === canvas) { mdx += e.movementX; mdy += e.movementY; } });
-canvas.addEventListener('click', () => { if (mode === 'walk') canvas.requestPointerLock?.(); });
+canvas.addEventListener('click', () => { if (mode === 'walk') lock(); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'walk' && !matchMedia('(pointer:coarse)').matches) ui('menu'); });
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'walk') ui('menu'); });
 // touch: left half moves (a virtual stick), right half looks
@@ -456,7 +461,7 @@ function ui(m) {
 // the controls, shown once (the first time the player walks in), for a few seconds
 let ctlShown = false;
 const walkIn = () => {
-  ui('walk'); canvas.requestPointerLock?.();
+  ui('walk'); lock();
   if (!ctlShown) { ctlShown = true; $('ctl').style.opacity = 1; setTimeout(() => ($('ctl').style.opacity = 0), 9000); }
 };
 $('go').onclick = startBench; $('again').onclick = startBench;

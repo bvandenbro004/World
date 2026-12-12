@@ -5,6 +5,8 @@
 // island outlines, city sites, labels); the player's position and facing and the mount are drawn on top.
 // Zoom with the wheel, + / - or the buttons; pan by dragging or with the arrow keys; C centres on the player.
 // ============================================================================
+import { keyIs } from './keys.js';
+
 const STEP = 2;            // base raster: one sample per 2 CSS pixels
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -117,9 +119,10 @@ export function createMap(data) {
   root.querySelector('button[data-c]').onclick = centre;
   addEventListener('keydown', (e) => {
     if (!open) return;
-    if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomAt(0.7, W / 2, H / 2);
-    if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomAt(1 / 0.7, W / 2, H / 2);
-    if (e.code === 'KeyC') centre();
+    // by the typed character, so + / − / C work on any layout (AZERTY has them elsewhere)
+    if (e.key === '+' || e.key === '=') zoomAt(0.7, W / 2, H / 2);
+    if (e.key === '-' || e.key === '_') zoomAt(1 / 0.7, W / 2, H / 2);
+    if (keyIs(e, 'c')) centre();
     const a = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.code];
     if (a) pan(a[0] * W * 0.2, a[1] * H * 0.2);
   });
