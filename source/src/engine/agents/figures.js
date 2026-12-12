@@ -61,7 +61,7 @@ const shadowShader = () => W_FRAME + W_SKIN + /*wgsl*/`
 // figs: [{ mesh (Mesh with skin weights), rig (Rig) }]
 export function createFigures(G, frameBGL, figs, fmt) {
   const { device } = G, NF = figs.length;
-  const meshes = figs.map((f) => { const m = f.mesh.pack(); return { vb: G.mkBuf(m.vb.byteLength, BU.VERTEX, m.vb), ib: G.mkBuf(m.ib.byteLength, BU.INDEX, m.ib), ni: m.ni, tris: m.ni / 3 }; });
+  const meshes = figs.map((f) => { const m = f.mesh.pack(); return { vb: G.mkBuf(m.vb.byteLength, BU.VERTEX, m.vb), ib: G.mkBuf(m.ib.byteLength, BU.INDEX, m.ib), ni: m.ni }; });
   const PER = MAXB * 3;                           // vec4s per matrix set
   const D = new Float32Array(NF * 2 * PER * 4), buf = G.mkBuf(D.byteLength, BU.STORAGE);
   const prev = figs.map((f) => new Float64Array(f.rig.n * 12)), hasPrev = new Uint8Array(NF);
@@ -88,7 +88,6 @@ export function createFigures(G, frameBGL, figs, fmt) {
     }
   };
   return {
-    tris: meshes.map((m) => m.tris),
     async ready() { [PD, PS] = await Promise.all([pD, pS]); },
     // after each figure's rig.solve(): visible flags, render origin R [x, z]; jump: no motion (after a teleport)
     update(vis, R, jump) {

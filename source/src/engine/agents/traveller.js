@@ -17,7 +17,7 @@ export const TRAVELLER_BONES = [
   ['cloakB', 'pelvis', [0, 1.05, 0.12]],
 ];
 
-// look: { cloak, cloakIn, tunic, trousers, boots, belt, skin, hair, pack, roll, strap } (hex)
+// look: { cloak, tunic, trousers, boots, belt, skin, hair, pack, roll, strap } (hex)
 export function buildTraveller(look) {
   const rig = new Rig(TRAVELLER_BONES), B = rig.id, m = new Mesh(), C = {};
   for (const k in look) C[k] = hexc(look[k]);
@@ -102,10 +102,13 @@ export function buildTraveller(look) {
 
 // ---------------------------------------------------------------- animation
 const T1 = new Float64Array(3), T2 = new Float64Array(3), IK = new Float64Array(3);
+// per side: sign, gait phase offset, bone indices (filled in the constructor)
+const SIDES = [{ s: 'L', sg: -1, off: 0 }, { s: 'R', sg: 1, off: 0.5 }];
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 export class TravellerAnim {
   constructor(rig) {
+    this.sides = SIDES.map((d) => ({ ...d, ...Object.fromEntries(['arm', 'fore', 'hand', 'thigh', 'shin', 'foot'].map((n) => [n, rig.id[n + d.s]])) }));
     this.rig = rig; this.phase = 0; this.idle = 1; this.t = 0; this.swimT = 0; this.ride = 0; this.lean = 0; this.prevHead = null;
   }
   // s: { x, y (ground or seat), z, head (rad), speed (m/s), state 'walk' | 'wade' | 'swim', wl, sx, sz (ground slope),
@@ -146,18 +149,18 @@ export class TravellerAnim {
     r.set('cloakB', -(0.1 * Math.min(v, 6) / 6 + 0.35 * run) * (1 - idle) - 0.04 * Math.sin(this.t * 2.3) * Math.min(1, v), 0, 0);
     // arms swing against the legs; bent at the elbow, more when running; raised a little when wading
     const sw = (0.35 + 0.35 * run) * (1 - idle);
-    for (const [side, sg, off] of [['L', -1, 0], ['R', 1, 0.5]]) {
-      const ph = 2 * Math.PI * (p + off + 0.5);
-      r.set('arm' + side, sw * Math.cos(ph) + 0.05 + 0.15 * run, 0, sg * (0.06 + 0.3 * wade + 0.05 * run));
-      r.set('fore' + side, 0.2 + 1.2 * run + 0.15 * Math.max(0, Math.cos(ph)) + 0.4 * wade, 0, 0);
-      r.set('hand' + side, 0.1, 0, 0);
+    for (const S of this.sides) {
+      const sg = S.sg, ph = 2 * Math.PI * (p + S.off + 0.5);
+      r.set(S.arm, sw * Math.cos(ph) + 0.05 + 0.15 * run, 0, sg * (0.06 + 0.3 * wade + 0.05 * run));
+      r.set(S.fore, 0.2 + 1.2 * run + 0.15 * Math.max(0, Math.cos(ph)) + 0.4 * wade, 0, 0);
+      r.set(S.hand, 0.1, 0, 0);
     }
     r.solve();
     // feet (body frame: x right, z back). Stance: the ground contact moves back exactly as fast as the body moves
     // forward, rolling from heel to toe (the heel lifts over the last part, the ankle rises about the toe); swing:
     // forward with a lift. Then two-bone IK in the pelvis frame.
-    for (const [side, sg, off] of [['L', -1, 0], ['R', 1, 0.5]]) {
-      const q = (p + off) % 1;
+    for (const S of this.sides) {
+      const sg = S.sg, q = (p + S.off) % 1;
       let fz, fy, toe;
       const hEnd = heel, zEnd = L * (1 - front) - 0.17 * (1 - Math.cos(hEnd)), yEnd = 0.17 * Math.sin(hEnd);
       if (q < duty) {
@@ -172,22 +175,22 @@ export class TravellerAnim {
       // body frame -> world; the ground under the foot from the slope
       const bx = lerp(fx, ix, idle), gx = s.x + cy * bx - sy * fz, gz = s.z + sy * bx + cy * fz;
       const gy = s.y + (s.sx || 0) * (gx - s.x) + (s.sz || 0) * (gz - s.z);
-      this.leg(side, gx, gy + fy + ANKLE, gz, toe);
+      this.leg(S, gx, gy + fy + ANKLE, gz, toe);
     }
     r.solve();
     return r;
   }
   // two-bone IK of one leg to a world ankle target; foot kept level, plus toe pitch
-  leg(side, x, y, z, toe) {
-    const r = this.rig, kt = r.id['thigh' + side], kp = r.id.pelvis;
+  leg(S, x, y, z, toe) {
+    const r = this.rig, kt = S.thigh, kp = r.id.pelvis;
     mPoint(r.W, kt * 12, 0, 0, 0, T1);           // hip joint in the world
     mDirInv(r.W, kp * 12, x - T1[0], y - T1[1], z - T1[2], T2);
     ik2(T2[0], T2[1], T2[2], THIGH, SHIN, 1, IK);
-    r.set('thigh' + side, IK[0], 0, IK[1]);
-    r.set('shin' + side, IK[2], 0, 0);
+    r.set(S.thigh, IK[0], 0, IK[1]);
+    r.set(S.shin, IK[2], 0, 0);
     // pitch of the pelvis in the world, so the foot stays level
     const pp = Math.atan2(-r.W[kp * 12 + 6], r.W[kp * 12 + 5]);
-    r.set('foot' + side, -(IK[0] + IK[2]) - pp + toe, 0, -IK[1]);
+    r.set(S.foot, -(IK[0] + IK[2]) - pp + toe, 0, -IK[1]);
   }
   swimming(dt, s, cy, sy) {
     const r = this.rig, v = s.speed, mv = Math.min(1, v / 0.6);
@@ -202,14 +205,15 @@ export class TravellerAnim {
     r.set('neck', 0.55 * flat, 0, 0);
     r.set('head', 0.45 * flat, 0, 0);
     r.set('cloakB', -0.6 * flat, 0, 0);
-    for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    for (const S of this.sides) {
+      const sg = S.sg;
       // breaststroke: reach forward, sweep out and back, recover; sculling when upright
       const reach = lerp(0.6 + 0.3 * st, 2.3 + 0.7 * ct, flat);
-      r.set('arm' + side, reach, 0, sg * lerp(0.5 + 0.2 * ct, 0.25 + 0.55 * Math.max(0, -ct), flat));
-      r.set('fore' + side, lerp(0.9, 0.6 + 0.6 * Math.max(0, st), flat), 0, 0);
-      r.set('thigh' + side, lerp(0.15 + 0.25 * Math.sin(w + (sg > 0 ? Math.PI : 0)), 0.15 + 0.35 * Math.max(0, st), flat), 0, sg * lerp(0.08, 0.25 + 0.2 * Math.max(0, st), flat));
-      r.set('shin' + side, lerp(-0.5 - 0.3 * Math.sin(w + 1 + (sg > 0 ? Math.PI : 0)), -0.2 - 1.2 * Math.max(0, Math.sin(w - 0.8)), flat), 0, 0);
-      r.set('foot' + side, 0.6 * flat, 0, 0);
+      r.set(S.arm, reach, 0, sg * lerp(0.5 + 0.2 * ct, 0.25 + 0.55 * Math.max(0, -ct), flat));
+      r.set(S.fore, lerp(0.9, 0.6 + 0.6 * Math.max(0, st), flat), 0, 0);
+      r.set(S.thigh, lerp(0.15 + 0.25 * Math.sin(w + (sg > 0 ? Math.PI : 0)), 0.15 + 0.35 * Math.max(0, st), flat), 0, sg * lerp(0.08, 0.25 + 0.2 * Math.max(0, st), flat));
+      r.set(S.shin, lerp(-0.5 - 0.3 * Math.sin(w + 1 + (sg > 0 ? Math.PI : 0)), -0.2 - 1.2 * Math.max(0, Math.sin(w - 0.8)), flat), 0, 0);
+      r.set(S.foot, 0.6 * flat, 0, 0);
     }
     r.solve();
     return r;
@@ -229,13 +233,14 @@ export class TravellerAnim {
     r.set('neck', fwd * 0.6, 0, 0);
     r.set('head', fwd * 0.4, 0.2 * Math.sin(this.t * 0.3) * (1 - g), 0);
     r.set('cloakB', -0.25 - 0.6 * g - 1.0 * air + 0.08 * Math.sin(this.t * 9) * (g + air), 0, 0);
-    for (const [side, sg] of [['L', -1], ['R', 1]]) {
-      r.set('arm' + side, 0.75 + 0.3 * air, 0, -sg * 0.18);
-      r.set('fore' + side, 0.55, 0, 0);
-      r.set('hand' + side, 0.2, 0, 0);
-      r.set('thigh' + side, 1.05, 0, sg * 0.72);
-      r.set('shin' + side, -1.2 + 0.25 * air, 0, -sg * 0.1);
-      r.set('foot' + side, 0.3, 0, 0);
+    for (const S of this.sides) {
+      const sg = S.sg;
+      r.set(S.arm, 0.75 + 0.3 * air, 0, -sg * 0.18);
+      r.set(S.fore, 0.55, 0, 0);
+      r.set(S.hand, 0.2, 0, 0);
+      r.set(S.thigh, 1.05, 0, sg * 0.72);
+      r.set(S.shin, -1.2 + 0.25 * air, 0, -sg * 0.1);
+      r.set(S.foot, 0.3, 0, 0);
     }
     r.solve();
     return r;

@@ -58,8 +58,8 @@ export class Rig {
     this.root = new Float64Array(12); mIdent(this.root);
     this.L = new Float64Array(12);
   }
-  set(name, x, y, z) { const k = this.id[name] * 3; this.rot[k] = x; this.rot[k + 1] = y; this.rot[k + 2] = z; }
-  add(name, x, y, z) { const k = this.id[name] * 3; this.rot[k] += x; this.rot[k + 1] += y; this.rot[k + 2] += z; }
+  // bone by name or index (animators keep indices: no string building per frame)
+  set(b, x, y, z) { const k = (typeof b === 'number' ? b : this.id[b]) * 3; this.rot[k] = x; this.rot[k + 1] = y; this.rot[k + 2] = z; }
   rest() { this.rot.fill(0); }
   // W and S from root and rot
   solve() {

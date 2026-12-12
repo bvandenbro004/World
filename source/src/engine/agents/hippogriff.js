@@ -158,12 +158,16 @@ const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 const T1 = new Float64Array(3), T2 = new Float64Array(3), IK = new Float64Array(3);
 // gait tables: phase offsets (LF, RF, LH, RH), duty factor; walk (4-beat), trot (diagonal), gallop (rotary)
-const GAITS = [[0.25, 0.75, 0, 0.5, 0.65], [0, 0.5, 0.5, 0], [0.45, 0.55, 0, 0.1]];
-GAITS[1].push(0.45); GAITS[2].push(0.3);
+const GAITS = [[0.25, 0.75, 0, 0.5, 0.65], [0, 0.5, 0.5, 0, 0.45], [0.45, 0.55, 0, 0.1, 0.3]];
 const OFF = new Float64Array(5);
+// tucked legs in flight (x rotations, upper bone first): forelegs folded back under the chest, hind legs trailing
+const TUCK_F = [-1.1, 2.0, 1.1], TUCK_H = [-0.8, 0.9, -0.9, -0.3];
 const LEGS = [['foreL', -1, FX, FZ, 0], ['foreR', 1, FX, FZ, 1], ['hindL', -1, HX, HZ, 2], ['hindR', 1, HX, HZ, 3]];
 export class HippogriffAnim {
   constructor(rig) {
+    // bone indices per leg (upper .. hoof) and per wing
+    this.legs = LEGS.map(([name, sg, lx, lz, k]) => ({ sg, lx, lz, k, fore: k < 2, b: [1, 2, 3, 4].map((n) => rig.id[name + n]) }));
+    this.wingB = [['L', -1], ['R', 1]].map(([s, sg]) => ({ sg, b: [1, 2, 3].map((n) => rig.id['wing' + s + n]) }));
     this.rig = rig; this.phase = 0; this.t = 0; this.flap = 0; this.open = 0; this.tuck = 0; this.idle = 1; this.look = 0; this.lookT = 0; this.lookTo = 0;
     this.pitch = 0; this.roll = 0; this.prevHead = null; this.turn = 0; this.rnd = 12345;
   }
@@ -218,8 +222,8 @@ export class HippogriffAnim {
     r.solve();
     // ---- legs: in the air tucked (forelegs folded back under the chest, hind legs trailing); on the ground IK
     const tk = this.tuck, land = s.land || 0;
-    for (const [name, sg, lx, lz, k] of LEGS) {
-      const fore = k < 2, q = (p + OFF[k]) % 1;
+    for (const Lg of this.legs) {
+      const { sg, lx, lz, k, fore, b } = Lg, q = (p + OFF[k]) % 1;
       let fz, fy, curl;
       if (q < duty) { const u = q / duty; fz = -L * 0.5 + u * L; fy = 0; curl = 0; }
       else { const u = (q - duty) / (1 - duty), e = sm(u); fz = L * 0.5 - e * L; fy = (fore ? lerp(0.16, 0.38, gal) : lerp(0.12, 0.3, gal)) * Math.sin(Math.PI * u) * (1 - idle); curl = Math.sin(Math.PI * u); }
@@ -228,21 +232,14 @@ export class HippogriffAnim {
       const cy = Math.cos(s.head), sy = Math.sin(s.head), bx = sg * lx, bz = lz + fz;
       const gx = s.x + cy * bx - sy * bz, gz = s.z + sy * bx + cy * bz;
       const gy = s.y + (s.sx || 0) * (gx - s.x) + (s.sz || 0) * (gz - s.z);
-      if (fore) this.fore(name, gx, gy + fy + FFOOT, gz, curl);
-      else this.hind(name, gx, gy + fy, gz, curl, gal, s.head);
+      if (fore) this.fore(b, gx, gy + fy + FFOOT, gz, curl);
+      else this.hind(b, gx, gy + fy, gz, curl, gal, s.head);
       // flight: blend toward the tucked pose (landing: legs reach down and forward)
       if (tk > 0.001 || land > 0.001) {
         const a = Math.max(0, tk - land);
-        if (fore) {
-          r.set(name + '1', lerp(r.rot[r.id[name + '1'] * 3], -1.1 + 0.6 * land, a), 0, lerp(r.rot[r.id[name + '1'] * 3 + 2], 0, a));
-          r.set(name + '2', lerp(r.rot[r.id[name + '2'] * 3], 2.0, a), 0, 0);
-          r.set(name + '3', lerp(r.rot[r.id[name + '3'] * 3], 1.1, a), 0, 0);
-        } else {
-          r.set(name + '1', lerp(r.rot[r.id[name + '1'] * 3], -0.8, a), 0, lerp(r.rot[r.id[name + '1'] * 3 + 2], 0, a));
-          r.set(name + '2', lerp(r.rot[r.id[name + '2'] * 3], 0.9, a), 0, 0);
-          r.set(name + '3', lerp(r.rot[r.id[name + '3'] * 3], -0.9, a), 0, 0);
-          r.set(name + '4', lerp(r.rot[r.id[name + '4'] * 3], -0.3, a), 0, 0);
-        }
+        const T = fore ? TUCK_F : TUCK_H, R0 = r.rot;
+        for (let j = 0; j < T.length; j++) R0[b[j] * 3] = lerp(R0[b[j] * 3], T[j] + (j === 0 && fore ? 0.6 * land : 0), a);
+        R0[b[0] * 3 + 2] = lerp(R0[b[0] * 3 + 2], 0, a);
       }
     }
     r.solve();
@@ -259,39 +256,38 @@ export class HippogriffAnim {
     const f = Math.sin(this.flap), f2 = Math.sin(this.flap - 0.7), f3 = Math.sin(this.flap - 1.2);
     const fold = 1 - u;
     const dihedral = 0.12 * glide * u;
-    for (const [side, sg] of [['L', -1], ['R', 1]]) {
-      const n = (k) => 'wing' + side + k;
-      r.k[r.id[n(1)]] = r.k[r.id[n(2)]] = r.k[r.id[n(3)]] = lerp(0.48, 1, u);
+    const c = Math.cos(this.flap);
+    for (const { sg, b } of this.wingB) {
+      r.k[b[0]] = r.k[b[1]] = r.k[b[2]] = lerp(0.48, 1, u);
       // folded: twisted so the feathers hang down the flank, swept back along it; spread: flapping
-      const c = Math.cos(this.flap);
-      r.set(n(1), 1.87 * fold + 0.12 * A * c, -sg * 1.5 * fold + sg * 0.15 * A * c, sg * (0.85 * A * f + dihedral - 0.06 * fold));
-      r.set(n(2), 0.1 * A * c, sg * 0.15 * A * Math.max(0, c), sg * (0.35 * A * f2 + dihedral * 0.3));
-      r.set(n(3), 0.15 * A * c, -sg * 0.3 * A * Math.max(0, Math.cos(this.flap - 0.5)), sg * (0.4 * A * f3 - 0.05 * glide * u));
+      r.set(b[0], 1.87 * fold + 0.12 * A * c, -sg * 1.5 * fold + sg * 0.15 * A * c, sg * (0.85 * A * f + dihedral - 0.06 * fold));
+      r.set(b[1], 0.1 * A * c, sg * 0.15 * A * Math.max(0, c), sg * (0.35 * A * f2 + dihedral * 0.3));
+      r.set(b[2], 0.15 * A * c, -sg * 0.3 * A * Math.max(0, Math.cos(this.flap - 0.5)), sg * (0.4 * A * f3 - 0.05 * glide * u));
     }
   }
-  fore(name, x, y, z, curl) {
-    const r = this.rig, k1 = r.id[name + '1'], kp = r.id.chest;
+  fore(b, x, y, z, curl) {
+    const r = this.rig, k1 = b[0], kp = r.id.chest;
     mPoint(r.W, k1 * 12, 0, 0, 0, T1);
     mDirInv(r.W, kp * 12, x - T1[0], y - T1[1], z - T1[2], T2);
     ik2(T2[0], T2[1], T2[2], FL1, FL2, -1, IK);
-    r.set(name + '1', IK[0], 0, IK[1]);
-    r.set(name + '2', IK[2], 0, 0);
+    r.set(b[0], IK[0], 0, IK[1]);
+    r.set(b[1], IK[2], 0, 0);
     const pp = Math.atan2(-r.W[kp * 12 + 6], r.W[kp * 12 + 5]);
-    r.set(name + '3', -(IK[0] + IK[2]) - pp + 0.9 * curl, 0, -IK[1]);
+    r.set(b[2], -(IK[0] + IK[2]) - pp + 0.9 * curl, 0, -IK[1]);
   }
   // horse hind leg: the cannon stays near upright (swinging back on the lift), so the hock target is above the hoof,
   // offset along the body by the cannon's pitch; thigh and gaskin reach it by IK (the stifle points forward)
-  hind(name, x, y, z, lift, gal, head) {
-    const r = this.rig, k1 = r.id[name + '1'], kp = r.id.body;
+  hind(b, x, y, z, lift, gal, head) {
+    const r = this.rig, k1 = b[0], kp = r.id.body;
     const pp = Math.atan2(-r.W[kp * 12 + 6], r.W[kp * 12 + 5]);
     const ca = -0.12 - (0.6 + 0.5 * gal) * lift, bz = HCAN * Math.sin(ca);
     const hx = x - Math.sin(head) * bz, hy = y + HHOOF + HCAN * Math.cos(ca), hz = z + Math.cos(head) * bz;
     mPoint(r.W, k1 * 12, 0, 0, 0, T1);
     mDirInv(r.W, kp * 12, hx - T1[0], hy - T1[1], hz - T1[2], T2);
     ik2(T2[0], T2[1], T2[2], HL1, HL2, 1, IK);
-    r.set(name + '1', IK[0], 0, IK[1]);
-    r.set(name + '2', IK[2], 0, 0);
-    r.set(name + '3', ca - (IK[0] + IK[2]) - pp, 0, -IK[1]);
-    r.set(name + '4', 0.5 * lift - ca, 0, 0);
+    r.set(b[0], IK[0], 0, IK[1]);
+    r.set(b[1], IK[2], 0, 0);
+    r.set(b[2], ca - (IK[0] + IK[2]) - pp, 0, -IK[1]);
+    r.set(b[3], 0.5 * lift - ca, 0, 0);
   }
 }
